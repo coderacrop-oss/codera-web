@@ -2,6 +2,15 @@
 <html lang="th" data-source="supabase">
 <head>
 <meta charset="utf-8">
+<!-- Google tag (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-48CHBV9678"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+/* โหมดทีม: ?team=on ครั้งเดียวต่อเครื่อง → ติดป้าย internal ให้ GA กรองออก (?team=off เพื่อยกเลิก) */
+var CODERA_TEAM=false;try{var tm=location.search.match(/[?&]team=(on|off)/);if(tm){if(tm[1]==='on')localStorage.setItem('codera_team','1');else localStorage.removeItem('codera_team')}CODERA_TEAM=localStorage.getItem('codera_team')==='1'}catch(_){}
+gtag('js',new Date());gtag('config','G-48CHBV9678',CODERA_TEAM?{traffic_type:'internal'}:{});
+</script>
+<script src="/assets/track.js" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Codera Media Plan</title>
 <meta name="description" content="แผนสื่อรายเดือนของลูกค้า Codera Solutions เข้าดูได้เฉพาะอีเมลที่ได้รับสิทธิ์">
@@ -397,6 +406,7 @@ function thDate(s){var d=pd(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MS[d.g
 
 var sb=null, PLAN=null, URLS={}, cur=null, idx=0, ch='fb';
 
+function T(n,p){try{if(window.gtag&&!LOCAL)gtag('event',n,p||{})}catch(_){}}
 function show(id){['boot','gate','denied','choose','plan'].forEach(function(k){$('#'+k).hidden=(k!==id)})}
 
 /* ---------- auth ---------- */
@@ -424,6 +434,7 @@ function initAuth(){
     var s=r.data&&r.data.session;
     if(!s){show('gate');$('#h-login').hidden=false;return}
     $('#who').hidden=false;$('#who-mail').textContent=s.user.email;$('#who-av').textContent=(s.user.email||'?').charAt(0).toUpperCase();$('#who').title=s.user.email;
+    if(/[?&]code=/.test(location.search)||!sessionStorage.getItem('mp_seen')){T('login',{method:(s.user.app_metadata&&s.user.app_metadata.provider)||'email'});try{sessionStorage.setItem('mp_seen','1')}catch(_){}}
     loadRemote(s.user.email);
   });
 }
@@ -445,7 +456,7 @@ function choose(list,email){
   $('#c-sub').textContent='บัญชี '+email+' ดูได้ '+list.length+' แผน กดเลือกธุรกิจที่ต้องการ';
   $('#c-list').innerHTML=list.map(function(x){var t=x.title||x.plan;
     return '<a class="pcard" href="?p='+encodeURIComponent(x.plan)+'"><span class="av">'+esc(t.replace(/^แผนสื่อ\s*/,'').charAt(0)||'•')+'</span><span><h3>'+esc(t)+'</h3><small>'+esc(x.plan)+'</small></span><span class="go">ดูแผน</span></a>'}).join('');
-  show('choose');
+  show('choose');T('plan_choose',{plan_count:list.length});
 }
 /* ไฟล์แผนบนเว็บถูกเข้ารหัส AES-GCM (12 ไบต์แรกเป็น IV) กุญแจขอได้เฉพาะอีเมลที่ได้สิทธิ์ */
 function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -474,7 +485,7 @@ function loadLocal(){
 
 /* ---------- render ---------- */
 function render(plan){
-  PLAN=plan;
+  PLAN=plan;T('plan_view',{plan_slug:plan.slug||''});
   document.title=(plan.title||'Media Plan')+' · '+(plan.client||'Codera');
   $('#p-client').textContent=(plan.client||'')+(plan.period?' · '+plan.period:'');
   $('#p-title').innerHTML=esc(plan.title||'').replace(/(\S+ \d{4})$/,'<em>$1</em>');
@@ -524,7 +535,7 @@ function card(p){
 /* ---------- modal ---------- */
 var lastFocus=null;
 function open(i){
-  cur=PLAN.posts[i];idx=0;lastFocus=document.activeElement;
+  cur=PLAN.posts[i];idx=0;lastFocus=document.activeElement;T('plan_post_open',{plan_slug:PLAN.slug||'',post_id:cur.id||''});
   var chs=cur.channels&&cur.channels.length?cur.channels:['fb','ig'];
   if(chs.indexOf(ch)<0)ch=chs[0];
   $('#m-when').textContent=thDate(cur.date)+' · '+(cur.time||'')+' น.';
