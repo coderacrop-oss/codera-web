@@ -494,9 +494,9 @@ function fetchPlan(slug,email){
       var dec=function(name){return fetch(base+name+'.bin',{cache:'no-cache'}).then(function(x){if(!x.ok)throw x.status;return x.arrayBuffer()}).then(function(buf){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},key,new Uint8Array(buf,12))})};
       return dec('plan').then(function(pb){
         var plan=JSON.parse(new TextDecoder().decode(pb)),paths=[];
-        plan.posts.forEach(function(p){(p.images||[]).forEach(function(i){if(paths.indexOf(i)<0)paths.push(i)})});
+        plan.posts.forEach(function(p){(p.images||[]).concat(p.clip&&p.clip.video?[p.clip.video]:[]).forEach(function(i){if(paths.indexOf(i)<0)paths.push(i)})});
         return Promise.all(paths.map(function(i){
-          return dec(i.replace(/\//g,'_').replace(/\.[^.]+$/,'')).then(function(ab){URLS[i]=URL.createObjectURL(new Blob([ab],{type:/\.png$/i.test(i)?'image/png':'image/jpeg'}))}).catch(function(){});
+          return dec(i.replace(/\//g,'_').replace(/\.[^.]+$/,'')).then(function(ab){URLS[i]=URL.createObjectURL(new Blob([ab],{type:/\.mp4$/i.test(i)?'video/mp4':/\.png$/i.test(i)?'image/png':'image/jpeg'}))}).catch(function(){});
         })).then(function(){render(plan)});
       });
     });
@@ -587,7 +587,7 @@ function clipText(){var c=cur.clip;if(!c)return cur.caption||'';var t=[(cur.id?c
   c.rows.forEach(function(r){t.push(r.t+' | ภาพ: '+r.pic+' | เสียง: '+r.say+' | บนจอ: '+r.txt)});
   t.push('','ช็อต:');c.shots.forEach(function(x){t.push('- '+x)});t.push('','CTA: '+c.cta);return t.join('\n')}
 function clipHtml(){var c=cur.clip,h='<div class="cl">';
-  if(c.video)h+='<h5>คลิป'+(c.vlabel?' · '+esc(c.vlabel):'')+'</h5><video controls playsinline preload="metadata" src="'+esc(c.video)+'" style="width:100%;max-width:340px;border-radius:14px;display:block;background:#000;margin-bottom:6px"></video>';
+  if(c.video)h+='<h5>คลิป'+(c.vlabel?' · '+esc(c.vlabel):'')+'</h5><video controls playsinline preload="metadata" src="'+esc(URLS[c.video]||c.video)+'" style="width:100%;max-width:340px;border-radius:14px;display:block;background:#000;margin-bottom:6px"></video>';
   if(c.fix&&c.fix.length)h+='<h5>ต้องแก้ก่อนโพสต์</h5><ol>'+c.fix.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>';
   h+='<div class="chips"><span class="chip">'+esc(c.type)+'</span><span class="chip">สูตร '+esc(c.formula)+'</span><span class="chip">คนออกกล้อง: '+esc(c.oncam)+'</span><span class="chip">'+esc(c.len)+'</span></div>';
   if(c.funnel)h+='<h5>Funnel และวิธีวัด</h5><div class="box"><b>'+esc(c.funnel)+'</b>'+(c.model?'<br>ต้นแบบ: '+esc(c.model):'')+'</div>';
