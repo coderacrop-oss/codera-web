@@ -13,6 +13,7 @@
   catch(e){ today=new Date(Date.now()+7*36e5).toISOString().slice(0,10); }
   var KEY='codera-visit-day', count=true;
   try{ count=localStorage.getItem(KEY)!==today; }catch(e){}
+  if(window.CODERA_TEAM) count=false;   // เครื่องทีม (?team=on) เห็นยอดแต่ไม่ถูกนับ
 
   fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/track_visit',{
     method:'POST',

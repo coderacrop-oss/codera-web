@@ -9,7 +9,13 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-48CHBV9678"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-48CHBV9678');</script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+/* โหมดทีม: ?team=on ครั้งเดียวต่อเครื่อง → ติดป้าย internal ให้ GA กรองออก (?team=off เพื่อยกเลิก) */
+var CODERA_TEAM=false;try{var tm=location.search.match(/[?&]team=(on|off)/);if(tm){if(tm[1]==='on')localStorage.setItem('codera_team','1');else localStorage.removeItem('codera_team')}CODERA_TEAM=localStorage.getItem('codera_team')==='1'}catch(_){}
+gtag('js',new Date());gtag('config','G-48CHBV9678',CODERA_TEAM?{traffic_type:'internal'}:{});
+</script>
+<script src="/assets/track.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
