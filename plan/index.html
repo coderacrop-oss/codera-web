@@ -79,8 +79,9 @@ button{font:inherit;color:inherit}
 .pcard .go{font-family:var(--head);font-weight:600;font-size:15px;color:var(--on-green);background:var(--green);border-radius:999px;padding:8px 14px;white-space:nowrap}
 .who b{display:none}
 .links a{white-space:nowrap}
-@media (max-width:980px){.links{display:none}.brand{margin-right:auto}.who button{display:none}}
-@media (max-width:600px){.nav .btn-ink{display:none}}
+@media (max-width:980px){.nav .wrap{flex-wrap:wrap;row-gap:4px}.brand{margin-right:auto}.links{order:3;width:100%;margin:0 -8px;overflow-x:auto;scrollbar-width:none}.links a{white-space:nowrap;font-size:14px;padding:6px 10px}}
+@media (max-width:600px){.nav .btn-ink{display:none}.nav .btn-ghost{margin-left:auto}}
+@media (max-width:980px){.nav .who,.nav .btn-ghost{margin-left:auto}}
 
 /* gate */
 .gate{min-height:calc(100dvh - 64px);display:grid;place-items:center;padding:40px 16px;background:#fff}
@@ -124,6 +125,17 @@ button{font:inherit;color:inherit}
 .steps .dot{width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--c);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--ink);font-size:15px;position:relative;z-index:1}
 .steps b{font-size:15px;color:var(--ink);font-weight:600;line-height:1.35}
 .steps small{font-size:13px;color:var(--muted)}
+.mix{max-width:900px;margin:18px auto 0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.mix h3{margin:0 0 4px;font-size:15px;color:var(--ink)}
+.mix .src{font-size:12px;color:var(--muted);margin:0 0 10px}
+.mix table{width:100%;border-collapse:collapse;font-size:14px}
+.mix td,.mix th{padding:6px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+.mix th{font-weight:600;color:var(--muted);font-size:12px;border-top:0}
+.mix td.n{font-family:var(--mono);white-space:nowrap;text-align:right;width:1%}
+.mix .bar{height:6px;border-radius:3px;background:var(--line);position:relative;min-width:60px}
+.mix .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--mofu)}
+.mix .bar b{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink)}
+.mix .ft{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5}
 @media (max-width:600px){.steps b{font-size:13px}.steps small{display:none}}
 .head{display:grid;gap:10px;margin-bottom:20px}
 .eyebrow{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.08em;color:#8a8a82}
@@ -147,10 +159,11 @@ button{font:inherit;color:inherit}
 .post{all:unset;cursor:pointer;display:block;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#fff;transition:transform .2s var(--ease),box-shadow .25s,border-color .2s}
 .post:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.1);border-color:var(--line-2)}
 .post:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
-.post .th{aspect-ratio:4/5;max-height:96px;width:100%;object-fit:cover;object-position:top;background:var(--soft)}
+.post .th{display:block;width:100%;height:auto;background:var(--soft)}
 .post .thv{height:60px;display:grid;place-items:center;background:#141414;color:#fff;font-size:12px;gap:4px}
 .post .thv svg{width:22px;height:22px}
-.post .pt{padding:6px 8px 7px;font-size:12px;line-height:1.35;color:var(--ink);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post .shoot{display:flex;align-items:center;gap:5px;padding:5px 8px 0;font-size:11px;font-weight:700;color:#D63A40}.post .shoot i{width:8px;height:8px;border-radius:50%;background:#D63A40;flex:none}
+.post .pt{display:block;padding:6px 8px 7px;font-size:12px;line-height:1.35;color:var(--ink);font-weight:600;border-left:3px solid var(--stc,transparent);word-break:break-word}
 .post .tg{display:flex;align-items:center;gap:5px;padding:0 8px 7px;font-size:11px;color:var(--muted)}
 .post .tg i{width:8px;height:8px;border-radius:2px}
 .post.planned{border-style:dashed;background:#fcfcfa}
@@ -171,7 +184,7 @@ button{font:inherit;color:inherit}
 .foot-cta{position:relative;overflow:hidden;border-radius:28px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,20,20,.06);padding:48px clamp(48px,30%,360px) 48px 48px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
 .foot-cta h2{font-size:clamp(26px,3.4vw,38px)}
 .foot-cta p{color:var(--muted);margin-top:6px}
-.foot-cta::after{content:"";position:absolute;right:28px;bottom:-12px;width:clamp(120px,22%,240px);aspect-ratio:652/745;background:url(/assets/ci/bunny-fly.webp) center/contain no-repeat}
+.foot-cta::after{content:"";position:absolute;right:28px;bottom:-12px;width:clamp(120px,22%,240px);aspect-ratio:652/745;background:url(assets/ci/bunny-fly.webp) center/contain no-repeat}
 .btn-lg{font-size:17px;padding:14px 26px}
 .foot-base{font-size:13px;color:var(--muted);padding-top:24px}
 @media (max-width:600px){.foot-cta{padding:30px 22px 200px}.foot-cta::after{right:50%;transform:translateX(50%);width:170px}}
@@ -209,11 +222,24 @@ button{font:inherit;color:inherit}
 .meta .note{font-size:13px;color:var(--body);background:var(--leaf);border-radius:12px;padding:8px 12px;margin-top:10px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 24px 0}
 .tabs button{white-space:nowrap}
+.tabs button[hidden]{display:none}
 .tabs button{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tabs button.off{opacity:.55;border-style:dashed}
 .tabs svg{width:16px;height:16px}
 .pv{flex:1;overflow:auto;padding:16px 24px 24px}
+.cl h5{font-family:var(--head);font-size:15px;margin:18px 0 8px}
+.cl .chips{display:flex;gap:6px;flex-wrap:wrap}
+.cl ol,.cl ul{margin:0;padding-left:20px;font-size:14px;line-height:1.55}
+.cl li{margin:3px 0}
+.cl .pick{font-weight:700}
+.cl .pick::after{content:'แนะนำ';margin-left:6px;font-size:11px;font-weight:600;background:var(--leaf);border-radius:999px;padding:1px 8px}
+.cl .row2{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.5}
+.cl .row2 b{font-family:var(--mono);font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
+.cl .row2 .k{color:var(--muted);font-size:12px;margin-right:6px}
+.cl .row2 .on{background:#141414;color:#fff;border-radius:6px;padding:1px 6px;font-size:13px}
+.cl .box{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin:6px 0}
+.cl a{color:inherit}
 .copy{margin-left:auto;font-size:13px;border:1px solid var(--line-2);border-radius:999px;background:#fff;padding:6px 12px;cursor:pointer}
 @media (max-width:900px){
   .sheet{inset:0;border-radius:0;grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto;display:block}
@@ -259,7 +285,7 @@ button{font:inherit;color:inherit}
 .lmsg .av{width:34px;height:34px}.lmsg .av svg{width:24px;height:24px}
 .lb{background:#fff;border-radius:18px;padding:10px 13px;font-size:14px;line-height:1.5;max-width:82%;white-space:pre-wrap;word-break:break-word}
 .limg{border-radius:16px;overflow:hidden;width:72%;max-width:250px}
-.limg img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top}
+.limg img{width:100%;height:auto}
 .ltime{font-size:10px;color:#2d3e5c;align-self:flex-end}
 .lnote{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
 .pvnote{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
@@ -323,7 +349,7 @@ button{font:inherit;color:inherit}
 
   <div id="plan" hidden>
     <section class="banner">
-      <img class="q-trio" src="/assets/ci/trio-fly.webp" alt="" aria-hidden="true" width="514" height="547">
+      <img class="q-trio" src="assets/ci/trio-fly.webp" alt="" aria-hidden="true" width="514" height="547">
       <div class="wrap inner">
         <span class="kicker"><i></i><span id="p-client"></span></span>
         <h1 id="p-title"></h1>
@@ -334,7 +360,7 @@ button{font:inherit;color:inherit}
       </div>
     </section>
     <section class="sec" style="padding-bottom:16px">
-      <div class="wrap"><ol class="steps" id="p-steps" aria-label="ลำดับคอนเทนต์ในแผน"></ol></div>
+      <div class="wrap"><ol class="steps" id="p-steps" aria-label="ลำดับคอนเทนต์ในแผน"></ol><div class="mix" id="p-mix" hidden></div></div>
     </section>
     <section class="sec">
       <div class="wrap" id="cal-wrap">
@@ -377,6 +403,7 @@ button{font:inherit;color:inherit}
         <button type="button" role="tab" data-ch="fb"><svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</button>
         <button type="button" role="tab" data-ch="ig"><svg viewBox="0 0 24 24" fill="none" stroke="#E1306C" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#E1306C"/></svg>Instagram</button>
         <button type="button" role="tab" data-ch="line"><svg viewBox="0 0 24 24" fill="#06C755"><path d="M12 3C6.5 3 2 6.6 2 11c0 4 3.5 7.3 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s6-3.5 8.2-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>LINE</button>
+        <button type="button" role="tab" data-ch="clip" id="tab-clip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>บทคลิป</button>
         <button type="button" class="copy" id="copy">คัดลอกแคปชัน</button>
       </div>
       <div class="pv" id="pv" role="tabpanel"></div>
@@ -396,6 +423,7 @@ var LOCAL=document.documentElement.dataset.source==='local'; // โหมดไ�
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var LOGO='<svg viewBox="-210 -210 420 420"><circle r="196.5" fill="none" stroke="#A3D3FC" stroke-width="25"/><circle r="132" fill="none" stroke="#C8EE8F" stroke-width="24"/><circle r="55.5" fill="none" stroke="#E0A6B5" stroke-width="25"/></svg>';
+var CAT={series:'ซีรีส์ปั้นร้านจริง',good:'ของดีแต่คนไม่รู้จัก',sys:'ระบบช่วยร้าน',tips:'เคล็ดลับ',test:'ทดสอบกลุ่มใหม่',offer:'ข้อเสนอ'};
 var STAGE={identity:['ตัวตน','var(--idn)'],tofu:['TOFU · หาคนใหม่','var(--tofu)'],mofu:['MOFU · สร้างความเชื่อ','var(--mofu)'],bofu:['BOFU · ปิดการขาย','var(--bofu)']};
 var FORMAT={carousel:'คารูเซล',single:'ภาพเดี่ยว',video:'คลิป 9:16',planned:'วางหัวข้อแล้ว รอผลิต'};
 var MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -406,7 +434,6 @@ function thDate(s){var d=pd(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MS[d.g
 
 var sb=null, PLAN=null, URLS={}, cur=null, idx=0, ch='fb';
 
-function T(n,p){try{if(window.gtag&&!LOCAL)gtag('event',n,p||{})}catch(_){}}
 function show(id){['boot','gate','denied','choose','plan'].forEach(function(k){$('#'+k).hidden=(k!==id)})}
 
 /* ---------- auth ---------- */
@@ -434,7 +461,6 @@ function initAuth(){
     var s=r.data&&r.data.session;
     if(!s){show('gate');$('#h-login').hidden=false;return}
     $('#who').hidden=false;$('#who-mail').textContent=s.user.email;$('#who-av').textContent=(s.user.email||'?').charAt(0).toUpperCase();$('#who').title=s.user.email;
-    if(/[?&]code=/.test(location.search)||!sessionStorage.getItem('mp_seen')){T('login',{method:(s.user.app_metadata&&s.user.app_metadata.provider)||'email'});try{sessionStorage.setItem('mp_seen','1')}catch(_){}}
     loadRemote(s.user.email);
   });
 }
@@ -456,7 +482,7 @@ function choose(list,email){
   $('#c-sub').textContent='บัญชี '+email+' ดูได้ '+list.length+' แผน กดเลือกธุรกิจที่ต้องการ';
   $('#c-list').innerHTML=list.map(function(x){var t=x.title||x.plan;
     return '<a class="pcard" href="?p='+encodeURIComponent(x.plan)+'"><span class="av">'+esc(t.replace(/^แผนสื่อ\s*/,'').charAt(0)||'•')+'</span><span><h3>'+esc(t)+'</h3><small>'+esc(x.plan)+'</small></span><span class="go">ดูแผน</span></a>'}).join('');
-  show('choose');T('plan_choose',{plan_count:list.length});
+  show('choose');
 }
 /* ไฟล์แผนบนเว็บถูกเข้ารหัส AES-GCM (12 ไบต์แรกเป็น IV) กุญแจขอได้เฉพาะอีเมลที่ได้สิทธิ์ */
 function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -485,7 +511,7 @@ function loadLocal(){
 
 /* ---------- render ---------- */
 function render(plan){
-  PLAN=plan;T('plan_view',{plan_slug:plan.slug||''});
+  PLAN=plan;
   document.title=(plan.title||'Media Plan')+' · '+(plan.client||'Codera');
   $('#p-client').textContent=(plan.client||'')+(plan.period?' · '+plan.period:'');
   $('#p-title').innerHTML=esc(plan.title||'').replace(/(\S+ \d{4})$/,'<em>$1</em>');
@@ -494,6 +520,9 @@ function render(plan){
   $('#p-upd').innerHTML=plan.updated?'อัปเดตล่าสุด '+esc(thDate(plan.updated)):'';
   var sc={};plan.posts.forEach(function(p){sc[p.stage]=(sc[p.stage]||0)+1});
   $('#p-steps').innerHTML=Object.keys(STAGE).map(function(k,i){return '<li><span class="dot" style="--c:'+STAGE[k][1]+'">'+(sc[k]||0)+'</span><b>'+esc(STAGE[k][0])+'</b><small>'+(sc[k]||0)+' โพสต์</small></li>'}).join('');
+  var mx=plan.mix,me=$('#p-mix');
+  if(mx){var pg=plan.posts.filter(function(p){return p.cat&&p.cat!=='ad'&&p.cat!=='identity'}),cc={};pg.forEach(function(p){cc[p.cat]=(cc[p.cat]||0)+1});
+    me.hidden=false;me.innerHTML='<h3>สัดส่วนหมวดคอนเทนต์</h3><p class="src">เป้าจาก'+esc(mx.source)+' · เส้นดำคือเป้า</p><table><tr><th>หมวด</th><th></th><th>เป้า</th><th>แผนนี้</th></tr>'+mx.cats.map(function(c){var n=cc[c[0]]||0,pc=pg.length?Math.round(n*100/pg.length):0;return '<tr><td>'+esc(c[1])+'</td><td style="width:30%"><span class="bar"><i style="width:'+Math.min(pc,100)+'%"></i><b style="left:'+c[2]+'%"></b></span></td><td class="n">'+c[2]+'%</td><td class="n">'+n+' · '+pc+'%</td></tr>'}).join('')+'</table><p class="ft">'+esc(mx.note)+(mx.adrule?'<br>'+esc(mx.adrule):'')+'</p>';}
   var ym=plan.month.split('-'),Y=+ym[0],M=+ym[1]-1;
   $('#p-month').textContent=MON[M]+' '+(Y+543);
   $('#legend').innerHTML=Object.keys(STAGE).map(function(k){return '<span><i style="background:'+STAGE[k][1]+'"></i>'+STAGE[k][0]+'</span>'}).join('')+'<span><i style="background:var(--ad)"></i>แอด</span>';
@@ -529,45 +558,67 @@ function stageChip(p){var s=STAGE[p.stage]||['',''];return '<span class="chip"><
 function card(p){
   var s=STAGE[p.stage]||['','#999'],im=p.images&&p.images[0]&&URLS[p.images[0]];
   var top=im?'<img class="th" src="'+esc(im)+'" alt="" loading="lazy">':(p.format==='video'?'<div class="thv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>คลิป</div>':'');
-  return '<button class="post'+(p.format==='planned'?' planned':'')+'" data-i="'+p._i+'" aria-label="'+esc((p.id||'')+' '+p.title)+'">'+top+'<span class="pt">'+(p.id?esc(p.id)+' · ':'')+esc(p.title)+'</span><span class="tg"><i style="background:'+s[1]+'"></i>'+esc((FORMAT[p.format]||'')+(p.images&&p.images.length>1?' '+p.images.length+' ภาพ':''))+'</span></button>';
+  return '<button class="post'+(p.format==='planned'?' planned':'')+'" data-i="'+p._i+'" aria-label="'+esc((p.id||'')+' '+p.title)+'">'+top+((p.clip||p.format==='video')?'<span class="shoot"><i></i>ต้องถ่ายคลิป</span>':'')+'<span class="pt" style="--stc:'+s[1]+'" title="'+esc((p.id?p.id+' · ':'')+p.title)+'">'+esc(p.title)+'</span></button>';
 }
 
 /* ---------- modal ---------- */
 var lastFocus=null;
 function open(i){
-  cur=PLAN.posts[i];idx=0;lastFocus=document.activeElement;T('plan_post_open',{plan_slug:PLAN.slug||'',post_id:cur.id||''});
+  cur=PLAN.posts[i];idx=0;lastFocus=document.activeElement;
   var chs=cur.channels&&cur.channels.length?cur.channels:['fb','ig'];
-  if(chs.indexOf(ch)<0)ch=chs[0];
+  $('#tab-clip').hidden=!cur.clip;
+  if(cur.clip)ch='clip';else if(chs.indexOf(ch)<0)ch=chs[0];
   $('#m-when').textContent=thDate(cur.date)+' · '+(cur.time||'')+' น.';
   $('#m-title').textContent=(cur.id?cur.id+' · ':'')+cur.title;
-  $('#m-tags').innerHTML=stageChip(cur)+'<span class="chip">'+esc(FORMAT[cur.format]||cur.format)+'</span>'+(cur.ad?'<span class="chip" style="background:#FFF4E0">'+esc(cur.ad)+'</span>':'')+'<span class="chip">ลง '+chs.map(function(c){return {fb:'FB',ig:'IG',line:'LINE'}[c]}).join(' · ')+'</span>';
+  $('#m-tags').innerHTML=stageChip(cur)+(CAT[cur.cat]?'<span class="chip">หมวด '+esc(CAT[cur.cat])+'</span>':'')+'<span class="chip">'+esc(FORMAT[cur.format]||cur.format)+'</span>'+(cur.ad?'<span class="chip" style="background:#FFF4E0">'+esc(cur.ad)+'</span>':'')+'<span class="chip">ลง '+chs.map(function(c){return {fb:'FB',ig:'IG',line:'LINE'}[c]}).join(' · ')+'</span>';
   var n=$('#m-note');n.hidden=!cur.note;n.textContent=cur.note||'';
-  document.querySelectorAll('#tabs [data-ch]').forEach(function(b){
+  document.querySelectorAll('#tabs [data-ch]:not(#tab-clip)').forEach(function(b){
     var on=chs.indexOf(b.dataset.ch)>-1;b.classList.toggle('off',!on);b.title=on?'':'แผนนี้ยังไม่ได้วางโพสต์นี้ลงช่องทางนี้';
   });
-  $('#copy').hidden=!cur.caption;
+  $('#copy').hidden=!cur.caption&&!cur.clip;
   drawGal();drawPv();
   $('#modal').classList.add('open');document.body.style.overflow='hidden';
   $('.x').focus();
 }
 function close(){ $('#modal').classList.remove('open');document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
 function imgs(){return (cur.images||[]).map(function(i){return URLS[i]}).filter(Boolean)}
+function scriptHtml(){return '<div class="script"><h4>บทคลิป</h4>'+cur.script.map(function(s){return '<div class="sl">'+esc(s)+'</div>'}).join('')+'<div class="tag">คลิป 9:16 · 60–90 วินาที · ซับทุกคำ · ถ่ายจริงตามบท</div></div>'}
+function clipText(){var c=cur.clip;if(!c)return cur.caption||'';var t=[(cur.id?cur.id+' · ':'')+cur.title,'ประเภท: '+c.type,'คนออกกล้อง: '+c.oncam,'funnel: '+(c.funnel||''),'ความยาว: '+c.len,'hook: '+c.hooks[c.pick||0],''];
+  c.rows.forEach(function(r){t.push(r.t+' | ภาพ: '+r.pic+' | เสียง: '+r.say+' | บนจอ: '+r.txt)});
+  t.push('','ช็อต:');c.shots.forEach(function(x){t.push('- '+x)});t.push('','CTA: '+c.cta);return t.join('\n')}
+function clipHtml(){var c=cur.clip,h='<div class="cl">';
+  if(c.video)h+='<h5>คลิป'+(c.vlabel?' · '+esc(c.vlabel):'')+'</h5><video controls playsinline preload="metadata" src="'+esc(c.video)+'" style="width:100%;max-width:340px;border-radius:14px;display:block;background:#000;margin-bottom:6px"></video>';
+  if(c.fix&&c.fix.length)h+='<h5>ต้องแก้ก่อนโพสต์</h5><ol>'+c.fix.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>';
+  h+='<div class="chips"><span class="chip">'+esc(c.type)+'</span><span class="chip">สูตร '+esc(c.formula)+'</span><span class="chip">คนออกกล้อง: '+esc(c.oncam)+'</span><span class="chip">'+esc(c.len)+'</span></div>';
+  if(c.funnel)h+='<h5>Funnel และวิธีวัด</h5><div class="box"><b>'+esc(c.funnel)+'</b>'+(c.model?'<br>ต้นแบบ: '+esc(c.model):'')+'</div>';
+  h+='<h5>Hook 3 ตัวเลือก</h5><ol>'+c.hooks.map(function(x,k){return '<li'+(k===(c.pick||0)?' class="pick"':'')+'>'+esc(x)+'</li>'}).join('')+'</ol>';
+  h+='<h5>บทตามวินาที</h5>'+c.rows.map(function(r){return '<div class="row2"><b>'+esc(r.t)+'</b><div><span class="k">ภาพ</span>'+esc(r.pic)+'</div><div><span class="k">เสียง</span>'+esc(r.say)+'</div><div><span class="k">บนจอ</span><span class="on">'+esc(r.txt)+'</span></div></div>'}).join('');
+  h+='<h5>ช็อตที่ต้องถ่าย / ทำ</h5><ul>'+c.shots.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+  if(c.questions&&c.questions.length)h+='<h5>คำถามสัมภาษณ์</h5><ol>'+c.questions.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>';
+  h+='<h5>เสียงและซับ</h5><div class="box">'+esc(c.sound)+' · ซับขาวทีละคำ เน้นคำสำคัญสีชมพู</div>';
+  h+='<h5>ภาพ AI และป้ายกำกับ</h5><div class="box">'+esc(c.ai)+'</div>';
+  h+='<h5>CTA</h5><div class="box"><b>'+esc(c.cta)+'</b></div>';
+  if(c.prep&&c.prep.length)h+='<h5>ต้องเตรียมก่อนถ่าย/โพสต์</h5><ul>'+c.prep.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+  h+='<h5>คลิปต้นแบบ</h5><ul>'+c.ref.map(function(r){return '<li><a href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.n)+'</a> · '+esc(r.why)+'</li>'}).join('')+'</ul>';
+  return h+'</div>'}
+function hasSc(){return cur.format==='video'&&cur.script&&cur.script.length}
+function total(){var n=imgs().length;return n+(n&&hasSc()?1:0)}
 function drawGal(){
-  var L=imgs(),st=$('#stage');
+  var L=imgs(),st=$('#stage'),T=total();
   if(!L.length){
-    if(cur.format==='video'&&cur.script){
-      st.innerHTML='<div class="script"><h4>บทคลิป</h4>'+cur.script.map(function(s){return '<div class="sl">'+esc(s)+'</div>'}).join('')+'<div class="tag">คลิป 9:16 · 60–90 วินาที · ซับทุกคำ · ถ่ายจริงตามบท</div></div>';
-    } else st.innerHTML='<div class="empty">ยังไม่มีภาพ หัวข้อนี้วางไว้แล้ว ทีมจะใส่ภาพเมื่อผลิตเสร็จ</div>';
+    if(hasSc()) st.innerHTML=scriptHtml();
+    else st.innerHTML='<div class="empty">ยังไม่มีภาพ หัวข้อนี้วางไว้แล้ว ทีมจะใส่ภาพเมื่อผลิตเสร็จ</div>';
     $('#thumbs').innerHTML='';$('#count').textContent='';return;
   }
-  st.innerHTML='<img src="'+esc(L[idx])+'" alt="ภาพที่ '+(idx+1)+' จาก '+L.length+'">'+(L.length>1?'<button class="nav-b p" aria-label="ภาพก่อนหน้า">‹</button><button class="nav-b n" aria-label="ภาพถัดไป">›</button>':'');
-  $('#count').textContent=(idx+1)+' / '+L.length;
-  $('#thumbs').innerHTML=L.map(function(u,k){return '<button aria-label="ภาพที่ '+(k+1)+'" aria-current="'+(k===idx)+'" data-k="'+k+'"><img src="'+esc(u)+'" alt=""></button>'}).join('');
+  var nav=T>1?'<button class="nav-b p" aria-label="ภาพก่อนหน้า">‹</button><button class="nav-b n" aria-label="ภาพถัดไป">›</button>':'';
+  st.innerHTML=(idx>=L.length?scriptHtml():'<img src="'+esc(L[idx])+'" alt="ภาพที่ '+(idx+1)+' จาก '+L.length+'">')+nav;
+  $('#count').textContent=(idx+1)+' / '+T;
+  $('#thumbs').innerHTML=L.map(function(u,k){return '<button aria-label="ภาพที่ '+(k+1)+'" aria-current="'+(k===idx)+'" data-k="'+k+'"><img src="'+esc(u)+'" alt=""></button>'}).join('')+(T>L.length?'<button aria-label="บทคลิป" aria-current="'+(idx>=L.length)+'" data-k="'+L.length+'" style="background:#141414;color:#fff;font-size:12px;font-weight:600">บท</button>':'');
   var p=st.querySelector('.p'),nx=st.querySelector('.n');
   if(p)p.onclick=function(){go(-1)};if(nx)nx.onclick=function(){go(1)};
   $('#thumbs').querySelectorAll('button').forEach(function(b){b.onclick=function(){idx=+b.dataset.k;drawGal();drawPv()}});
 }
-function go(d){var L=imgs();if(!L.length)return;idx=(idx+d+L.length)%L.length;drawGal();drawPv()}
+function go(d){var T=total();if(!T)return;idx=(idx+d+T)%T;drawGal();drawPv()}
 function capHtml(t,limit){
   t=t||'';if(t.length<=limit)return esc(t);
   return '<span class="cs">'+esc(t.slice(0,limit).replace(/\s+\S*$/,''))+'… <button class="more" type="button">ดูเพิ่มเติม</button></span><span class="cf" hidden>'+esc(t)+'</span>';
@@ -578,6 +629,7 @@ function drawPv(){
   var P=PLAN.page||{},L=imgs(),cap=cur.caption||'',when=pd(cur.date),h='';
   var vid=cur.format==='video';
   var media=function(u){return u?'<img src="'+esc(u)+'" alt="">':'<div style="aspect-ratio:9/16;background:#141414;color:#fff;display:grid;place-items:center;font-size:14px">▶ คลิป 9:16</div>'};
+  if(ch==='clip'&&cur.clip){$('#pv').innerHTML=clipHtml();return}
   if(!cap&&cur.format==='planned'){$('#pv').innerHTML='<div class="empty">แคปชันจะมาพร้อมภาพเมื่อผลิตเสร็จ</div>';return}
   if(ch==='fb'){
     var g='';
@@ -589,7 +641,7 @@ function drawPv(){
     }
     h='<div class="phone"><div class="ph-h"><span class="av">'+LOGO+'</span><span><b>'+esc(P.name||PLAN.client)+'</b><small>'+when.getDate()+' '+MON[when.getMonth()]+' เวลา '+esc(cur.time||'')+' น. · 🌐</small></span></div><div class="ph-cap">'+capHtml(cap,180)+'</div>'+g+'<div class="fb-cnt"><span>👍 ถูกใจ</span><span>ความคิดเห็น · แชร์</span></div><div class="fb-act"><span>ถูกใจ</span><span>แสดงความคิดเห็น</span><span>ส่งข้อความ</span></div></div><p class="pvnote">ตัวอย่างหน้าตาบนฟีด Facebook มือถือ</p>';
   } else if(ch==='ig'){
-    var u=L[idx]||L[0];
+    var u=L[Math.min(idx,L.length-1)]||L[0];
     h='<div class="phone"><div class="ph-h"><span class="av">'+LOGO+'</span><span><b>'+esc(P.handle||P.name)+'</b><small>'+esc(P.name||'')+'</small></span></div><div class="ig-media">'+(u?'<img src="'+esc(u)+'" alt="">':media(null))+(L.length>1?'<span class="ig-n">'+(idx+1)+'/'+L.length+'</span><button class="ig-arr" style="left:8px" data-g="-1" aria-label="ก่อนหน้า">‹</button><button class="ig-arr" style="right:8px" data-g="1" aria-label="ถัดไป">›</button>':'')+'</div>'+(L.length>1?'<div class="ig-dots">'+L.map(function(_,k){return '<i'+(k===idx?' class="on"':'')+'></i>'}).join('')+'</div>':'')+'<div class="ig-act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3 11 14M22 3l-7 18-4-7-7-4z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:auto"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div><div class="ig-cap"><b>'+esc(P.handle||'')+'</b> '+capHtml(cap,110)+'</div></div><p class="pvnote">ตัวอย่างหน้าตาบนฟีด Instagram (ภาพ 4:5)</p>';
   } else {
     var short=cap.split('\n\n');var body=cap.length>420?short.slice(0,3).join('\n\n'):cap;
@@ -601,7 +653,7 @@ function drawPv(){
 }
 document.querySelectorAll('#tabs [data-ch]').forEach(function(b){b.onclick=function(){ch=b.dataset.ch;drawPv()}});
 $('#copy').onclick=function(){
-  var b=this;try{navigator.clipboard.writeText(cur.caption||'').then(function(){b.textContent='คัดลอกแล้ว';setTimeout(function(){b.textContent='คัดลอกแคปชัน'},1500)})}catch(e){}
+  var b=this;try{navigator.clipboard.writeText(ch==='clip'?clipText():(cur.caption||'')).then(function(){b.textContent='คัดลอกแล้ว';setTimeout(function(){b.textContent='คัดลอกแคปชัน'},1500)})}catch(e){}
 };
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=close});
 document.addEventListener('keydown',function(e){
@@ -615,6 +667,5 @@ else if(window.supabase)initAuth();
 else {show('gate');$('#g-msg').className='gmsg err';$('#g-msg').textContent='โหลดระบบเข้าสู่ระบบไม่ได้ ลองรีเฟรชหน้า'}
 })();
 </script>
-<script src="/assets/mnav.js" defer></script>
 </body>
 </html>

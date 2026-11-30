@@ -15,4 +15,5 @@
 - `/plan/` Codera Media Plan (ปฏิทินแผนสื่อ + พรีวิว FB IG LINE) เข้าได้เฉพาะอีเมลในตาราง Supabase `media_plan_viewers`
   - ไฟล์แผนอยู่ `plan/data/<slug>/*.bin` เข้ารหัส AES-GCM กุญแจอยู่ตาราง `media_plan_keys` คืนให้เฉพาะอีเมลที่ได้สิทธิ์ (ฟังก์ชัน `get_media_plan_key`)
   - เพิ่มคนดู: `insert into media_plan_viewers(email,plan) values ('x@gmail.com','<slug>')` (`*` = ดูได้ทุกแผน)
+  - แผนที่ขึ้นแล้ว: `codera-dec-2569` · `actorstock-dec-2569`
   - ล็อกอินด้วย Google หรือลิงก์ทางอีเมล (Supabase Auth) · ปิดแท็บแล้วต้องล็อกอินใหม่
