@@ -209,6 +209,22 @@ section.sec{padding-block:96px}
 .ptable thead th:last-child{background:var(--green);color:var(--on-green)}
 .ptable tbody th{font-weight:600;color:var(--ink);width:34%}
 .ptable td{color:var(--body)} .ptable small{color:var(--muted)}
+.ptable small{display:block;margin-top:4px;line-height:1.5}
+@media (max-width:640px){
+  .ptable{overflow:visible;border-radius:18px}
+  .ptable table{min-width:0;font-size:15px}
+  .ptable table,.ptable tbody{display:block}
+  .ptable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .ptable tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+  .ptable tbody tr:first-child{border-top:0}
+  .ptable tbody th{grid-column:1/-1;width:auto;border-top:0;padding:14px 16px 4px;font-size:14px;color:var(--muted)}
+  .ptable tbody td{border-top:0;padding:6px 16px 14px;color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
+  .ptable tbody td+td{border-left:1px solid var(--line)}
+  .ptable tbody td::before{content:attr(data-pack);display:block;width:fit-content;margin-bottom:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.5;background:var(--ink);color:#fff}
+  .ptable tbody td.biz::before{background:var(--green);color:var(--on-green)}
+  .ptable tbody tr:first-child th{padding-top:16px}
+  .ptable tbody tr:first-child td b{font-size:17px}
+}
 .pnote{margin-top:14px;font-size:14px;color:var(--muted);text-align:center}
 /* pilot strip */
 .pilot{border-radius:28px;background:var(--ink);color:#fff;padding:32px 36px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center}
@@ -853,16 +869,16 @@ window.codaNet=function(cv,o){
         <table>
           <thead><tr><th scope="col">ได้อะไร</th><th scope="col">Eco Pack</th><th scope="col">Business Pack</th></tr></thead>
           <tbody>
-            <tr><th scope="row">ราคา</th><td><b>2,990 บาท</b> ตลอด 3 เดือน<br><small>แบ่งจ่าย 990 / 1,000 / 1,000</small></td><td><b>14,900 บาท/เดือน</b><br><small>+ ส่วนแบ่ง 3–5% ของยอดขายจากแชทในชีตออเดอร์</small></td></tr>
-            <tr><th scope="row">แผนกลยุทธ์ + CI + แผนสื่อ</th><td>3 เดือน ส่งครั้งเดียว</td><td>ทบทวนทุก 3 เดือน</td></tr>
-            <tr><th scope="row">ตรวจและวางแผนโซเชียลมีเดีย</th><td>มี</td><td>มี</td></tr>
-            <tr><th scope="row">เว็บหน้าเดียว</th><td>มี</td><td>มี + แถมโดเมน 1 ปี (จดในชื่อธุรกิจคุณ)</td></tr>
-            <tr><th scope="row">LINE OA</th><td>พร้อมใช้ 1–2 วันหลังวิเคราะห์</td><td>พร้อมใช้ 1–2 วันหลังวิเคราะห์</td></tr>
-            <tr><th scope="row">โพสต์ FB · IG</th><td>สัปดาห์ละ 3 รวม 36 ชิ้น</td><td>สัปดาห์ละ 4</td></tr>
-            <tr><th scope="row">บรอดแคสต์ LINE</th><td>เดือน 2–3 เดือนละ 2 ครั้ง</td><td>4 รูปแบบ/เดือน</td></tr>
-            <tr><th scope="row">ดูแลแอด Meta + รายงานรายเดือน</th><td>มี</td><td>มี</td></tr>
-            <tr><th scope="row">ปรึกษาระบบเว็บ/ระบบที่มีอยู่</th><td>–</td><td>ไม่เกิน 1 ชม./เดือน</td></tr>
-            <tr><th scope="row">เงื่อนไข</th><td>ยกเลิกก่อนครบ 3 เดือนไม่ได้ · ครบแล้วไม่ต่ออัตโนมัติ</td><td>ไม่มีขั้นต่ำ · แจ้งเลิกล่วงหน้า 30 วัน</td></tr>
+            <tr><th scope="row">ราคา</th><td data-pack="Eco"><b>2,990 บาท</b> ตลอด 3 เดือน<br><small>แบ่งจ่าย 990 / 1,000 / 1,000</small></td><td data-pack="Business" class="biz"><b>14,900 บาท/เดือน</b><br><small>+ ส่วนแบ่ง 3–5% ของยอดขายจากแชทในชีตออเดอร์</small></td></tr>
+            <tr><th scope="row">แผนกลยุทธ์ + CI + แผนสื่อ</th><td data-pack="Eco">3 เดือน ส่งครั้งเดียว</td><td data-pack="Business" class="biz">ทบทวนทุก 3 เดือน</td></tr>
+            <tr><th scope="row">ตรวจและวางแผนโซเชียลมีเดีย</th><td data-pack="Eco">มี</td><td data-pack="Business" class="biz">มี</td></tr>
+            <tr><th scope="row">เว็บหน้าเดียว</th><td data-pack="Eco">มี</td><td data-pack="Business" class="biz">มี + แถมโดเมน 1 ปี (จดในชื่อธุรกิจคุณ)</td></tr>
+            <tr><th scope="row">LINE OA</th><td data-pack="Eco">พร้อมใช้ 1–2 วันหลังวิเคราะห์</td><td data-pack="Business" class="biz">พร้อมใช้ 1–2 วันหลังวิเคราะห์</td></tr>
+            <tr><th scope="row">โพสต์ FB · IG</th><td data-pack="Eco">สัปดาห์ละ 3 รวม 36 ชิ้น</td><td data-pack="Business" class="biz">สัปดาห์ละ 4</td></tr>
+            <tr><th scope="row">บรอดแคสต์ LINE</th><td data-pack="Eco">เดือน 2–3 เดือนละ 2 ครั้ง</td><td data-pack="Business" class="biz">4 รูปแบบ/เดือน</td></tr>
+            <tr><th scope="row">ดูแลแอด Meta + รายงานรายเดือน</th><td data-pack="Eco">มี</td><td data-pack="Business" class="biz">มี</td></tr>
+            <tr><th scope="row">ปรึกษาระบบเว็บ/ระบบที่มีอยู่</th><td data-pack="Eco">–</td><td data-pack="Business" class="biz">ไม่เกิน 1 ชม./เดือน</td></tr>
+            <tr><th scope="row">เงื่อนไข</th><td data-pack="Eco">ยกเลิกก่อนครบ 3 เดือนไม่ได้ · ครบแล้วไม่ต่ออัตโนมัติ</td><td data-pack="Business" class="biz">ไม่มีขั้นต่ำ · แจ้งเลิกล่วงหน้า 30 วัน</td></tr>
           </tbody>
         </table>
       </div>
