@@ -75,24 +75,39 @@ button{font:inherit;color:inherit}
 .gmsg.err{color:var(--hl)}
 .lock{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:18px}
 
-/* hero */
-.hero{padding:36px 0 18px;border-bottom:1px solid var(--line);background:#fff}
-.kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--hl);background:var(--hl-tint);padding:5px 12px;border-radius:999px}
-.hero h1{font-size:clamp(30px,5vw,46px);margin:12px 0 6px}
-.hero .sub{color:var(--muted);max-width:720px;margin:0}
-.picker{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+/* hero (เหมือนหน้าคิว) */
+.banner{position:relative;background:#fff;color:var(--ink);text-align:center;padding-block:72px 64px;border-bottom:1px solid var(--line);overflow:hidden}
+.banner .inner{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;justify-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 10px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:ping 2.4s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(155,209,55,.6)}70%,100%{box-shadow:0 0 0 8px rgba(155,209,55,0)}}
+.banner h1{font-size:clamp(36px,5.6vw,72px);letter-spacing:-.02em;font-weight:500}
+.banner .sub{color:var(--muted);max-width:640px;margin:0}
+.picker{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .picker a{font-size:14px;text-decoration:none;color:var(--ink);border:1px solid var(--line-2);padding:6px 14px;border-radius:999px}
 .picker a[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}
-.stat b{display:block;font-family:var(--head);font-size:24px;color:var(--ink);font-weight:600;line-height:1.2}
-.stat span{font-size:13px;color:var(--muted)}
-.stat i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
+.counts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cnt{display:flex;align-items:baseline;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:14px;color:var(--muted)}
+.cnt b{font-family:var(--head);font-size:18px;color:var(--ink);font-weight:500}
+.cnt small{font-size:11px;color:#8a8a82}
+.updated{font-size:13px;color:#8a8a82}
+.q-trio{position:absolute;right:max(24px,calc(50% - 640px));bottom:16px;width:clamp(160px,14vw,220px);height:auto;pointer-events:none}
+@media (max-width:1240px){.q-trio{position:static;display:block;margin:0 auto 8px;width:150px}.banner{padding-top:32px}}
+/* steps */
+.steps{list-style:none;margin:0 auto;padding:0;max-width:900px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative}
+.steps::before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;height:2px;background:var(--line)}
+.steps li{display:grid;justify-items:center;text-align:center;gap:4px;position:relative}
+.steps .dot{width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--c);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--ink);font-size:15px;position:relative;z-index:1}
+.steps b{font-size:15px;color:var(--ink);font-weight:600;line-height:1.35}
+.steps small{font-size:13px;color:var(--muted)}
+@media (max-width:600px){.steps b{font-size:13px}.steps small{display:none}}
+.head{display:grid;gap:10px;margin-bottom:20px}
+.eyebrow{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.08em;color:#8a8a82}
+.h2{font-size:clamp(28px,3.4vw,40px)}
 
 /* calendar */
-.sec{padding:28px 0 60px}
-.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.bar h2{font-size:24px;margin-right:auto}
+.sec{padding:56px 0 64px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;justify-content:space-between}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -100,7 +115,7 @@ button{font:inherit;color:inherit}
 .seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--line);gap:1px}
-.dow{background:var(--soft);font-size:13px;font-weight:600;color:var(--muted);padding:8px 10px;text-align:left}
+.dow{background:#fff;font-size:13px;font-weight:600;color:var(--muted);padding:8px 10px;text-align:left}
 .day{background:#fff;min-height:132px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .day.out{background:#fafaf8}
 .day .dn{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:600}
@@ -128,7 +143,14 @@ button{font:inherit;color:inherit}
 .arow .m{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .view-list .cal{display:none}.view-list .agenda{display:flex}
 @media (max-width:760px){.cal{display:none}.agenda{display:flex}.seg{display:none}}
-.foot{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--muted)}
+.foot{padding:8px 0 48px}
+.foot-cta{position:relative;overflow:hidden;border-radius:28px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,20,20,.06);padding:48px clamp(48px,30%,360px) 48px 48px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
+.foot-cta h2{font-size:clamp(26px,3.4vw,38px)}
+.foot-cta p{color:var(--muted);margin-top:6px}
+.foot-cta::after{content:"";position:absolute;right:28px;bottom:-12px;width:clamp(120px,22%,240px);aspect-ratio:652/745;background:url(/assets/ci/bunny-fly.webp) center/contain no-repeat}
+.btn-lg{font-size:17px;padding:14px 26px}
+.foot-base{font-size:13px;color:var(--muted);padding-top:24px}
+@media (max-width:600px){.foot-cta{padding:30px 22px 200px}.foot-cta::after{right:50%;transform:translateX(50%);width:170px}}
 
 /* chips */
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--ink)}
@@ -264,19 +286,24 @@ button{font:inherit;color:inherit}
   </section>
 
   <div id="plan" hidden>
-    <section class="hero">
-      <div class="wrap">
-        <span class="kick" id="p-client"></span>
+    <section class="banner">
+      <img class="q-trio" src="/assets/ci/trio-fly.webp" alt="" aria-hidden="true" width="514" height="547">
+      <div class="wrap inner">
+        <span class="kicker"><i></i><span id="p-client"></span></span>
         <h1 id="p-title"></h1>
         <p class="sub" id="p-intro"></p>
         <nav class="picker" id="picker" aria-label="เลือกแผน" hidden></nav>
-        <div class="stats" id="p-stats"></div>
+        <div class="counts" id="p-stats"></div>
+        <span class="updated" id="p-upd"></span>
       </div>
+    </section>
+    <section class="sec" style="padding-bottom:16px">
+      <div class="wrap"><ol class="steps" id="p-steps" aria-label="ลำดับคอนเทนต์ในแผน"></ol></div>
     </section>
     <section class="sec">
       <div class="wrap" id="cal-wrap">
+        <div class="head"><span class="eyebrow">ปฏิทินโพสต์</span><h2 class="h2" id="p-month"></h2></div>
         <div class="bar">
-          <h2 id="p-month"></h2>
           <div class="legend" id="legend"></div>
           <div class="seg" role="group" aria-label="มุมมอง"><button type="button" data-v="cal" aria-pressed="true">ปฏิทิน</button><button type="button" data-v="list" aria-pressed="false">รายการ</button></div>
         </div>
@@ -284,7 +311,13 @@ button{font:inherit;color:inherit}
         <div class="agenda" id="agenda"></div>
       </div>
     </section>
-    <footer class="foot"><div class="wrap" id="p-foot"></div></footer>
+    <footer class="foot"><div class="wrap">
+      <div class="foot-cta">
+        <div><h2>มีคำถามเรื่อง<em>แผนนี้</em></h2><p>ทักทีม Codera ทาง LINE ได้เลย ปรับหัวข้อ ภาพ หรือแคปชันได้ก่อนวันโพสต์</p></div>
+        <a class="btn btn-green btn-lg" href="https://line.me/R/ti/p/@codera.th" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M45 200 24 232V56a8 8 0 0 1 8-8h192a8 8 0 0 1 8 8v128a8 8 0 0 1-8 8H56Z"/><line x1="88" y1="104" x2="168" y2="104"/><line x1="88" y1="136" x2="144" y2="136"/></svg>ทักไลน์ @codera.th</a>
+      </div>
+      <div class="foot-base" id="p-foot"></div>
+    </div></footer>
   </div>
 </main>
 
@@ -406,14 +439,17 @@ function loadLocal(){
 function render(plan){
   PLAN=plan;
   document.title=(plan.title||'Media Plan')+' · '+(plan.client||'Codera');
-  $('#p-client').textContent=(plan.client||'')+' · '+(plan.period||'');
-  $('#p-title').textContent=plan.title||'';
+  $('#p-client').textContent=(plan.client||'')+(plan.period?' · '+plan.period:'');
+  $('#p-title').innerHTML=esc(plan.title||'').replace(/(\S+ \d{4})$/,'<em>$1</em>');
   $('#p-intro').textContent=plan.intro||'';
-  $('#p-stats').innerHTML=(plan.stats||[]).map(function(s){return '<div class="stat"><b>'+esc(s.v)+'</b><span>'+esc(s.k)+'</span>'+(s.note?'<i>'+esc(s.note)+'</i>':'')+'</div>'}).join('');
+  $('#p-stats').innerHTML=(plan.stats||[]).map(function(s){return '<span class="cnt"><b>'+esc(s.v)+'</b>'+esc(s.k)+(s.note?'<small>'+esc(s.note)+'</small>':'')+'</span>'}).join('');
+  $('#p-upd').innerHTML=plan.updated?'อัปเดตล่าสุด '+esc(thDate(plan.updated)):'';
+  var sc={};plan.posts.forEach(function(p){sc[p.stage]=(sc[p.stage]||0)+1});
+  $('#p-steps').innerHTML=Object.keys(STAGE).map(function(k,i){return '<li><span class="dot" style="--c:'+STAGE[k][1]+'">'+(sc[k]||0)+'</span><b>'+esc(STAGE[k][0])+'</b><small>'+(sc[k]||0)+' โพสต์</small></li>'}).join('');
   var ym=plan.month.split('-'),Y=+ym[0],M=+ym[1]-1;
   $('#p-month').textContent=MON[M]+' '+(Y+543);
   $('#legend').innerHTML=Object.keys(STAGE).map(function(k){return '<span><i style="background:'+STAGE[k][1]+'"></i>'+STAGE[k][0]+'</span>'}).join('')+'<span><i style="background:var(--ad)"></i>แอด</span>';
-  $('#p-foot').innerHTML='อัปเดต '+esc(plan.updated?thDate(plan.updated):'')+' · ภาพในแผนเป็นร่างเพื่อพิจารณา ภาพที่ติด "ภาพประกอบ" และตัวเลข "ข้อมูลจำลอง" ไม่ใช่ข้อมูลจริงของร้าน · จัดทำโดย Codera Solutions';
+  $('#p-foot').innerHTML='ภาพในแผนเป็นร่างเพื่อพิจารณา ภาพที่ติด "ภาพประกอบ" และตัวเลข "ข้อมูลจำลอง" ไม่ใช่ข้อมูลจริงของร้าน · จัดทำโดย Codera Solutions';
   var byDay={};plan.posts.forEach(function(p,i){p._i=i;(byDay[p.date]=byDay[p.date]||{p:[],e:[]}).p.push(p)});
   (plan.events||[]).forEach(function(e){(byDay[e.date]=byDay[e.date]||{p:[],e:[]}).e.push(e)});
   // calendar (Mon first)
