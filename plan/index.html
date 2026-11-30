@@ -26,36 +26,40 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--body);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 [hidden]{display:none!important}
-h1,h2,h3{font-family:var(--head);color:var(--ink);margin:0;line-height:1.2;font-weight:600;text-wrap:balance}
+h1,h2,h3{font-family:var(--head);color:var(--ink);margin:0;line-height:1.2;font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--hl);outline-offset:3px;border-radius:8px}
 .wrap{max-width:1160px;margin:0 auto;padding-inline:20px}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* header: same as site */
-.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:16px;padding-block:12px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px;color:var(--ink);white-space:nowrap;font-family:var(--head)}
-.brand svg{width:32px;height:32px;flex:none}
-.links{display:flex;gap:2px;margin-left:auto}
-.links a{font-size:15px;color:var(--body);text-decoration:none;padding:8px 12px;border-radius:8px}
+.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:500;letter-spacing:-.01em;font-size:18px;color:var(--ink);white-space:nowrap}
+.logo{width:28px;height:28px;flex:none}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{font-size:15px;color:var(--body);text-decoration:none;padding:8px 12px;border-radius:8px;transition:background .25s,color .25s}
 .links a:hover{background:var(--soft);color:var(--ink)}
-.links a[aria-current]{color:var(--ink);font-weight:600;background:var(--soft)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:15px;padding:10px 18px;border-radius:999px;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:transform .2s var(--ease),box-shadow .25s}
+.links a[aria-current]{color:var(--hl)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-family:var(--head);font-weight:600;letter-spacing:-.01em;font-size:16px;padding:11px 20px;border-radius:999px;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:transform .25s var(--ease),background .25s,border-color .25s,box-shadow .3s}
 .btn:active{transform:scale(.98)}
-.btn svg{width:18px;height:18px;flex:none}
+.btn svg{width:20px;height:20px;flex:none}
 .btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#2a2a27}
 .btn-green{background:var(--green);color:var(--on-green)}
+.btn-green:hover{background:#aee04a;box-shadow:0 0 0 6px rgba(155,209,55,.18)}
 .btn-line{background:#fff;color:var(--ink);border-color:var(--line-2)}
 .btn-line:hover{border-color:var(--ink)}
 .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .who b{color:var(--ink);font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who button{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
-@media (max-width:900px){.nav .wrap{flex-wrap:wrap;row-gap:4px}.links{order:3;width:100%;margin:0 -8px;overflow-x:auto;scrollbar-width:none}.links a{white-space:nowrap;font-size:14px;padding:6px 10px}.who b{display:none}.nav .who{margin-left:auto}}
-@media (min-width:901px){.nav .who{margin-left:8px}}
+@media (max-width:1180px){.who b{display:none}}
+@media (max-width:980px){.nav .wrap{flex-wrap:wrap;row-gap:4px}.brand{margin-right:auto}.links{order:3;width:100%;margin:0 -8px;overflow-x:auto;scrollbar-width:none}.links a{white-space:nowrap;font-size:14px;padding:6px 10px}}
+@media (max-width:600px){.nav .btn{display:none}}
 
 /* gate */
-.gate{min-height:calc(100dvh - 64px);display:grid;place-items:center;padding:40px 16px;background:linear-gradient(180deg,#fff 0%,var(--soft) 100%)}
+.gate{min-height:calc(100dvh - 64px);display:grid;place-items:center;padding:40px 16px;background:#fff}
 .gcard{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:28px;padding:36px 30px;box-shadow:var(--shadow);text-align:center}
 .gcard .rings{width:72px;height:72px;margin:0 auto 18px}
 .gcard h1{font-size:28px}
@@ -72,7 +76,7 @@ button{font:inherit;color:inherit}
 .lock{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:18px}
 
 /* hero */
-.hero{padding:36px 0 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--soft),#fff)}
+.hero{padding:36px 0 18px;border-bottom:1px solid var(--line);background:#fff}
 .kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--hl);background:var(--hl-tint);padding:5px 12px;border-radius:999px}
 .hero h1{font-size:clamp(30px,5vw,46px);margin:12px 0 6px}
 .hero .sub{color:var(--muted);max-width:720px;margin:0}
@@ -222,13 +226,15 @@ button{font:inherit;color:inherit}
 <body>
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Codera Solutions หน้าแรก"><svg viewBox="-210 -210 420 420" aria-hidden="true"><circle r="196.5" fill="none" stroke="#A3D3FC" stroke-width="25"/><circle r="132" fill="none" stroke="#C8EE8F" stroke-width="24"/><circle r="55.5" fill="none" stroke="#E0A6B5" stroke-width="25"/></svg>Codera Solutions</a>
+    <a class="brand" href="/" aria-label="Codera Solutions หน้าแรก"><svg class="logo" viewBox="0 0 440 440" aria-hidden="true"><g fill="none" stroke-width="26"><circle cx="220" cy="220" r="194" stroke="#A3D3FC"/><circle cx="220" cy="220" r="130" stroke="#C8EE8F"/><circle cx="220" cy="220" r="56" stroke="#E0A6B5"/></g></svg>Codera Solutions</a>
     <nav class="links" aria-label="เมนู">
-      <a href="/">หน้าหลัก</a>
+      <a href="/#check">คุณมีอะไรอยู่ในมือ</a>
+      <a href="/#try">ลองคุยกับเรา</a>
       <a href="/#pilot">แพ็กเกจ</a>
       <a href="/queue/">คิววิเคราะห์</a>
-      <a href="/plan/" aria-current="page">Media Plan</a>
+      <a href="/plan/" aria-current="page">มีเดียแพลน</a>
     </nav>
+    <a class="btn btn-ink" href="https://line.me/R/oaMessage/@codera.th/?%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A%20%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%84%E0%B8%B8%E0%B8%A2%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M45 200 24 232V56a8 8 0 0 1 8-8h192a8 8 0 0 1 8 8v128a8 8 0 0 1-8 8H56Z"/><line x1="88" y1="104" x2="168" y2="104"/><line x1="88" y1="136" x2="144" y2="136"/></svg>ทักมาคุย</a>
     <div class="who" id="who" hidden><b id="who-mail"></b><button type="button" id="signout">ออกจากระบบ</button></div>
   </div>
 </header>
