@@ -1,0 +1,38 @@
+name: Social posts (Codera Page)
+on:
+  push:
+    branches: [main]
+    paths: [social/queue.json]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = only print what would happen"
+        default: "0"
+permissions:
+  contents: write
+concurrency: social-post
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip until the token is set
+        id: chk
+        env: { T: "${{ secrets.META_PAGE_TOKEN }}" }
+        run: if [ -z "$T" ]; then echo "META_PAGE_TOKEN not set yet"; echo "go=0" >> $GITHUB_OUTPUT; else echo "go=1" >> $GITHUB_OUTPUT; fi
+      - if: steps.chk.outputs.go == '1'
+        run: pip install -q cryptography
+      - if: steps.chk.outputs.go == '1'
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          MEDIA_PLAN_KEY: ${{ secrets.MEDIA_PLAN_KEY }}
+          DRY_RUN: ${{ inputs.dry_run || '0' }}
+        run: python scripts/social_post.py
+      - if: steps.chk.outputs.go == '1'
+        run: |
+          git config user.name "codera-social-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add social/state.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "social: update post state [skip ci]" && git push)
