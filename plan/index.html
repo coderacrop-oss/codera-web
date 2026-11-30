@@ -362,39 +362,32 @@ function initAuth(){
 }
 
 function loadRemote(email){
-  sb.rpc('my_media_plans').then(function(r){
-    var mine=(r.data||[]).map(function(x){return typeof x==='string'?x:(x.my_media_plans||Object.values(x)[0])});
-    if(r.error||!mine.length){$('#d-mail').textContent=email;show('denied');return}
+  sb.rpc('list_media_plans').then(function(r){
+    var list=r.data||[];
+    if(r.error||!list.length){$('#d-mail').textContent=email;show('denied');return}
     var q=new URLSearchParams(location.search).get('p');
-    var all=mine.indexOf('*')>-1;
-    var pick=function(list){
-      var slug=q&&(all||list.indexOf(q)>-1)?q:(list[0]||null);
-      if(!slug){$('#d-mail').textContent=email;show('denied');return}
-      if(list.length>1){var pk=$('#picker');pk.hidden=false;pk.innerHTML=list.map(function(s){return '<a href="?p='+encodeURIComponent(s)+'"'+(s===slug?' aria-current="page"':'')+'>'+esc(s)+'</a>'}).join('')}
-      fetchPlan(slug);
-    };
-    if(all){
-      sb.storage.from(BUCKET).list('',{limit:200}).then(function(l){
-        var list=(l.data||[]).filter(function(o){return !o.id&&o.name.charAt(0)!=='_'}).map(function(o){return o.name}).sort().reverse();
-        pick(list.length?list:mine.filter(function(x){return x!=='*'}));
-      });
-    } else pick(mine);
+    var slug=(list.filter(function(x){return x.plan===q})[0]||list[0]).plan;
+    if(list.length>1){var pk=$('#picker');pk.hidden=false;pk.innerHTML=list.map(function(x){return '<a href="?p='+encodeURIComponent(x.plan)+'"'+(x.plan===slug?' aria-current="page"':'')+'>'+esc(x.title||x.plan)+'</a>'}).join('')}
+    fetchPlan(slug,email);
   });
 }
-
-function fetchPlan(slug){
-  sb.storage.from(BUCKET).download(slug+'/plan.json').then(function(r){
-    if(r.error){$('#d-mail').textContent=$('#who-mail').textContent;show('denied');return}
-    return r.data.text().then(function(t){
-      var plan=JSON.parse(t);
-      var paths=[];plan.posts.forEach(function(p){(p.images||[]).forEach(function(i){paths.push(slug+'/'+i)})});
-      if(!paths.length){render(plan);return}
-      return sb.storage.from(BUCKET).createSignedUrls(paths,3600*6).then(function(s){
-        (s.data||[]).forEach(function(o){if(o.signedUrl)URLS[o.path.slice(slug.length+1)]=o.signedUrl});
-        render(plan);
+/* ไฟล์แผนบนเว็บถูกเข้ารหัส AES-GCM (12 ไบต์แรกเป็น IV) กุญแจขอได้เฉพาะอีเมลที่ได้สิทธิ์ */
+function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function fetchPlan(slug,email){
+  sb.rpc('get_media_plan_key',{p_plan:slug}).then(function(r){
+    if(r.error||!r.data){$('#d-mail').textContent=email;show('denied');return}
+    return crypto.subtle.importKey('raw',b64(r.data),'AES-GCM',false,['decrypt']).then(function(key){
+      var base='data/'+encodeURIComponent(slug)+'/';
+      var dec=function(name){return fetch(base+name+'.bin',{cache:'no-cache'}).then(function(x){if(!x.ok)throw x.status;return x.arrayBuffer()}).then(function(buf){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},key,new Uint8Array(buf,12))})};
+      return dec('plan').then(function(pb){
+        var plan=JSON.parse(new TextDecoder().decode(pb)),paths=[];
+        plan.posts.forEach(function(p){(p.images||[]).forEach(function(i){if(paths.indexOf(i)<0)paths.push(i)})});
+        return Promise.all(paths.map(function(i){
+          return dec(i.replace(/\//g,'_').replace(/\.[^.]+$/,'')).then(function(ab){URLS[i]=URL.createObjectURL(new Blob([ab],{type:/\.png$/i.test(i)?'image/png':'image/jpeg'}))}).catch(function(){});
+        })).then(function(){render(plan)});
       });
     });
-  });
+  }).catch(function(){$('#boot').hidden=true;show('denied')});
 }
 
 function loadLocal(){

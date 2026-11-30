@@ -6,3 +6,4 @@ Allow: /
 # (ถ้าบล็อก Google จะอ่าน noindex ไม่ได้ และอาจโชว์ลิงก์เปล่าในผลค้นหา)
 
 Sitemap: https://coderasolutions.org/sitemap.xml
+Disallow: /plan/
