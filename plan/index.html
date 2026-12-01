@@ -304,6 +304,64 @@ button{font:inherit;color:inherit}
 .empty{border:1px dashed var(--line-2);border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--hl);animation:sp 1s linear infinite;margin:60px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* months bar */
+.mbar{position:sticky;top:57px;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mbar .wrap{display:flex;align-items:center;gap:8px;padding-block:10px}
+.mbar .ms{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-snap-type:x proximity}
+.mbar .ms::-webkit-scrollbar{display:none}
+.mbar .mb{flex:none;scroll-snap-align:center;border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.mbar .mb small{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted)}
+.mbar .mb[aria-current=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mbar .mb[aria-current=true] small{color:#cfcfc8}
+.mbar .ar{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:#fff;cursor:pointer;font-size:18px;display:grid;place-items:center}
+.mbar .ar:disabled{opacity:.35;cursor:default}
+@media (max-width:980px){.mbar{top:96px}}
+/* review status */
+.st{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;line-height:1.5;white-space:nowrap}
+.st::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.pending{background:var(--soft);color:#6b6b64}
+.st.approved{background:#EAF7DA;color:#3f6b0a}
+.st.changes{background:var(--hl-tint);color:var(--hl)}
+.st.fixed{background:#FFF4E0;color:#9a5b00}
+.post .st{margin:6px 8px 0}
+.post.hide,.arow.hide{display:none}
+.rsum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.rsum .f{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
+.rsum .f b{font-family:var(--mono)}
+.rsum .f[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rsum .sh{margin-left:auto;font-size:13px;color:var(--ink)}
+/* review panel in modal */
+.rv{border-top:1px solid var(--line);padding:12px 24px 14px;background:#fff}
+.rv .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.rv .rh b{color:var(--ink);font-size:14px}
+.rv details{margin-top:6px;font-size:13px}
+.rv summary{cursor:pointer;color:var(--muted)}
+.rv .hi{list-style:none;margin:6px 0 0;padding:0;max-height:160px;overflow:auto;display:grid;gap:6px}
+.rv .hi li{background:var(--soft);border-radius:10px;padding:7px 10px;line-height:1.45}
+.rv .hi small{display:block;color:var(--muted);font-size:11px}
+.rv textarea{width:100%;margin-top:10px;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;min-height:46px;resize:vertical}
+.rv textarea:focus{min-height:96px}
+.rv .bt{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.rv .fx{flex-basis:100%}
+.rv .bt button{flex:1;min-height:46px;border-radius:999px;border:1px solid transparent;font-family:var(--head);font-weight:600;font-size:16px;cursor:pointer}
+.rv .ok{background:var(--green);color:var(--on-green)}
+.rv .no{background:#fff;color:var(--hl);border-color:var(--hl)!important}
+.rv .fx{background:var(--ink);color:#fff}
+.rv .cm{background:#fff;color:var(--ink);border-color:var(--line-2)!important}
+.rv .bt button:disabled{opacity:.5;cursor:default}
+.rv .msg{font-size:13px;margin-top:6px;min-height:1em}
+.rv .msg.err{color:#c62828}
+@media (max-width:900px){.rv{position:sticky;bottom:0;z-index:4;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.06)}}
+/* members (team only) */
+.mem{max-width:720px;margin:0 auto;border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}
+.mem h3{font-size:18px;margin-bottom:4px}
+.mem p{font-size:13px;color:var(--muted);margin:0 0 12px}
+.mem ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.mem li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.mem li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mem select,.mem input{font:inherit;font-size:16px;border:1px solid var(--line-2);border-radius:10px;padding:6px 8px;background:#fff}
+.mem form{display:flex;gap:8px;flex-wrap:wrap}.mem form input{flex:1;min-width:200px}
+.mem .del{border:0;background:none;color:var(--hl);cursor:pointer;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -360,6 +418,7 @@ button{font:inherit;color:inherit}
   </div>
 
   <div id="plan" hidden>
+    <nav class="mbar" id="mbar" aria-label="เลือกเดือน" hidden><div class="wrap"><button class="ar" type="button" id="m-prev" aria-label="เดือนก่อนหน้า">‹</button><div class="ms" id="m-list"></div><button class="ar" type="button" id="m-next" aria-label="เดือนถัดไป">›</button></div></nav>
     <section class="banner">
       <img class="q-trio" src="/assets/ci/trio-fly.webp" alt="" aria-hidden="true" width="514" height="547">
       <div class="wrap inner">
@@ -384,10 +443,18 @@ button{font:inherit;color:inherit}
           <div class="legend" id="legend"></div>
           <div class="seg" role="group" aria-label="มุมมอง"><button type="button" data-v="cal" aria-pressed="true">ปฏิทิน</button><button type="button" data-v="list" aria-pressed="false">รายการ</button></div>
         </div>
+        <div class="rsum" id="rsum" hidden></div>
         <div class="cal" id="cal"></div>
         <div class="agenda" id="agenda"></div>
       </div>
     </section>
+    <section class="sec" id="members" hidden style="padding-top:0"><div class="wrap"><div class="mem">
+      <h3>สิทธิ์ของแผนนี้ (เห็นเฉพาะทีม Codera)</h3>
+      <p>ผู้อนุมัติ = กดอนุมัติหรือขอแก้ได้ทีละชิ้น · ผู้ดู = ดูและส่งความเห็นได้ · ต้องล็อกอินด้วยอีเมลนี้เท่านั้น</p>
+      <ul id="mem-list"></ul>
+      <form id="mem-form"><input id="mem-mail" type="email" placeholder="อีเมลลูกค้า" required autocomplete="off"><select id="mem-role"><option value="approver">ผู้อนุมัติ</option><option value="viewer">ผู้ดู</option></select><button class="btn btn-ink" type="submit">เพิ่ม</button></form>
+      <div class="rv"><div class="msg" id="mem-msg" style="padding:0"></div></div>
+    </div></div></section>
     <footer class="foot"><div class="wrap">
       <div class="foot-cta">
         <div><h2>มีคำถามเรื่อง<em>แผนนี้</em></h2><p>ทักทีม Codera ทาง LINE ได้เลย ปรับหัวข้อ ภาพ หรือแคปชันได้ก่อนวันโพสต์</p></div>
@@ -422,6 +489,7 @@ button{font:inherit;color:inherit}
         <button type="button" class="copy" id="copy">คัดลอกแคปชัน</button>
       </div>
       <div class="pv" id="pv" role="tabpanel"></div>
+      <div class="rv" id="rv" hidden></div>
     </div>
   </div>
 </div>
@@ -447,7 +515,7 @@ var DOW=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
 function thDate(s){var d=pd(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MS[d.getMonth()]+' '+(d.getFullYear()+543)}
 
-var sb=null, PLAN=null, URLS={}, cur=null, idx=0, ch='fb';
+var sb=null, PLAN=null, BRAND=null, MONTHS=[], MI=0, SLUG='', ROLE=null, ME='', REV=[], RFILTER='all', URLS={}, cur=null, idx=0, ch='fb';
 
 function show(id){['boot','gate','denied','choose','plan'].forEach(function(k){$('#'+k).hidden=(k!==id)})}
 
@@ -509,10 +577,10 @@ function fetchPlan(slug,email){
       var dec=function(name){return fetch(base+name+'.bin',{cache:'no-cache'}).then(function(x){if(!x.ok)throw x.status;return x.arrayBuffer()}).then(function(buf){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},key,new Uint8Array(buf,12))})};
       return dec('plan').then(function(pb){
         var plan=JSON.parse(new TextDecoder().decode(pb)),paths=[];
-        plan.posts.forEach(function(p){(p.images||[]).concat(p.clip&&p.clip.video?[p.clip.video]:[]).forEach(function(i){if(paths.indexOf(i)<0)paths.push(i)})});
+        allPosts(plan).forEach(function(p){(p.images||[]).concat(p.clip&&p.clip.video?[p.clip.video]:[]).forEach(function(i){if(paths.indexOf(i)<0)paths.push(i)})});
         return Promise.all(paths.map(function(i){
           return dec(i.replace(/\//g,'_').replace(/\.[^.]+$/,'')).then(function(ab){URLS[i]=URL.createObjectURL(new Blob([ab],{type:/\.mp4$/i.test(i)?'video/mp4':/\.png$/i.test(i)?'image/png':'image/jpeg'}))}).catch(function(){});
-        })).then(function(){render(plan)});
+        })).then(function(){SLUG=slug;ME=(email||'').toLowerCase();render(plan);loadReview()});
       });
     });
   }).catch(function(){$('#boot').hidden=true;show('denied')});
@@ -520,13 +588,41 @@ function fetchPlan(slug,email){
 
 function loadLocal(){
   fetch('plan.json').then(function(r){return r.json()}).then(function(plan){
-    plan.posts.forEach(function(p){(p.images||[]).forEach(function(i){URLS[i]=i})});render(plan);
+    allPosts(plan).forEach(function(p){(p.images||[]).concat(p.clip&&p.clip.video?[p.clip.video]:[]).forEach(function(i){URLS[i]=i})});render(plan);if(sb)loadReview();
   }).catch(function(){$('#boot').outerHTML='<div class="wrap"><div class="empty" style="margin:40px 0">โหลดแผนไม่ได้</div></div>'});
 }
 
-/* ---------- render ---------- */
-function render(plan){
-  PLAN=plan;
+/* ---------- months: 1 ไฟล์ต่อแบรนด์ มี months:[{month,title,intro,stats,mix,adsets,events,posts}] (ไฟล์เดิมเดือนเดียวก็ยังเปิดได้) ---------- */
+function monthsOf(b){return (b.months&&b.months.length?b.months:[b]).slice().sort(function(x,y){return x.month<y.month?-1:1})}
+function allPosts(b){var a=[];monthsOf(b).forEach(function(m){a=a.concat(m.posts||[])});return a}
+function mLabel(m){var a=m.split('-');return MS[+a[1]-1]+' '+String(+a[0]+543).slice(-2)}
+function render(brand){
+  BRAND=brand;MONTHS=monthsOf(brand);
+  var q=new URLSearchParams(location.search).get('m'),now=new Date().toISOString().slice(0,7),k=-1;
+  MONTHS.forEach(function(m,i){if(m.month===q)k=i});
+  if(k<0)MONTHS.forEach(function(m,i){if(m.month<=now)k=i});
+  if(k<0)k=0;
+  $('#mbar').hidden=MONTHS.length<2;
+  $('#m-prev').onclick=function(){if(MI>0)goMonth(MI-1)};
+  $('#m-next').onclick=function(){if(MI<MONTHS.length-1)goMonth(MI+1)};
+  renderMonth(k);
+}
+function goMonth(k){
+  renderMonth(k);
+  try{var u=new URL(location.href);u.searchParams.set('m',MONTHS[k].month);u.searchParams.delete('post');history.replaceState(null,'',u)}catch(_){}
+  var t=$('#plan').getBoundingClientRect().top+scrollY;if(scrollY>t)scrollTo({top:t,behavior:'smooth'});
+}
+function drawMbar(){
+  $('#m-list').innerHTML=MONTHS.map(function(m,i){var c=revCount(m);
+    return '<button class="mb" type="button" data-m="'+i+'" aria-current="'+(i===MI)+'">'+esc(mLabel(m.month))+(ROLE&&c.total?'<small>'+c.approved+'/'+c.total+'</small>':'')+'</button>'}).join('');
+  $('#m-list').querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){goMonth(+b.dataset.m)}});
+  $('#m-prev').disabled=MI===0;$('#m-next').disabled=MI===MONTHS.length-1;
+  var a=$('#m-list').querySelector('[aria-current=true]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+}
+function renderMonth(k){
+  MI=k;var base={};Object.keys(BRAND).forEach(function(x){if(x!=='months')base[x]=BRAND[x]});
+  var plan=Object.assign(base,MONTHS[k]);
+  PLAN=plan;drawMbar();
   document.title=(plan.title||'Media Plan')+' · '+(plan.client||'Codera');
   $('#p-client').textContent=(plan.client||'')+(plan.period?' · '+plan.period:'');
   $('#p-title').innerHTML=esc(plan.title||'').replace(/(\S+ \d{4})$/,'<em>$1</em>');
@@ -577,8 +673,85 @@ function render(plan){
     $('#cal-wrap').classList.toggle('view-list',b.dataset.v==='list');
   }});
   show('plan');
+  decorate();
   var q=new URLSearchParams(location.search).get('post');
   if(q){plan.posts.forEach(function(p){if(p.id===q)open(p._i)})}
+}
+
+/* ---------- review / approval ---------- */
+var ST={pending:'รอตรวจ',approved:'อนุมัติแล้ว',changes:'ขอแก้ไข',fixed:'แก้แล้ว รอตรวจ'};
+var ACT={approved:'อนุมัติ',changes:'ขอแก้ไข',fixed:'ทีมแก้แล้ว',comment:'ความเห็น'};
+function rkey(m,id){return m+'|'+id}
+function statusOf(m,id){var s='pending';REV.forEach(function(r){if(r.month===m&&r.post_id===id&&r.action!=='comment')s=r.action});return s}
+function historyOf(m,id){return REV.filter(function(r){return r.month===m&&r.post_id===id})}
+function revCount(m){var c={total:0,approved:0,changes:0,pending:0,fixed:0};(m.posts||[]).forEach(function(p){if(!p.id)return;c.total++;c[statusOf(m.month,p.id)]++});return c}
+function badge(s){return '<span class="st '+s+'">'+ST[s]+'</span>'}
+function loadReview(){
+  if(!sb||!SLUG)return;
+  sb.rpc('media_plan_role',{p_plan:SLUG}).then(function(r){
+    if(r.error){return} // ยังไม่ได้ติดตั้งระบบอนุมัติ: หน้าทำงานแบบเดิม
+    ROLE=r.data||null;
+    return sb.rpc('list_media_plan_reviews',{p_plan:SLUG}).then(function(x){REV=x.data||[];drawMbar();decorate();if(ROLE==='admin')loadMembers()});
+  });
+  sb.rpc('media_plan_sheet_url',{p_plan:SLUG}).then(function(r){SHEET=(!r.error&&r.data&&/^https:\/\//.test(r.data))?r.data:'';decorate()});
+}
+var SHEET='';
+function decorate(){
+  if(!ROLE){$('#rsum').hidden=true;return}
+  var m=PLAN.month,c=revCount(PLAN);
+  document.querySelectorAll('#cal .post[data-i],#agenda .arow[data-i]').forEach(function(el){
+    var p=PLAN.posts[+el.dataset.i];if(!p||!p.id)return;var s=statusOf(m,p.id),old=el.querySelector('.st');if(old)old.remove();
+    el.dataset.st=s;
+    if(el.classList.contains('post'))el.insertAdjacentHTML('afterbegin',badge(s));
+    else{var t=el.querySelector('.m');if(t)t.insertAdjacentHTML('afterbegin',badge(s))}
+    el.classList.toggle('hide',RFILTER!=='all'&&!(RFILTER==='todo'?(s==='pending'||s==='fixed'):s===RFILTER));
+  });
+  var f=function(k,l,n){return '<button class="f" type="button" data-f="'+k+'" aria-pressed="'+(RFILTER===k)+'">'+l+' <b>'+n+'</b></button>'};
+  $('#rsum').innerHTML=f('all','ทั้งหมด',c.total)+f('todo','รอตรวจ',c.pending+c.fixed)+f('changes','ขอแก้ไข',c.changes)+f('approved','อนุมัติแล้ว',c.approved)+
+    (SHEET?'<a class="sh" href="'+esc(SHEET)+'" target="_blank" rel="noopener">เปิดชีตฟีดแบ็ค ↗</a>':'');
+  $('#rsum').hidden=false;
+  $('#rsum').querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){RFILTER=b.dataset.f;decorate();if(RFILTER!=='all'&&innerWidth>760){$('#cal-wrap').classList.add('view-list');document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v==='list')})}}});
+  if($('#modal').classList.contains('open')&&cur)drawRv();
+}
+function drawRv(){
+  var el=$('#rv');
+  if(!ROLE||!cur||!cur.id){el.hidden=true;return}
+  var m=PLAN.month,s=statusOf(m,cur.id),H=historyOf(m,cur.id),can=ROLE==='approver'||ROLE==='admin';
+  var h='<div class="rh">'+badge(s)+(H.length?'<span>'+H.length+' รายการ</span>':'<span>ยังไม่มีใครตรวจ</span>')+'</div>';
+  if(H.length)h+='<details'+(s==='changes'||s==='fixed'?' open':'')+'><summary>ประวัติฟีดแบ็ค</summary><ul class="hi">'+H.slice().reverse().map(function(r){
+    return '<li><b>'+esc(ACT[r.action]||r.action)+'</b>'+(r.feedback?' · '+esc(r.feedback):'')+'<small>'+esc(r.author_email)+' · '+esc(new Date(r.created_at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}))+'</small></li>'}).join('')+'</ul></details>';
+  var ph=ROLE==='admin'&&s==='changes'?'บอกว่าแก้อะไรไปแล้ว':(can?'ฟีดแบ็ค (ต้องใส่เมื่อขอแก้ไข)':'ความเห็นถึงทีม');
+  h+='<label style="position:absolute;left:-9999px" for="rv-t">ฟีดแบ็ค</label><textarea id="rv-t" rows="1" maxlength="2000" placeholder="'+ph+'"></textarea><div class="bt">';
+  if(ROLE==='admin'&&s==='changes')h+='<button class="fx" type="button" data-a="fixed">แก้แล้ว ส่งตรวจอีกครั้ง</button>';
+  if(can)h+='<button class="no" type="button" data-a="changes">ขอแก้ไข</button><button class="ok" type="button" data-a="approved">อนุมัติ</button>';
+  else h+='<button class="cm" type="button" data-a="comment">ส่งความเห็น</button>';
+  h+='</div><div class="msg" id="rv-m" role="status"></div>';
+  el.innerHTML=h;el.hidden=false;
+  el.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){submitRv(b.dataset.a,b)}});
+}
+function submitRv(a,btn){
+  var t=$('#rv-t'),fb=t.value.trim(),msg=$('#rv-m');
+  if((a==='changes'||a==='comment')&&!fb){msg.className='msg err';msg.textContent='พิมพ์ว่าอยากให้แก้อะไรก่อนกดส่ง';t.focus();return}
+  var bs=$('#rv').querySelectorAll('button[data-a]');bs.forEach(function(b){b.disabled=true});msg.className='msg';msg.textContent='กำลังบันทึก…';
+  var p=cur;
+  sb.rpc('submit_media_plan_review',{p_plan:SLUG,p_month:PLAN.month,p_post:p.id,p_title:p.title,p_action:a,p_feedback:fb||null}).then(function(r){
+    if(r.error){bs.forEach(function(b){b.disabled=false});msg.className='msg err';msg.textContent='บันทึกไม่สำเร็จ: '+(r.error.message||'');return}
+    REV.push({id:r.data,month:PLAN.month,post_id:p.id,action:a,feedback:fb||null,author_email:ME,created_at:new Date().toISOString()});
+    drawMbar();decorate();
+    var m=$('#rv-m');if(m){m.className='msg';m.textContent=a==='approved'?'อนุมัติแล้ว ขอบคุณครับ':a==='changes'?'ส่งให้ทีมแก้แล้ว':'บันทึกแล้ว'}
+  });
+}
+function loadMembers(){
+  $('#members').hidden=false;
+  var draw=function(){sb.rpc('list_media_plan_members',{p_plan:SLUG}).then(function(r){
+    var L=r.data||[];
+    $('#mem-list').innerHTML=L.length?L.map(function(x){return '<li><span>'+esc(x.email)+'</span><select data-e="'+esc(x.email)+'" aria-label="สิทธิ์"><option value="approver"'+(x.role==='approver'?' selected':'')+'>ผู้อนุมัติ</option><option value="viewer"'+(x.role!=='approver'?' selected':'')+'>ผู้ดู</option></select><button class="del" type="button" data-d="'+esc(x.email)+'">ลบ</button></li>'}).join(''):'<li><span>ยังไม่มีอีเมลลูกค้า</span></li>';
+    $('#mem-list').querySelectorAll('select').forEach(function(s){s.onchange=function(){setMem(s.dataset.e,s.value)}});
+    $('#mem-list').querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){if(confirm('ลบสิทธิ์ '+b.dataset.d+' ?'))setMem(b.dataset.d,null)}});
+  })};
+  var setMem=function(e,role){$('#mem-msg').textContent='กำลังบันทึก…';sb.rpc('set_media_plan_member',{p_plan:SLUG,p_email:e,p_role:role}).then(function(r){$('#mem-msg').className='msg'+(r.error?' err':'');$('#mem-msg').textContent=r.error?'ไม่สำเร็จ: '+r.error.message:'บันทึกแล้ว';draw()})};
+  $('#mem-form').onsubmit=function(ev){ev.preventDefault();var e=$('#mem-mail').value.trim();if(!e)return;setMem(e,$('#mem-role').value);$('#mem-mail').value=''};
+  draw();
 }
 function stageChip(p){var s=STAGE[p.stage]||['',''];return '<span class="chip"><i style="background:'+s[1]+'"></i>'+esc(s[0])+'</span>'}
 function card(p){
@@ -602,7 +775,7 @@ function open(i){
     var on=chs.indexOf(b.dataset.ch)>-1;b.classList.toggle('off',!on);b.title=on?'':'แผนนี้ยังไม่ได้วางโพสต์นี้ลงช่องทางนี้';
   });
   $('#copy').hidden=!cur.caption&&!cur.clip;
-  drawGal();drawPv();
+  drawGal();drawPv();drawRv();
   $('#modal').classList.add('open');document.body.style.overflow='hidden';
   $('.x').focus();
 }
@@ -688,7 +861,20 @@ document.addEventListener('keydown',function(e){
 });
 
 window.MP={show:show,choose:choose};
-if(LOCAL){$('.nav .links').querySelectorAll('a').forEach(function(a){if(a.getAttribute('href').charAt(0)==='/')a.href='https://coderasolutions.org'+a.getAttribute('href')});$('.brand').href='https://coderasolutions.org/';loadLocal()}
+/* โหมดไฟล์ในเครื่อง + ?role=approver|admin|viewer = เดโมระบบอนุมัติ เก็บในเบราว์เซอร์นี้เท่านั้น */
+function demoSb(role){
+  var K='mp_demo_reviews',get=function(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(_){return []}};
+  var mem=[{email:'owner@example.com',role:'approver'}];
+  return {rpc:function(fn,a){var d=null;
+    if(fn==='media_plan_role')d=role;
+    else if(fn==='list_media_plan_reviews')d=get();
+    else if(fn==='media_plan_sheet_url')d='';
+    else if(fn==='submit_media_plan_review'){var L=get(),id=L.length+1;L.push({id:id,month:a.p_month,post_id:a.p_post,action:a.p_action,feedback:a.p_feedback,author_email:'demo@example.com',created_at:new Date().toISOString()});localStorage.setItem(K,JSON.stringify(L));d=id}
+    else if(fn==='list_media_plan_members')d=mem;
+    else if(fn==='set_media_plan_member'){mem=mem.filter(function(x){return x.email!==a.p_email});if(a.p_role)mem.push({email:a.p_email,role:a.p_role})}
+    return Promise.resolve({data:d,error:null})}};
+}
+if(LOCAL){$('.nav .links').querySelectorAll('a').forEach(function(a){if(a.getAttribute('href').charAt(0)==='/')a.href='https://coderasolutions.org'+a.getAttribute('href')});$('.brand').href='https://coderasolutions.org/';loadLocal();var dr=new URLSearchParams(location.search).get('role');if(/^(approver|admin|viewer)$/.test(dr||'')){sb=demoSb(dr);SLUG='demo';ME="demo@example.com"}}
 else if(window.supabase)initAuth();
 else {show('gate');$('#g-msg').className='gmsg err';$('#g-msg').textContent='โหลดระบบเข้าสู่ระบบไม่ได้ ลองรีเฟรชหน้า'}
 })();
