@@ -125,6 +125,18 @@ button{font:inherit;color:inherit}
 .steps .dot{width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--c);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--ink);font-size:15px;position:relative;z-index:1}
 .steps b{font-size:15px;color:var(--ink);font-weight:600;line-height:1.35}
 .steps small{font-size:13px;color:var(--muted)}
+.ads{margin-top:8px}.ads .head{margin-bottom:14px}
+.aset{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;background:#fff}
+.aset-h{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:4px}.aset-h h3{font-size:19px}
+.aset-m{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.aset-m span{font-size:12px;background:var(--soft);border-radius:999px;padding:3px 10px;color:var(--body)}
+.aset-n{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.55}
+.arow2{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.acard{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:12px;transition:transform .2s}.acard:hover{transform:translateY(-2px)}.acard:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.acard .im{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.acard .im img{width:100%;height:100%;object-fit:cover;display:block}.acard.vid .im{aspect-ratio:9/16;max-height:260px}
+.acard .pl{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center}.acard .pl svg{width:20px;height:20px}
+.acard .n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-right:6px;background:var(--ad);color:#fff;font:600 12px var(--head);border-radius:999px;padding:0 6px}
+.acard .r{font:600 12px var(--head);color:var(--ad)}.acard .t{font-size:13px;color:var(--ink);line-height:1.4}.acard .a{font-size:12px;color:var(--muted);line-height:1.4}
 .mix{max-width:900px;margin:18px auto 0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
 .mix h3{margin:0 0 4px;font-size:15px;color:var(--ink)}
 .mix .src{font-size:12px;color:var(--muted);margin:0 0 10px}
@@ -362,6 +374,9 @@ button{font:inherit;color:inherit}
     <section class="sec" style="padding-bottom:16px">
       <div class="wrap"><ol class="steps" id="p-steps" aria-label="ลำดับคอนเทนต์ในแผน"></ol><div class="mix" id="p-mix" hidden></div></div>
     </section>
+    <section class="sec ads" id="adsets" hidden>
+      <div class="wrap"><div class="head"><span class="eyebrow">ชุดแอด</span><h2 class="h2">ชิ้นที่ยิงแอดเดือนนี้</h2></div><div id="adsets-body"></div></div>
+    </section>
     <section class="sec">
       <div class="wrap" id="cal-wrap">
         <div class="head"><span class="eyebrow">ปฏิทินโพสต์</span><h2 class="h2" id="p-month"></h2></div>
@@ -545,6 +560,17 @@ function render(plan){
     var dd=pd(p.date),im=p.images&&p.images[0]&&URLS[p.images[0]];
     return '<button class="arow'+(im?'':' noimg')+'" data-i="'+p._i+'"><span class="d"><b>'+dd.getDate()+'</b><small>'+DOW[dd.getDay()]+'</small></span>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'<span><span class="t">'+(p.id?esc(p.id)+' · ':'')+esc(p.title)+'</span><span class="m">'+stageChip(p)+'<span>'+esc(FORMAT[p.format]||p.format)+(p.images&&p.images.length?' · '+p.images.length+' ภาพ':'')+'</span></span></span></button>';
   }).join('');
+  (function(){var A=plan.adsets,ix={};plan.posts.forEach(function(p){if(p.id)ix[p.id]=p});
+    if(!A||!A.length){var ap=plan.posts.filter(function(p){return p.ad});if(!ap.length){$('#adsets').hidden=true;return}A=[{name:'ชิ้นที่ติดป้ายแอด',items:ap.map(function(p){return {post:p.id,role:p.ad}})}]}
+    var pl='<span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>';
+    $('#adsets-body').innerHTML=A.map(function(a){
+      var meta=[a.start?'เริ่ม '+thDate(a.start):'',a.end?'ถึง '+thDate(a.end):'',a.budget?'งบ '+a.budget:'',a.objective||'',a.audience||''].filter(Boolean).map(function(x){return '<span>'+esc(x)+'</span>'}).join('');
+      return '<div class="aset"><div class="aset-h"><h3>'+esc(a.name||'ชุดแอด')+'</h3></div>'+(meta?'<div class="aset-m">'+meta+'</div>':'')+(a.note?'<p class="aset-n">'+esc(a.note)+'</p>':'')+'<div class="arow2">'+(a.items||[]).map(function(it,k){
+        var p=it.post?ix[it.post]:null,src=it.img||(p&&p.images&&p.images[0]),im=src&&(URLS[src]||src),vid=it.video||(p&&p.format==='video');
+        var inner='<span class="im">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+(vid?pl:'')+'</span><span class="r"><span class="n">'+(it.n||k+1)+'</span>'+esc(it.role||'')+'</span><span class="t">'+esc((p?(p.id?p.id+' · ':'')+p.title:it.title||''))+'</span>'+(it.angle?'<span class="a">'+esc(it.angle)+'</span>':'');
+        return p?'<button class="acard'+(vid?' vid':'')+'" data-i="'+p._i+'">'+inner+'</button>':'<a class="acard'+(vid?' vid':'')+'"'+(it.video?' href="'+esc(it.video)+'" target="_blank" rel="noopener"':'')+'>'+inner+'</a>';
+      }).join('')+'</div></div>'}).join('');
+    $('#adsets').hidden=false;})();
   document.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){open(+b.dataset.i)}});
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){
     document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
