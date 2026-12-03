@@ -136,7 +136,7 @@ var SUPABASE_URL='https://hegvgpqqtbzzgoiquryz.supabase.co';
 var SUPABASE_KEY='sb_publishable_ifwCZHnnt79VZxE1T6YuiA_T0ucgwRt';
 var DEMO=/[?&]demo=1/.test(location.search);
 
-/* รหัสนิสิตจุฬาฯ 10 หลัก: YY 3 NNNNN FF เช่น 64 3 44528 23
+/* รหัสนิสิตจุฬาฯ 10 หลัก: YY 3 NNNNN FF เช่น 65 3 12345 23
    YY = 2 หลักท้ายปีที่เข้า (พ.ศ.) · 3 = ปริญญาตรี · NNNNN = ลำดับ · FF = รหัสคณะ (23 = วิทยาศาสตร์)
    รุ่น CSCU = ปีที่เข้า − 2535 (รุ่น 29 = เข้าปี 2564)
    รุ่นที่เข้าตั้งแต่ RECENT_FROM ขึ้นไป (นิสิตปัจจุบัน + จบไม่เกิน 3 ปี) ต้องใช้รหัสนิสิตและ OTP ทางอีเมลนิสิต */
@@ -217,7 +217,7 @@ function verify(){
      ?'<label class="f">รหัสยืนยันจากผู้นำรุ่น<span class="h">ขอจากประธานหรือผู้นำรุ่นของคุณ รูปแบบ '+o.prefix+'29-7KQ4 ใช้ได้ครั้งเดียว</span><input class="t" id="rcode" required autocomplete="off" placeholder="'+o.prefix+'29-7KQ4" value="'+esc(R.code)+'" style="font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em"></label>'+
        (R.code?(leaderCode(R.code)?'<p class="pill p-ok">'+ic('check','style="width:14px;height:14px"')+'รหัสของรุ่น '+leaderCode(R.code)+'</p>':'<p class="pill p-bad">รูปแบบรหัสไม่ถูกต้อง</p>'):'')
      :'<label class="f">รุ่น<span class="h">รุ่น '+o.short+' นับจากปีที่เข้า (รุ่น 1 = เข้าปี 2536)</span><select class="t" id="rgen">'+CU.gens().map(function(g){return '<option value="'+g+'"'+(g===R.gen?' selected':'')+'>รุ่น '+g+' · เข้าปี '+CU.entry(g)+'</option>'}).join('')+'</select></label>'+
-      '<label class="f">'+o.idLabel+'<span class="h">'+(rec?'รุ่นที่เข้าตั้งแต่ปี '+CU.RECENT_FROM+' ยืนยันผ่าน OTP ที่อีเมลนิสิตของรหัสนี้':'รุ่นก่อนปี '+CU.RECENT_FROM+' ผู้ดูแลรุ่นจะเทียบกับรายชื่อของภาควิชา')+'</span><input class="t" id="rsid" inputmode="numeric" maxlength="10" required placeholder="เช่น 6434452823" value="'+esc(R.sid)+'"></label>'+checks(R.sid,R.gen)+
+      '<label class="f">'+o.idLabel+'<span class="h">'+(rec?'รุ่นที่เข้าตั้งแต่ปี '+CU.RECENT_FROM+' ยืนยันผ่าน OTP ที่อีเมลนิสิตของรหัสนี้':'รุ่นก่อนปี '+CU.RECENT_FROM+' ผู้ดูแลรุ่นจะเทียบกับรายชื่อของภาควิชา')+'</span><input class="t" id="rsid" inputmode="numeric" maxlength="10" required placeholder="เช่น 6531234523" value="'+esc(R.sid)+'"></label>'+checks(R.sid,R.gen)+
       (rec?'<label class="row sm"><input type="checkbox" id="rnocu"'+(R.noCu?' checked':'')+'> เข้าอีเมลนิสิตไม่ได้แล้ว (ผู้ดูแลจะตรวจแทน)</label>':'');
     body=stepsHtml(2)+'<h1>ยืนยันว่าเป็น<em>สมาชิก '+esc(o.short)+'</em></h1><p class="muted sm">'+esc(o.name)+' · เลือก 1 วิธี</p>'+
     '<form class="stack" id="rf"><div class="fg"><label class="f">ชื่อ<input class="t" name="fn" required value="'+esc(R.fn)+'"></label><label class="f">นามสกุล<input class="t" name="ln" required value="'+esc(R.ln)+'"></label></div>'+tabs+'<div class="soft stack" style="gap:10px">'+inner+'</div>'+
