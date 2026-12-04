@@ -31,12 +31,15 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const fields = visibleFields(c.cfg, { self: p.self, sameCohort: !!c.gen && c.gen === p.gen, signedIn: true }).filter((f) => p.extra[f.key] != null && p.extra[f.key] !== "");
   return (
     <article className="stack">
-      <div className="me card">
-        <Avatar name={p.name} src={p.avatar} size={72} />
-        <div><span className="eyebrow">{p.gen ? `${w.cohort} ${p.gen}` : w.member}</span>
-          <h1>{p.name}{p.nick ? <span className="muted"> ({p.nick})</span> : null}</h1>
-          <p className="muted sm">{[p.headline, p.city].filter(Boolean).join(" · ")}</p></div>
-        {p.self && <Link className="btn" href="/profile/edit">แก้ไข</Link>}
+      <div className="card flush ph-card">
+        <div className="cover xl" />
+        <div className="in">
+          <Avatar name={p.name} src={p.avatar} size={132} />
+          <div className="grow"><span className="eyebrow">{p.gen ? `${w.cohort} ${p.gen}` : w.member}</span>
+            <h1>{p.name}{p.nick ? <span className="muted"> ({p.nick})</span> : null}</h1>
+            <p className="muted">{[p.headline, p.city].filter(Boolean).join(" · ")}</p></div>
+          {p.self && <Link className="btn" href="/profile/edit">แก้ไขโปรไฟล์</Link>}
+        </div>
       </div>
       {p.about && <section className="card"><h2>เกี่ยวกับ</h2><p className="pre">{p.about}</p></section>}
       {p.jobs.length > 0 && <section className="card"><h2>การทำงาน</h2><ul className="list">{p.jobs.map((j, i) => <li key={i}><b>{j.title}</b> · {j.company}{j.current ? <span className="pill">ปัจจุบัน</span> : null}</li>)}</ul></section>}
