@@ -9,9 +9,8 @@ V.login=()=>{
   const right=step===0?`
     <div><h1>เข้าสู่ระบบ</h1><p class="muted" style="margin-top:6px">ใช้บัญชี Google แล้วยืนยันว่าเป็นศิษย์เก่าครั้งเดียว</p></div>
     <form class="stackv" id="lf"><label class="f">รหัสองค์กร<input class="t" id="orgc" required autocomplete="organization" placeholder="เช่น CSCU" value="${esc(ORGC)}" style="text-transform:uppercase"></label>
-    <label class="f">บัญชีที่ใช้เข้าสู่ระบบ<input class="t" value="Google" readonly tabindex="-1" aria-readonly="true"></label>
     <div class="row between"><label class="row sm"><input type="checkbox" id="orgkeep" checked> จำองค์กรนี้ไว้</label><button type="button" class="lnk sm" data-orghelp>ไม่รู้รหัสองค์กร</button></div>
-    ${err}<button class="btn pri gbtn" type="submit">${GL}เข้าสู่ระบบด้วย Google</button></form>
+    ${err}<button class="btn gbtn" type="submit">${GL}เข้าสู่ระบบด้วย Google</button><p class="gnote">ระบบจะพาไปเลือกบัญชี Google แล้วกลับมาที่หน้านี้</p></form>
     <div class="sep"></div><p class="sm">ยังไม่มีบัญชี <button class="lnk" data-signup>สมัครสมาชิกศิษย์เก่า</button></p>`
   :step===1?`${steps(1)}
     <h1>สมัครสมาชิก</h1><p class="sm muted">${esc(ORG.name||ORGC)} · ${esc(user.email||'')} · <button type="button" class="lnk" data-out>ใช้บัญชีอื่น</button></p>
@@ -30,9 +29,9 @@ V.login=()=>{
   :`${steps(3)}
     <h1>ส่งคำขอแล้ว</h1><p class="muted">ประธานรุ่นหรือผู้ดูแลจะตรวจว่าตรงกับรายชื่อศิษย์เก่า เมื่ออนุมัติแล้วเข้าใช้ได้ทันที ${ORG.status==='SUSPENDED'?'· บัญชีนี้ถูกระงับ ติดต่อผู้ดูแล':''}</p>
     <div class="row"><button class="btn" data-out>ออกจากระบบ</button><button class="btn pri" data-reload>ตรวจสถานะอีกครั้ง</button></div>`;
-  return `<div class="auth"><section class="art"><div class="logo"><span class="m">${$('.logo .m').innerHTML}</span><span>${esc(SNAP?ORG.short:'Alumni Community')}</span></div>
+  return `<div class="auth"><section class="art"><div class="logo alog"><span class="m">${$('.logo .m').innerHTML}</span><span class="lt"><b>${esc(SNAP?ORG.short:(ORGC||'Alumni Community'))}</b><small>${SNAP&&ORG.name?esc(ORG.name):'ทำเนียบศิษย์เก่า'}</small></span></div>
     <div class="stackv"><h1>หาเพื่อนร่วมรุ่น<br>เจอได้ใน <em>ไม่กี่คลิก</em></h1><p style="color:#3a3a36;max-width:44ch;font-size:18px">ทำเนียบศิษย์เก่าที่ค้นได้ตามรุ่น ห้อง บริษัท และธุรกิจ คุณเลือกเองว่าจะเปิดข้อมูลไหนให้ใคร</p></div>
-    <figure class="hph"><img src="/alumni/app/img/cover-2.jpg" alt="เพื่อนร่วมรุ่นมาเจอกัน"></figure><div class="yb" aria-hidden="true">${[1,2,3,4,5,6].map(k=>`<i><img src="/alumni/app/img/avatar-0${k}.jpg" alt=""></i>`).join('')}<span class="sm muted">เฉพาะศิษย์เก่าที่ยืนยันตัวตนแล้ว</span></div></section>
+    <figure class="hph"><img src="/alumni/app/img/cover-2.jpg" alt="เพื่อนร่วมรุ่นมาเจอกัน"></figure><div class="yb" aria-hidden="true">${[1,2,3,4,5,6].map(k=>`<i><img src="/alumni/app/img/avatar-0${k}.jpg" alt=""></i>`).join('')}<span class="sm muted">ศิษย์เก่าที่ยืนยันตัวตนแล้ว</span></div></section>
     <section class="frm">${right}</section></div>`;
 };
 

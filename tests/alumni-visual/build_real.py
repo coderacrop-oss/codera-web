@@ -97,9 +97,21 @@ R("const canSee=(m,f)=>m.id===ME.id||m.vis[f]==='pub'||(m.vis[f]==='cls'&&m.cls=
 R("function navHtml(cur,mob){return NAV.filter(([h])=>!mob||MLAB[h])", "function navHtml(cur,mob){return NAV.filter(([h])=>(!mob||MLAB[h])&&(h!=='admin'||ADMIN))")
 R("const S={prof:ME.id,", "const S={saving:0,apg:1,io:'',prof:ME.id,")
 
+# ---------- ธุรกิจร่วม ----------
+R('  <section class="stackv">\n    <div class="card hero"><span class="eyebrow">HOME</span>',
+  '  <section class="stackv">${INV.map(x=>{const b=BIZ[x.b],o=M[b.owner]||ME;return `<div class="card sec invc"><div class="row" style="flex-wrap:nowrap">${av(o,44)}<p><b>${esc(o.name)}</b> เพิ่มคุณเป็น <b>${esc(x.role)}</b> ใน <b>${esc(b[0])}</b></p></div><p class="sm muted">ยืนยันแล้วธุรกิจนี้จะขึ้นในโปรไฟล์และประวัติการทำงานของคุณ</p><div class="row"><button class="btn pri sm" data-inv="${x.id}:1">ยืนยัน</button><button class="btn sm" data-inv="${x.id}:0">ไม่ใช่ฉัน</button></div></div>`}).join(\'\')}\n    <div class="card hero"><span class="eyebrow">HOME</span>')
+R('<div class="sep"></div><a href="#profile" data-prof="${o.id}" class="row" style="text-decoration:none">${av(o,48)}<span><b>${esc(o.name)}</b><br><span class="sm muted">รุ่น ${o.cls}${rm(o,1)} · ${esc(o.pos)}</span></span></a>',
+  '<div class="sep"></div><p class="b sm" style="margin-bottom:8px">${b.team.some(x=>x.st===\'ok\')?\'ทีมและหุ้นส่วน\':\'เจ้าของ\'}</p><div class="stackv" style="gap:10px"><a href="#profile" data-prof="${o.id}" class="row" style="text-decoration:none">${av(o,48)}<span><b>${esc(o.name)}</b><br><span class="sm muted">${esc(b.ownerRole||\'เจ้าของ\')} · รุ่น ${o.cls}${rm(o,1)}</span></span></a>${b.team.filter(x=>x.st===\'ok\').map(x=>{const m=M[x.m];return `<a href="#profile" data-prof="${m.id}" class="row" style="text-decoration:none">${av(m,48)}<span><b>${esc(m.name)}</b><br><span class="sm muted">${esc(x.role)} · รุ่น ${m.cls}${rm(m,1)}</span></span></a>`}).join(\'\')}</div>')
+# ---------- โลโก้ ----------
+OLD='<path d="M3 9.5 12 5l9 4.5-9 4.5z" fill="#C8EE8F"/><path d="M7 11.6V16c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5v-4.4" fill="none" stroke="#fff" stroke-width="1.8"/>'
+NEW='<g transform="translate(0 .7)"><path d="M12 4 2 9l10 5 10-5z" fill="#C8EE8F"/><path d="M6 11.6v4c0 1.6 2.7 3 6 3s6-1.4 6-3v-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M21 9.6v4.2" stroke="#C8EE8F" stroke-width="1.6" stroke-linecap="round"/></g>'
+s = s.replace(OLD, NEW)
 # ---------- ป้ายข้อมูลจำลอง ----------
 s = re.sub(r'<p class="demo">[^<]*</p>', '', s)
 
+i = s.rfind('</style>'); s = s[:i] + open(SP + 'fix.css', encoding='utf-8').read() + s[i:]
+js = "<script>new MutationObserver(()=>{document.querySelectorAll('.tabs [aria-selected=true]').forEach(b=>{const t=b.parentElement;if(b.offsetLeft+b.offsetWidth>t.scrollLeft+t.clientWidth||b.offsetLeft<t.scrollLeft)t.scrollLeft=b.offsetLeft-(t.clientWidth-b.offsetWidth)/2})}).observe(document.getElementById('view'),{childList:true,subtree:true})</script>"
+i = s.rfind('</body>'); s = s[:i] + js + s[i:]
 open(DST + '.tmp', 'w', encoding='utf-8').write(s)
 if miss:
     print('MISSING:'); [print(' -', m) for m in miss]; sys.exit(1)

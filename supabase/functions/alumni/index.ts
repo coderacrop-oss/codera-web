@@ -439,7 +439,7 @@ async function handle(body: any, a: any) {
     case "bizSave": {
       W(); requireActive(c);
       const row = { name: clean(body.name, 80), category: clean(body.category, 40), detail: clean(body.detail, 600) || null, phone: clean(body.phone, 30) || null,
-        website: clean(body.website, 200) || null, lineOa: clean(body.lineOa, 60) || null, visibility: vis(body.visibility, "PUBLIC_MEMBERS"), updatedAt: now() };
+        website: clean(body.website, 200) || null, lineOa: clean(body.lineOa, 60) || null, visibility: vis(body.visibility, "PUBLIC_MEMBERS"), ownerRole: clean(body.ownerRole, 60) || null, updatedAt: now() };
       if (!row.name || !row.category) throw new E(400, "ใส่ชื่อธุรกิจและหมวด");
       if (body.id) await must(db.from("Business").update(row).eq("tenantId", t.id).eq("id", clean(body.id, 40)).eq("memberId", c.m!.id));
       else {
@@ -450,6 +450,38 @@ async function handle(body: any, a: any) {
       }
       await db.rpc("refresh_member_search", { mid: c.m!.id });
       return { ok: true, id: body.id };
+    }
+    case "bizTeamAdd": {
+      W(); requireActive(c);
+      const { data: b } = await db.from("Business").select("id,memberId").eq("tenantId", t.id).eq("id", clean(body.bizId, 40)).maybeSingle();
+      if (!b || b.memberId !== c.m!.id) throw new E(403, "เฉพาะเจ้าของธุรกิจเพิ่มทีมได้");
+      const role = clean(body.role, 60);
+      if (!role) throw new E(400, "ใส่ตำแหน่งในธุรกิจ");
+      const { data: tm } = await db.from("Member").select("id,status").eq("tenantId", t.id).eq("id", clean(body.uid, 40)).is("deletedAt", null).maybeSingle();
+      if (!tm || tm.status !== "ACTIVE") throw new E(404, "ไม่พบสมาชิกคนนี้");
+      if (tm.id === c.m!.id) throw new E(400, "ตำแหน่งของคุณเองใส่ในช่องตำแหน่งของคุณ");
+      const { data: ex } = await db.from("BusinessMember").select("id").eq("businessId", b.id).eq("memberId", tm.id).maybeSingle();
+      if (ex) { await must(db.from("BusinessMember").update({ role }).eq("id", ex.id)); return { ok: true, id: ex.id }; }
+      const { count } = await db.from("BusinessMember").select("id", { count: "exact", head: true }).eq("businessId", b.id);
+      if ((count || 0) >= 20) throw new E(400, "เพิ่มทีมได้สูงสุด 20 คน");
+      const nid = id();
+      await must(db.from("BusinessMember").insert({ id: nid, tenantId: t.id, businessId: b.id, memberId: tm.id, role, status: "PENDING", invitedBy: c.m!.id }));
+      return { ok: true, id: nid };
+    }
+    case "bizTeamAnswer": {
+      W(); requireActive(c);
+      const { data: r } = await db.from("BusinessMember").select("id,memberId,status").eq("tenantId", t.id).eq("id", clean(body.id, 40)).maybeSingle();
+      if (!r || r.memberId !== c.m!.id) throw new E(404, "ไม่พบคำเชิญ");
+      if (body.ok) await must(db.from("BusinessMember").update({ status: "ACTIVE" }).eq("id", r.id));
+      else await must(db.from("BusinessMember").delete().eq("id", r.id));
+      return { ok: true };
+    }
+    case "bizTeamRemove": {
+      W(); requireActive(c);
+      const { data: r } = await db.from("BusinessMember").select("id,memberId,Business!inner(memberId)").eq("tenantId", t.id).eq("id", clean(body.id, 40)).maybeSingle();
+      if (!r || (r.memberId !== c.m!.id && (r as any).Business?.memberId !== c.m!.id)) throw new E(404, "ไม่พบรายการ");
+      await must(db.from("BusinessMember").delete().eq("id", r.id));
+      return { ok: true };
     }
     case "bizDelete": {
       W(); requireActive(c);
@@ -659,18 +691,22 @@ async function snapshot(t: any, org: any, cfg: any, c: any, a: any) {
   const donorSet = new Set((donors || []).map((d: any) => d.memberId));
   const ids = list.map((m: any) => m.id);
   const inIds = (q: any) => (ids.length ? q.in("memberId", ids) : q.eq("memberId", "-"));
-  const [{ data: jobs }, { data: edus }, { data: mex }, { data: cts }, { data: bz }, { data: lr }, { data: bimg }] = await Promise.all([
+  const [{ data: jobs }, { data: edus }, { data: mex }, { data: cts }, { data: bz }, { data: lr }, { data: bimg }, { data: bm }] = await Promise.all([
     inIds(db.from("Job").select("memberId,company,title,industry,start,end,current,sort").eq("tenantId", t.id)).order("sort"),
     inIds(db.from("Education").select("memberId,institution,degree,field,endYear,sort").eq("tenantId", t.id)).order("sort"),
     inIds(db.from("MemberExpertise").select("memberId,Expertise(label)").eq("tenantId", t.id)),
     inIds(db.from("Contact").select("memberId,kind,value,visibility").eq("tenantId", t.id)),
-    inIds(db.from("Business").select("id,memberId,name,category,detail,phone,website,lineOa,visibility").eq("tenantId", t.id)).order("createdAt"),
+    inIds(db.from("Business").select("id,memberId,name,category,detail,phone,website,lineOa,visibility,ownerRole").eq("tenantId", t.id)).order("createdAt"),
     db.from("AdminRole").select("userId,role,unitId").eq("tenantId", t.id),
     db.from("BusinessImage").select("businessId,key,sort").eq("tenantId", t.id).order("sort"),
+    db.from("BusinessMember").select("id,businessId,memberId,role,status").eq("tenantId", t.id).order("createdAt"),
   ]);
   const myGen = c.m.extra?.gen;
   const ctx2 = { ...c, m: c.m };
   const bizList = (bz || []).filter((b: any) => { const m = list.find((x: any) => x.id === b.memberId); return m && (m.status === "ACTIVE" || m.id === c.m.id) && canSee(b.visibility, ctx2, m.extra?.gen, b.memberId === c.m.id); });
+  const bIdx = (id: string) => bizList.findIndex((b: any) => b.id === id);
+  // ทีมธุรกิจ: คนอื่นเห็นเฉพาะที่ยืนยันแล้ว เจ้าของและคนที่ถูกเชิญเห็นคำเชิญที่รออยู่
+  const team = (bm || []).filter((r: any) => bIdx(r.businessId) >= 0 && (r.status === "ACTIVE" || r.memberId === c.m.id || bizList[bIdx(r.businessId)].memberId === c.m.id));
   const members = list.map((m: any, i: number) => {
     const x = m.extra || {}, self = m.id === c.m.id, g = x.gen, v = m.visibility || {};
     const js = (jobs || []).filter((j: any) => j.memberId === m.id);
@@ -688,7 +724,10 @@ async function snapshot(t: any, org: any, cfg: any, c: any, a: any) {
       id: i, uid: m.id, name: m.firstName + " " + m.lastName, fn: m.firstName, ln: m.lastName, nick: m.nickname || "", cls: g, room: x.room || 0,
       co: (seeJobs && cur?.company) || x.company || "", pos: (seeJobs && cur?.title) || x.title || "", ind: (cur?.industry) || x.ind || "",
       exp: (mex || []).filter((r: any) => r.memberId === m.id).map((r: any) => r.Expertise?.label).filter(Boolean),
-      biz: bizList.findIndex((b: any) => b.memberId === m.id), city: m.city || "", st: m.status === "ACTIVE" ? "ok" : m.status === "SUSPENDED" ? "off" : "wait",
+      biz: bizList.findIndex((b: any) => b.memberId === m.id),
+      bizRoles: [...bizList.map((b: any, k: number) => b.memberId === m.id ? { b: k, role: b.ownerRole || "เจ้าของ", own: true } : null).filter(Boolean),
+        ...team.filter((r: any) => r.memberId === m.id && r.status === "ACTIVE").map((r: any) => ({ b: bIdx(r.businessId), role: r.role, own: false }))],
+      city: m.city || "", st: m.status === "ACTIVE" ? "ok" : m.status === "SUSPENDED" ? "off" : "wait",
       vis: { phone: vs.phone, email: vs.email, line: vs.line, jobs: VMAP[vis(v.jobs, "PUBLIC_MEMBERS")], biz: VMAP[vis(v.biz, "PUBLIC_MEMBERS")], listed: m.listed !== false, set: Object.keys(v).length > 0 },
       headline: m.headline || "", user: owner || leads.includes(g) ? m.userId : "", donor: donorSet.has(m.id), lineLinked: self ? !!lnk?.length : undefined,
       ct, about: canSee(vis(v.about, "PUBLIC_MEMBERS"), ctx2, g, self) ? m.about || "" : "",
@@ -700,7 +739,9 @@ async function snapshot(t: any, org: any, cfg: any, c: any, a: any) {
   });
   const me = members.findIndex((m: any) => m.uid === c.m.id);
   const biz = bizList.map((b: any) => ({ id: b.id, owner: members.findIndex((m: any) => m.uid === b.memberId), name: b.name, cat: b.category, detail: b.detail || "", phone: b.phone || "", web: b.website || "", line: b.lineOa || "",
-    imgs: (bimg || []).filter((x: any) => x.businessId === b.id).map((x: any) => avatarUrl(x.key)), vis: b.memberId === c.m.id ? VMAP[b.visibility] : undefined }));
+    imgs: (bimg || []).filter((x: any) => x.businessId === b.id).map((x: any) => avatarUrl(x.key)), vis: b.memberId === c.m.id ? VMAP[b.visibility] : undefined,
+    ownerRole: b.ownerRole || "", team: team.filter((r: any) => r.businessId === b.id).map((r: any) => ({ id: r.id, m: members.findIndex((x: any) => x.uid === r.memberId), role: r.role, st: r.status === "ACTIVE" ? "ok" : "wait" })).filter((x: any) => x.m >= 0) }));
+  const invites = team.filter((r: any) => r.memberId === c.m.id && r.status === "PENDING").map((r: any) => ({ id: r.id, b: bIdx(r.businessId), role: r.role }));
   // ข่าวในระบบที่ส่งถึงฉัน
   const { data: bcs } = await db.from("Broadcast").select("id,subject,body,buttonLabel,buttonUrl,channels,filter,status,campaignId,recipients,scheduledAt,sentAt,createdAt,approvedBy,createdBy").eq("tenantId", t.id).order("createdAt", { ascending: false }).limit(100);
   const hits = (f: any) => (!f?.grp || (f.grp === "ประธานรุ่น" && members[me]?.lead) || (f.grp === "เจ้าของธุรกิจ" && members[me]?.biz >= 0)) && (!f?.gens?.length || f.gens.includes(myGen)) && (!f?.room || +f.room === (c.m.extra?.room || 0));
@@ -719,7 +760,7 @@ async function snapshot(t: any, org: any, cfg: any, c: any, a: any) {
     return { id: cp.id, n: cp.name, t: cp.kind === "sponsor" ? "สปอนเซอร์" : "บริจาค", goal: Number(cp.goal), got, ppl: ps.filter((p: any) => paid(p.id) > 0).length,
       end: ended ? "ปิดแล้ว" : `ปิด ${d.getUTCDate()} ${fmtMonth(cp.endsAt)}`, endDate: String(cp.endsAt).slice(0, 10), d: cp.detail || "", img: cp.coverKey || "cover-1", open: !ended };
   });
-  const out: any = { org: o, members, me, biz, news, campaigns, promptpay: cfg.finance?.promptpay || "", bank: cfg.finance?.bank || "", taxStatus: cfg.finance?.taxStatus || "" };
+  const out: any = { org: o, members, me, biz, invites, news, campaigns, promptpay: cfg.finance?.promptpay || "", bank: cfg.finance?.bank || "", taxStatus: cfg.finance?.taxStatus || "" };
   if (admin) {
     const pendingReq = await db.from("SignupRequest").select("userId").eq("tenantId", t.id).is("decision", null);
     out.pendingUsers = (pendingReq.data || []).map((r: any) => r.userId);
