@@ -19,6 +19,7 @@ const reply = b => ({
   payConfirm: { ok: true, number: 'DN-2569-0001' }, newCode: { code: 'DM52-AB12', gen: 52, expiresInDays: 7 },
   export: { rows: SNAP.members.slice(0, 5).map(m => ({ fn: m.fn, ln: m.ln, gen: m.cls, status: m.st === 'ok' ? 'ACTIVE' : 'PENDING' })) },
   importRoster: { ok: 3, skipped: 0, total: 3 },
+  receiptUrl: { url: 'about:blank' }, myData: { exportedAt: '2026-12-04', consents: [] },
 }[b.action] || (b.action === 'join' ? (phase = 'pending', { status: 'PENDING' }) : { ok: true }));
 
 (async () => {
@@ -82,6 +83,9 @@ const reply = b => ({
   await step(p, 'หน้าสมาชิก', 'ธุรกิจ: เพิ่มหุ้นส่วนพร้อมตำแหน่ง', async p => { await p.click('[data-etab=biz]'); const v = await p.$eval('#tmlist option', o => o.value); await p.fill('#tmq', v); await p.fill('#tmr', 'CTO'); await p.click('[data-tadd]', { timeout: 3000 }); }, has('bizTeamAdd', c => c.role === 'CTO' && !!c.uid));
   await step(p, 'หน้าสมาชิก', 'แก้ไขโปรไฟล์: ช่องทางติดต่อ', async p => { await go('edit')(p); await p.click('[data-etab=ct]'); await p.fill('[name=line]', 'e2e_line'); await p.click('#ef .btn.pri'); }, has('profile', c => (c.contacts || []).some(x => x.kind === 'line' && x.value === 'e2e_line')));
   await step(p, 'หน้าสมาชิก', 'ความเป็นส่วนตัว: บันทึก', async p => { await go('privacy')(p); await p.click('#ef .btn.pri, .btn.pri[data-savepv], main .btn.pri', { timeout: 3000 }); }, has('vis'));
+  await step(p, 'หน้าสมาชิก', 'PDPA: เปิดรับข่าวทางอีเมล', async p => { await go('privacy')(p); await p.check('[data-newsch=email]'); }, has('consent', c => c.granted === true && c.ch === 'email'));
+  await step(p, 'หน้าสมาชิก', 'PDPA: ดาวน์โหลดข้อมูลของฉัน', async p => { await go('privacy')(p); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 4000 }), p.click('[data-mydata]')]); if (!/\.json$/.test(d.suggestedFilename())) throw new Error('ชื่อไฟล์ไม่ใช่ .json'); }, has('myData'));
+  await step(p, 'หน้าสมาชิก', 'PDPA: ลบบัญชีต้องพิมพ์ยืนยัน', async p => { await go('privacy')(p); await p.click('[data-delme]'); await p.fill('#delc', 'ลบ'); await p.click('[data-delgo]'); }, async () => calls.some(x => x.action === 'deleteMe') ? 'เรียก deleteMe ทั้งที่พิมพ์ไม่ตรง' : true);
   await step(p, 'หน้าสมาชิก', 'ธุรกิจศิษย์เก่า: เปิดดูธุรกิจ', async p => { await go('business')(p); await p.click('[data-biz]', { timeout: 3000 }); }, vis('#modal'));
   await step(p, 'หน้าสมาชิก', 'รุ่น: แผนผัง', async p => { await go('groups')(p); await p.click('[data-gv=chart]'); }, vis('#oc'));
   await step(p, 'หน้าสมาชิก', 'บริจาค: แจ้งโอน', async p => { await go('home')(p); await p.click('[data-donate]', { timeout: 3000 }); await p.fill('[name=taxId]', '1100100234567'); await p.click('#donf .btn.pri'); }, has('pledge', c => c.amt >= 100));
@@ -103,7 +107,7 @@ const reply = b => ({
   await step(p, 'หลังบ้าน', 'บรอดแคสต์: ส่งจริง', async p => { await p.click('[data-bcsend]'); await p.click('[data-bcgo]'); }, has('bcSave', c => c.s === 'ข่าว E2E'));
   await step(p, 'หลังบ้าน', 'แคมเปญ: ยืนยันยอดโอน ออกใบเสร็จ', async p => { await adm('cp')(p); await p.click('[data-payid]', { timeout: 3000 }); }, has('payConfirm'));
   await step(p, 'หลังบ้าน', 'แคมเปญ: บันทึก e-Donation', async p => { await adm('cp')(p); await p.click('[data-edon]', { timeout: 3000 }); }, has('eDonation'));
-  await step(p, 'หลังบ้าน', 'แคมเปญ: เปิดใบเสร็จ', async p => { await adm('cp')(p); await p.click('[data-doc]', { timeout: 3000 }); }, async () => true);
+  await step(p, 'หลังบ้าน', 'แคมเปญ: เปิดใบเสร็จ', async p => { await adm('cp')(p); await p.click('[data-doc]', { timeout: 3000 }); }, has('receiptUrl'));
   await step(p, 'หลังบ้าน', 'แคมเปญ: หน้าสปอนเซอร์', async p => { await adm('cp')(p); await p.click('[data-cp="1"]'); }, async () => true);
   await step(p, 'หลังบ้าน', 'แคมเปญ: สร้างแคมเปญใหม่', async p => { await adm('cp')(p); await p.click('[data-cpnew="1"]'); await p.fill('[name=n]', 'แคมเปญ E2E'); await p.click('#cpform .btn.pri'); }, has('cpSave', c => c.n === 'แคมเปญ E2E'));
   await step(p, 'หลังบ้าน', 'นำเข้ารายชื่อ CSV (แปลงเป็นแฮช)', async p => { await adm('io')(p); await p.setInputFiles('#xf', { name: 'roster.csv', mimeType: 'text/csv', buffer: Buffer.from('รหัส,รุ่น\n6431234523,29\n6431234623,29\n6431234723,29\n') }); await p.waitForTimeout(800); }, has('importRoster', c => c.rows?.length === 3 && c.rows.every(r => /^[0-9a-f]{64}$/.test(r.hash)) && !JSON.stringify(c).includes('6431234523')));
@@ -117,6 +121,7 @@ const reply = b => ({
   await step(p, 'มือถือ', 'แท็บแก้ไขโปรไฟล์ไม่ซ้อนกัน', async p => { await go('edit')(p); await p.click('[data-etab=biz]'); }, async p => (await p.evaluate(() => { const b = [...document.querySelectorAll('.tabs button')]; return b.every((x, i) => !i || x.getBoundingClientRect().left >= b[i - 1].getBoundingClientRect().right - 1); })) || 'แท็บซ้อนกัน');
   await step(p, 'มือถือ', 'ตัวกรองทำเนียบ', async p => { await go('directory')(p); await p.click('[data-fsheet]', { timeout: 3000 }); }, vis('#modal'));
   await step(p, 'มือถือ', 'หลังบ้านบนมือถือ', go('admin'), txt('ภาพรวม'));
+  await step(p, 'มือถือ', 'PDPA: ลบบัญชีแล้วออกจากระบบ', async p => { await go('privacy')(p); await p.click('[data-delme]'); await p.fill('#delc', 'ลบบัญชี'); await p.click('[data-delgo]'); await p.waitForSelector('#orgc', { timeout: 4000 }); }, has('deleteMe', c => c.confirm === 'ลบบัญชี'));
   await p.context().close();
   await br.close();
   fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 1));

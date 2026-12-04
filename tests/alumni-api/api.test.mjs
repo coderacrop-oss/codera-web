@@ -258,6 +258,9 @@ await test("บรอดแคสต์", "ตั้งค่ารับข่�
   ok((await call(a1, "ZTA", "consent", { granted: false, ch: "line" })).ok, "LINE ไม่ผ่าน");
   const d = await call(a1, "ZTA", "myData");
   ok(d.consents.some((c) => c.kind === "news" && c.granted) && d.consents.some((c) => c.kind === "news_line" && !c.granted), "ไม่ได้บันทึก", d.consents);
+  const sn = await call(a1, "ZTA", "snapshot");
+  ok(sn.my?.news === true && sn.my?.newsLine === false, "snapshot ไม่บอกสถานะรับข่าวของฉัน", sn.my);
+  ok(sn.lineReady === false, "lineReady ควรเป็น false เมื่อยังไม่ตั้ง LINE OA", sn.lineReady);
 });
 
 // ---------- 8) บันทึกการกระทำ ----------
