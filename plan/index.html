@@ -252,6 +252,10 @@ button{font:inherit;color:inherit}
 .cl .row2 .on{background:#141414;color:#fff;border-radius:6px;padding:1px 6px;font-size:13px}
 .cl .box{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin:6px 0}
 .cl a{color:inherit}
+.copy+.copy{margin-left:0}
+.sharebox{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 24px 0;font-size:13px;color:var(--muted)}
+.sharebox input{flex:1;min-width:200px;border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:var(--ink)}
+@media (max-width:900px){.sharebox{margin:10px 16px 0}}
 .copy{margin-left:auto;font-size:13px;border:1px solid var(--line-2);border-radius:999px;background:#fff;padding:6px 12px;cursor:pointer}
 @media (max-width:900px){
   .sheet{inset:0;border-radius:0;grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto;display:block}
@@ -492,7 +496,9 @@ button{font:inherit;color:inherit}
         <button type="button" role="tab" data-ch="line"><svg viewBox="0 0 24 24" fill="#06C755"><path d="M12 3C6.5 3 2 6.6 2 11c0 4 3.5 7.3 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s6-3.5 8.2-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>LINE</button>
         <button type="button" role="tab" data-ch="clip" id="tab-clip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>บทคลิป</button>
         <button type="button" class="copy" id="copy">คัดลอกแคปชัน</button>
+        <button type="button" class="copy" id="share" title="คนที่เปิดลิงก์จะเห็นแค่ตัวอย่างโพสต์นี้ ไม่ต้องล็อกอิน และไม่เห็นส่วนอื่นของแผน">คัดลอกลิงก์แชร์</button>
       </div>
+      <div class="sharebox" id="sharebox" hidden><span>ลิงก์แชร์:</span><input id="share-url" readonly aria-label="ลิงก์แชร์โพสต์นี้"></div>
       <div class="pv" id="pv" role="tabpanel"></div>
       <div class="rv" id="rv" hidden></div>
     </div>
@@ -803,6 +809,7 @@ function open(i){
     var on=chs.indexOf(b.dataset.ch)>-1;b.classList.toggle('off',!on);b.title=on?'':'แผนนี้ยังไม่ได้วางโพสต์นี้ลงช่องทางนี้';
   });
   $('#copy').hidden=!cur.caption&&!cur.clip;
+  $('#share').hidden=!cur.id||!SLUG;$('#share').textContent='คัดลอกลิงก์แชร์';$('#sharebox').hidden=true;
   drawGal();drawPv();drawRv();
   $('#modal').classList.add('open');document.body.style.overflow='hidden';document.body.classList.add('mopen');
   $('.x').focus();
@@ -882,6 +889,26 @@ document.querySelectorAll('#tabs [data-ch]').forEach(function(b){b.onclick=funct
 $('#copy').onclick=function(){
   var b=this;try{navigator.clipboard.writeText(ch==='clip'?clipText():(cur.caption||'')).then(function(){b.textContent='คัดลอกแล้ว';setTimeout(function(){b.textContent='คัดลอกแคปชัน'},1500)})}catch(e){}
 };
+/* ลิงก์แชร์: คนเปิดเห็นแค่ตัวอย่างโพสต์นี้ (หน้า /plan/s/) ไม่ต้องล็อกอิน · token สุ่มต่อโพสต์ ขอได้เฉพาะคนที่ดูแผนนี้ได้ */
+$('#share').onclick=function(){
+  var b=this,p=cur,month=PLAN.month;if(!p||!p.id||!sb)return;
+  b.textContent='กำลังสร้างลิงก์…';
+  var link=sb.rpc('create_media_plan_share',{p_plan:SLUG,p_month:month,p_post:p.id}).then(function(r){
+    if(r.error||!r.data)throw r.error||new Error('no token');
+    return location.origin+'/plan/s/?t='+encodeURIComponent(r.data);
+  });
+  var done=function(u){b.textContent='คัดลอกลิงก์แล้ว';setTimeout(function(){if(cur===p)b.textContent='คัดลอกลิงก์แชร์'},1800);showLink(u)};
+  var manual=function(u){b.textContent='คัดลอกลิงก์แชร์';showLink(u);var i=$('#share-url');i.focus();i.select()};
+  var showLink=function(u){if(cur!==p)return;$('#share-url').value=u;$('#sharebox').hidden=false};
+  // Safari ต้องเรียก clipboard ในจังหวะกดปุ่ม: ส่ง Promise ของลิงก์เข้า ClipboardItem ทันที
+  var viaItem=null;
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)viaItem=navigator.clipboard.write([new ClipboardItem({'text/plain':link.then(function(u){return new Blob([u],{type:'text/plain'})})})])}catch(_){viaItem=null}
+  link.then(function(u){
+    var fallback=function(){return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u).then(function(){done(u)},function(){manual(u)}):manual(u)};
+    if(viaItem)viaItem.then(function(){done(u)},fallback);else fallback();
+  },function(e){b.textContent='สร้างลิงก์ไม่สำเร็จ';setTimeout(function(){if(cur===p)b.textContent='คัดลอกลิงก์แชร์'},2500);if(viaItem)viaItem.catch(function(){})});
+};
+$('#share-url').onclick=function(){this.select()};
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=close});
 document.addEventListener('keydown',function(e){
   if(!$('#modal').classList.contains('open'))return;
@@ -897,6 +924,7 @@ function demoSb(role){
     if(fn==='media_plan_role')d=role;
     else if(fn==='list_media_plan_reviews')d=get();
     else if(fn==='media_plan_sheet_url')d='';
+    else if(fn==='create_media_plan_share')d='demo_'+String(a.p_month+'_'+a.p_post).replace(/[^A-Za-z0-9_-]/g,'_')+'_xxxxxxxxxxxxxxxx';
     else if(fn==='submit_media_plan_review'){var L=get(),id=L.length+1;L.push({id:id,month:a.p_month,post_id:a.p_post,action:a.p_action,feedback:a.p_feedback,author_email:'demo@example.com',created_at:new Date().toISOString()});localStorage.setItem(K,JSON.stringify(L));d=id}
     else if(fn==='list_media_plan_members')d=mem;
     else if(fn==='set_media_plan_member'){mem=mem.filter(function(x){return x.email!==a.p_email});if(a.p_role)mem.push({email:a.p_email,role:a.p_role})}

@@ -20,4 +20,7 @@
   - แผนแบบใหม่ 1 แบรนด์ 1 slug: ไฟล์ plan มี `months:[...]` หน้าเว็บมีแถบเลื่อนเดือน (`?m=2027-01`) · รวมไฟล์รายเดือนด้วย `python3 plan/combine-months.py out.json m1.json m2.json`
   - อนุมัติรายชิ้น: รัน `supabase/media-plan-review.sql` ครั้งเดียว · สิทธิ์ `role` ในตาราง `media_plan_viewers` = `viewer` หรือ `approver` · แถว `plan='*'` = ทีม (แก้สิทธิ์ลูกค้าได้จากหน้าแผน)
   - ฟีดแบ็คลงชีต: 1 ชีตต่อแบรนด์ ติดตั้ง `supabase/media-plan-sheet.gs` เป็นเว็บแอป แล้ว `insert into media_plan_sheets(plan,url,secret,sheet_url)`
+  - ลิงก์แชร์ทีละโพสต์: ปุ่ม "คัดลอกลิงก์แชร์" ในหน้าโพสต์ → `/plan/s/?t=<token>` คนเปิดเห็นแค่ตัวอย่างโพสต์นั้น (ภาพ แคปชัน คลิป) ไม่ต้องล็อกอิน ไม่เห็นโน้ตทีม บทคลิป สถานะอนุมัติ หรือโพสต์อื่น
+    - ติดตั้งครั้งเดียว: รัน `supabase/media-plan-share.sql` แล้ว deploy `supabase/functions/media-plan-share` แบบ `--no-verify-jwt`
+    - ยกเลิกลิงก์ (ทีม): `select revoke_media_plan_share('<slug>','2027-01','J05')` กดคัดลอกอีกครั้งจะได้ลิงก์ใหม่
   - ทดสอบในเครื่อง: เปิดแบบ `data-source="local"` แล้วต่อท้าย `?role=approver` (หรือ `admin` `viewer`) เป็นเดโม เก็บในเบราว์เซอร์อย่างเดียว
