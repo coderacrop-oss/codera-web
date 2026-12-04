@@ -1,6 +1,7 @@
 "use server";
 import { cookies, headers } from "next/headers";
 import { INVITE_COOKIE } from "@/server/invite-link";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCtx } from "@/server/context";
 import { join } from "@/server/signup";
@@ -17,5 +18,6 @@ export async function joinAction(_p: JoinState, form: FormData): Promise<JoinSta
   }, ip);
   if (!r.ok) return { error: r.error, values: v };
   if (v.link) (await cookies()).delete(INVITE_COOKIE);
+  revalidatePath("/", "layout"); // the top bar appears once they are a member
   redirect(r.status === "ACTIVE" ? "/?welcome=1" : "/pending");
 }
