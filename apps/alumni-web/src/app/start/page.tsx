@@ -24,7 +24,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
           <p style={{ color: "#3a3a36", maxWidth: "44ch", fontSize: 18 }}>ใส่รหัสองค์กรที่ได้จากสมาคม แล้วยืนยันตัวตนด้วยรหัสของคุณ แต่ละ community เก็บโปรไฟล์แยกกัน ไม่ข้ามกัน</p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <figure className="hph"><img src="/img/cover-2.jpg" alt="" /></figure>
+        <figure className="hph"><img src="/img/hero.jpg" alt="" /></figure>
       </section>
       <section className="frm">
         <div><h1>เข้าสู่ community</h1><p className="muted" style={{ marginTop: 6 }}>ใส่รหัสองค์กร หรือกดลิงก์ส่วนตัวที่ได้รับจากผู้ดูแล</p></div>
