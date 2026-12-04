@@ -121,12 +121,11 @@ pre.code{margin:0;background:var(--soft);border-radius:14px;padding:14px;font:13
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div id="imp" class="imp" hidden></div>
 <header class="band" id="band">
   <div class="band-in">
     <a class="logo" href="#overview"><span class="m"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z" fill="#9BD137"/><path d="M7 11.6V16c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5v-4.4" fill="none" stroke="#141414" stroke-width="1.8"/></svg></span><span class="t">Platform Console</span></a>
-    <span class="only"><span class="dot"></span><span>console.codera.app · เฉพาะทีมพัฒนา</span></span>
-    <span class="me"><span class="av">นท</span><span>Developer</span></span>
+    <span class="only"><span class="dot"></span><span>เฉพาะทีม Codera</span></span>
+    <span class="me"><span class="av" id="meav"></span><span id="merole"></span></span>
   </div>
 </header>
 <div class="wrap" id="shell">
@@ -137,6 +136,7 @@ pre.code{margin:0;background:var(--soft);border-radius:14px;padding:14px;font:13
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 const I={grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
@@ -147,146 +147,190 @@ const ic=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${s}>$
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>n.toLocaleString('th-TH');
 
-/* ข้อมูลจำลอง: ชื่อองค์กรสมมติ */
-const T=[
- {slug:'school-a',name:'สมาคมศิษย์เก่าโรงเรียน ก',st:'ACTIVE',mem:12480,pend:37,err:.1,otp:[22,30,18,25,41,33,28,19,24,31,27,35],dom:[['alumni.school-a.ac.th',1,1,1],['school-a.alumni.codera.app',0,1,1]],lv:'รุ่น → ห้อง',appr:'cohortLead',db:'1.8 GB',r2:'6.2 GB',last:'2 นาทีที่แล้ว',health:'ok'},
- {slug:'eng-b',name:'สมาคมนิสิตเก่า คณะวิศวกรรมศาสตร์ ข',st:'ACTIVE',mem:8912,pend:12,err:.3,otp:[14,12,16,11,19,13,15,12,18,14,13,16],dom:[['eng-b.alumni.codera.app',1,1,1]],lv:'คณะ → สาขา → ปีที่จบ',appr:'admin',db:'1.1 GB',r2:'3.9 GB',last:'9 นาทีที่แล้ว',health:'ok'},
- {slug:'school-e',name:'ชมรมศิษย์เก่าโรงเรียน จ',st:'ACTIVE',mem:640,pend:4,err:.2,otp:[3,2,4,3,2,5,3,4,2,3,61,74],dom:[['school-e.alumni.codera.app',1,1,1]],lv:'รุ่น → ห้อง',appr:'cohortLead',db:'0.1 GB',r2:'0.4 GB',last:'1 นาทีที่แล้ว',health:'bad',alert:'OTP พุ่ง 20 เท่าของค่าปกติใน 2 ชม.ล่าสุด อาจมีบอทลองสมัคร'},
- {slug:'pro-d',name:'สมาคมวิชาชีพ ง',st:'SUSPENDED_READONLY',mem:3204,pend:0,err:0,otp:[5,4,6,3,0,0,0,0,0,0,0,0],dom:[['alumni.pro-d.or.th',1,1,0],['pro-d.alumni.codera.app',0,1,1]],lv:'ภาค → จังหวัด',appr:'admin',db:'0.4 GB',r2:'1.2 GB',last:'3 วันที่แล้ว',health:'warn',reason:'ค้างชำระค่าบริการปีที่ 2',alert:'SSL ของ alumni.pro-d.or.th หมดอายุใน 9 วัน'},
- {slug:'exec-c',name:'หลักสูตรผู้บริหาร ค',st:'PROVISIONING',mem:0,pend:0,err:0,otp:[0,0,0,0,0,0,0,0,0,0,0,0],dom:[['exec-c.alumni.codera.app',1,0,0]],lv:'รุ่น → กลุ่ม',appr:'admin',db:'—',r2:'—',last:'—',health:'n'}
-];
-const ST={ACTIVE:['p-ok','ใช้งาน'],SUSPENDED_READONLY:['p-warn','ระงับ อ่านอย่างเดียว'],SUSPENDED:['p-bad','ระงับทั้งหมด'],PROVISIONING:['p-wait','กำลังตั้งค่า'],ARCHIVED:['p-wait','เก็บถาวร']};
-const AUD=[['04 ธ.ค. 02:41','นัท (Developer)','school-e','tenant.alert.ack','รับทราบ OTP พุ่ง กำลังเปิด Turnstile เข้มขึ้น'],['03 ธ.ค. 18:10','ปอ (Owner)','pro-d','tenant.suspend_readonly','ค้างชำระค่าบริการปีที่ 2'],['03 ธ.ค. 15:22','นัท (Developer)','exec-c','tenant.create.pr','เปิด PR #42 tenants/exec-c.json'],['03 ธ.ค. 11:05','นัท (Developer)','school-a','impersonate.start','ลูกค้าแจ้งว่านำเข้า Excel ไม่ผ่าน (30 นาที อ่านอย่างเดียว)'],['02 ธ.ค. 16:48','ปอ (Owner)','eng-b','config.pr','เปิด feature excelExport · PR #39 merged']];
-const TEAM=[['ปอ','Owner','2 passkey','วันนี้ 01:12'],['นัท','Developer','1 passkey','กำลังใช้งาน'],['มิว','Developer','1 passkey','2 ธ.ค.']];
-const NAV=[['overview','ภาพรวม','grid'],['new','สร้าง tenant','plus'],['audit','Audit log','list'],['team','ทีม','users']];
-const S={t:'school-a',tab:'ov',step:0,authed:false,imp:null,cfg:false,nw:{name:'',slug:'',lv:'รุ่น → ห้อง',appr:'cohortLead',dom:''}};
+/* ---------- Platform Console ของจริง: เข้าด้วย Google แล้วเรียก action c.* ของ Edge Function "alumni" ---------- */
+const AUTH_URL='https://hegvgpqqtbzzgoiquryz.supabase.co',AUTH_KEY='sb_publishable_ifwCZHnnt79VZxE1T6YuiA_T0ucgwRt';
+const API=window.ALUMNI_API||'https://bbiccottugbroixfcldv.supabase.co/functions/v1/alumni';
+const APP_URL='https://coderasolutions.org/alumni/';
 const $=s=>document.querySelector(s);
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
 const openModal=h=>{$('#mbox').innerHTML=h;$('#modal').hidden=false;$('#mbox').querySelector('input,textarea,button')?.focus()};
 const closeModal=()=>{$('#modal').hidden=true};
-const tn=s=>T.find(x=>x.slug===s);
-const pill=st=>`<span class="pill ${ST[st][0]}">${ST[st][1]}</span>`;
-const hdot=h=>`<span class="hd h-${h}" title="${{ok:'ปกติ',warn:'ต้องดู',bad:'มีปัญหา',n:'ยังไม่มีข้อมูล'}[h]}"></span>`;
-const V={};
+const ST={ACTIVE:['p-ok','ใช้งาน'],SUSPENDED_READONLY:['p-warn','ระงับ อ่านอย่างเดียว'],SUSPENDED:['p-bad','ระงับทั้งหมด'],ARCHIVED:['p-wait','เก็บถาวร'],PROVISIONING:['p-wait','กำลังตั้งค่า']};
+const pill=st=>`<span class="pill ${(ST[st]||ST.PROVISIONING)[0]}">${(ST[st]||[0,st])[1]}</span>`;
+const dt=s=>{if(!s)return'—';const d=new Date(s);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})};
+const joinUrl=code=>APP_URL+'?org='+encodeURIComponent(code);
+const ACT={'tenant:create':'สร้างองค์กร','tenant:update':'แก้ตั้งค่า','tenant:view':'เปิดดูข้อมูล','domain:add':'เพิ่มโดเมน','domain:remove':'ลบโดเมน','team:add':'เพิ่มทีม','team:disable':'ปิดบัญชีทีม','team:enable':'เปิดบัญชีทีม','team:bootstrap':'เจ้าของ Console คนแรก'};
+const MST={ACTIVE:'ใช้งาน',PENDING:'รออนุมัติ',ROSTER:'ยังไม่สมัคร',SUSPENDED:'ระงับ'},RL={OWNER:'เจ้าของ',DATA_ADMIN:'ผู้ดูแลข้อมูล',FINANCE:'การเงิน'};
+const NAV=[['overview','องค์กรทั้งหมด','grid'],['new','เพิ่มองค์กร','plus'],['audit','Audit log','list'],['team','ทีม','users']];
+const S={me:null,tenants:null,t:null,tid:null,tab:'ov',team:null,audit:null,err:'',loading:true,busy:false,nw:null,made:null};
+const blankNew=()=>({name:'',short:'',code:'',ownerEmail:'',base:2535,gens:30,idLabel:'รหัสนักศึกษา',facultyCode:'',levelDigit:'',recentFrom:'',otpDomain:'',domain:''});
+S.nw=blankNew();
 
+let sb=null,user=null,token='';
+function api(action,extra){
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(Object.assign({action},extra||{}))})
+    .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok){const e=new Error(j.error||'ระบบขัดข้อง ลองใหม่');e.status=r.status;throw e}return j}));
+}
+const fail=e=>{S.busy=false;if(e.status===401){signOut();return}toast(e.message);render()};
+function boot(){
+  S.loading=true;S.err='';render();
+  api('c.me').then(r=>{S.me=r.me;return loadTenants()}).catch(e=>{S.loading=false;S.me=null;S.err=e.status===403?'บัญชี '+(user&&user.email||'')+' ไม่มีสิทธิ์เข้า Console':e.message;render()});
+}
+function loadTenants(){return api('c.overview').then(r=>{S.tenants=r.tenants;S.loading=false;render()})}
+function openTenant(id){S.tid=id;S.t=null;S.tab=S.tab||'ov';go('tenant');api('c.tenant',{id}).then(r=>{if(S.tid!==id)return;S.t=r;render()}).catch(fail)}
+function initAuth(){
+  if(window.ALUMNI_TEST){token='test';user={email:'test@example.com'};boot();return}
+  if(!window.supabase){S.loading=false;S.err='โหลดระบบ Google ไม่ได้ ลองรีเฟรชหน้า';render();return}
+  sb=supabase.createClient(AUTH_URL,AUTH_KEY,{auth:{storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'alumni-console-auth'}});
+  sb.auth.getSession().then(r=>setSession(r.data.session));
+  sb.auth.onAuthStateChange((_e,s)=>setSession(s));
+}
+function setSession(s){const u=s&&s.user||null;token=s&&s.access_token||'';
+  if((u&&u.id)===(user&&user.id)&&S.me)return;
+  user=u;S.me=null;
+  if(!user){S.loading=false;render();return}
+  if(location.search.indexOf('code=')>-1)history.replaceState(null,'',location.pathname+location.hash);
+  boot();
+}
+function signIn(){if(!sb){toast('เชื่อมระบบ Google ไม่ได้');return}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}})}
+function signOut(){if(sb)sb.auth.signOut();user=null;token='';S.me=null;S.tenants=null;S.err='';S.loading=false;location.hash='';render()}
+
+const V={};
 V.login=()=>`<div class="auth"><div class="card">
-  <div class="row"><span class="av" style="background:#141414;color:#fff">${ic('shield','style="width:18px;height:18px"')}</span><div><h2>Platform <em>Console</em></h2><p class="sm muted">สำหรับทีมพัฒนา Codera เท่านั้น</p></div></div>
-  <div class="check"><span class="c">${ic('check','style="width:14px;height:14px"')}</span>ผ่าน Cloudflare Access แล้ว · nat@codera.dev</div>
-  <div class="lock">${ic('key')}<span>ยืนยันตัวตนด้วย passkey ของเครื่องนี้หรือกุญแจฮาร์ดแวร์ ไม่มีรหัสผ่าน และบัญชีผู้ดูแลสมาคมใช้ที่นี่ไม่ได้</span></div>
-  <button class="btn pri" data-act="passkey">${ic('key','style="width:18px;height:18px"')}เข้าด้วย passkey</button>
-  <p class="sm muted">session อายุ 8 ชั่วโมง ทุกการกระทำบันทึกลง PlatformAuditLog</p>
-  <p class="demo">ต้นแบบ ไม่มีการยืนยันตัวตนจริง</p></div></div>`;
+  <div class="row"><span class="av" style="background:#141414;color:#fff">${ic('shield','style="width:18px;height:18px"')}</span><div><h2>Platform <em>Console</em></h2><p class="sm muted">สำหรับทีม Codera เท่านั้น</p></div></div>
+  ${S.loading&&user?'<p class="muted">กำลังตรวจสิทธิ์…</p>':S.err?`<div class="alert bad">${ic('alert')}<span>${esc(S.err)}</span></div><p class="sm muted">ให้เจ้าของ Console เพิ่มอีเมลนี้ในหน้า ทีม ก่อน</p><button class="btn" data-act="out">ออกจากระบบ แล้วเลือกบัญชีอื่น</button>`:
+  `<div class="lock">${ic('key')}<span>เข้าด้วยบัญชี Google ที่อยู่ในทีม Console ครั้งแรกที่ยังไม่มีทีม เจ้าของระบบศิษย์เก่าองค์กรใดก็ได้จะเป็นเจ้าของ Console คนแรก</span></div>
+  <button class="btn pri" data-act="google">เข้าสู่ระบบด้วย Google</button>`}
+  <p class="sm muted">ทุกการกระทำบันทึกลง Audit log</p></div></div>`;
 
 V.overview=()=>{
-  const act=T.filter(t=>t.st==='ACTIVE'),mem=T.reduce((a,t)=>a+t.mem,0),pend=T.reduce((a,t)=>a+t.pend,0),al=T.filter(t=>t.alert);
+  if(!S.tenants)return '<p class="muted">กำลังโหลด…</p>';
+  const T=S.tenants,act=T.filter(t=>t.status==='ACTIVE'),mem=T.reduce((a,t)=>a+t.active,0),pend=T.reduce((a,t)=>a+t.pending,0);
   return `<div class="stackv">
-  <div class="row between"><div><h1>ทุก <em>community</em> ในที่เดียว</h1><p class="muted" style="margin-top:4px">${T.length} tenant · อัปเดตตัวเลขทุก 15 นาทีจาก TenantMetric</p></div><a class="btn pri" href="#new">${ic('plus','style="width:18px;height:18px"')}สร้าง tenant</a></div>
-  ${al.map(t=>`<div class="alert ${t.health==='bad'?'bad':'warn'}">${ic('alert')}<span><b style="color:inherit">${esc(t.name)}</b> · ${esc(t.alert)} <button class="btn sm" style="margin-left:6px" data-open="${t.slug}">เปิดดู</button></span></div>`).join('')}
-  <div class="kpis"><div class="kpi ink"><span class="sm">สมาชิกทุก tenant</span><b>${nf(mem)}</b><span class="sm">${act.length} tenant ใช้งานอยู่</span></div><div class="kpi"><span class="sm muted">คำขอสมัครค้าง</span><b>${pend}</b><span class="sm muted">ค้างเกิน 7 วัน: 3</span></div><div class="kpi"><span class="sm muted">Error 24 ชม.</span><b>0.14%</b><span class="sm muted">เกณฑ์เตือน 2%</span></div><div class="kpi"><span class="sm muted">อีเมลส่งวันนี้</span><b>${nf(1284)}</b><span class="sm muted">bounce 0.6%</span></div></div>
-  <div class="card flush"><div class="row between" style="padding:16px 18px 6px"><h2>Tenants</h2><input class="t" style="max-width:260px;min-height:40px" id="tq" placeholder="ค้นหาชื่อหรือ slug" aria-label="ค้นหา tenant"></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Tenant</th><th>สถานะ</th><th class="n">สมาชิก</th><th class="n">รออนุมัติ</th><th>สุขภาพ</th><th>ใช้งานล่าสุด</th></tr></thead><tbody id="trows">${rows('')}</tbody></table></div></div>
-  <p class="demo">ข้อมูลจำลอง · ชื่อองค์กรสมมติ</p></div>`;
+  <div class="row between"><div><h1>องค์กร<em>ทั้งหมด</em></h1><p class="muted" style="margin-top:4px">${T.length} องค์กร · ข้อมูลจริงจากฐานข้อมูล</p></div>${S.me.role==='OWNER'?`<a class="btn pri" href="#new">${ic('plus','style="width:18px;height:18px"')}เพิ่มองค์กร</a>`:''}</div>
+  <div class="kpis"><div class="kpi ink"><span class="sm">สมาชิกทุกองค์กร</span><b>${nf(mem)}</b><span class="sm">${act.length} องค์กรใช้งานอยู่</span></div><div class="kpi"><span class="sm muted">คำขอสมัครค้าง</span><b>${nf(pend)}</b></div><div class="kpi"><span class="sm muted">รายชื่อในระบบ (แฮช)</span><b>${nf(T.reduce((a,t)=>a+t.roster,0))}</b></div><div class="kpi"><span class="sm muted">ถูกระงับ</span><b>${T.filter(t=>t.status.startsWith('SUSPENDED')).length}</b></div></div>
+  <div class="card flush"><div class="row between" style="padding:16px 18px 6px"><h2>รายการ</h2><input class="t" style="max-width:260px;min-height:40px" id="tq" placeholder="ค้นหาชื่อหรือรหัส" aria-label="ค้นหาองค์กร"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>องค์กร</th><th>สถานะ</th><th class="n">สมาชิก</th><th class="n">รออนุมัติ</th><th>สร้างเมื่อ</th></tr></thead><tbody id="trows">${rows('')}</tbody></table></div></div></div>`;
 };
-const rows=q=>T.filter(t=>!q||(t.name+t.slug).toLowerCase().includes(q.toLowerCase())).map(t=>`<tr class="tap" data-open="${t.slug}"><td><b>${esc(t.name)}</b><br><span class="mono muted">${t.slug}</span></td><td>${pill(t.st)}</td><td class="n">${nf(t.mem)}</td><td class="n">${t.pend}</td><td><span class="row" style="gap:6px">${hdot(t.health)}<span class="sm">${{ok:'ปกติ',warn:'ต้องดู',bad:'มีปัญหา',n:'—'}[t.health]}</span></span></td><td class="sm muted">${t.last}</td></tr>`).join('')||`<tr><td colspan="6" class="muted">ไม่พบ tenant</td></tr>`;
+const rows=q=>(S.tenants||[]).filter(t=>!q||(t.name+t.code+t.id).toLowerCase().includes(q.toLowerCase())).map(t=>`<tr class="tap" data-open="${esc(t.id)}"><td><b>${esc(t.name)}</b><br><span class="mono muted">${esc(t.code)}</span></td><td>${pill(t.status)}</td><td class="n">${nf(t.active)}</td><td class="n">${nf(t.pending)}</td><td class="sm muted">${dt(t.createdAt)}</td></tr>`).join('')||`<tr><td colspan="5" class="muted">ไม่พบองค์กร</td></tr>`;
 
 const TABS=[['ov','ภาพรวม'],['cfg','ตั้งค่า'],['dom','โดเมน'],['st','สถานะ']];
 V.tenant=()=>{
-  const t=tn(S.t);let body='';
-  if(S.tab==='ov'){const mx=Math.max(...t.otp,1),avg=t.otp.slice(0,10).reduce((a,b)=>a+b,0)/10||1;
-    body=`<div class="kpis"><div class="kpi"><span class="sm muted">สมาชิก</span><b>${nf(t.mem)}</b></div><div class="kpi"><span class="sm muted">รออนุมัติ</span><b>${t.pend}</b></div><div class="kpi"><span class="sm muted">ฐานข้อมูล</span><b>${t.db}</b></div><div class="kpi"><span class="sm muted">รูปใน R2</span><b>${t.r2}</b></div></div>
-    <div class="card"><div class="row between"><h3>OTP ที่ส่ง รายชั่วโมง (12 ชม.)</h3><span class="sm muted">ค่าเฉลี่ย ${avg.toFixed(0)} ต่อชม.</span></div><div class="spark" style="margin-top:14px" role="img" aria-label="กราฟ OTP รายชั่วโมง">${t.otp.map(v=>`<i class="${v>avg*5?'hot':''}" style="height:${v/mx*100}%" title="${v}"></i>`).join('')}</div>
-    ${t.health==='bad'?`<p class="sm" style="margin-top:10px;color:var(--bad)">2 ชั่วโมงล่าสุดเกิน 5 เท่าของค่าเฉลี่ย ระบบส่งเตือนเข้า LINE ทีมแล้ว</p>`:''}</div>
-    <div class="card"><h3>ข้อมูลตั้งต้น</h3><div class="fg" style="margin-top:10px"><p class="sm"><span class="muted">โครงสร้าง</span><br><b>${esc(t.lv)}</b></p><p class="sm"><span class="muted">ผู้อนุมัติสมาชิก</span><br><b>${t.appr==='cohortLead'?'ประธานรุ่น':'ผู้ดูแลข้อมูล'}</b></p></div></div>`}
-  if(S.tab==='cfg'){
-    body=`<div class="card stackv"><div class="row between"><h3>tenants/${t.slug}.json</h3><span class="pill p-wait">config v${3+t.slug.length%4}</span></div>
-    <div class="fg"><label class="f">สีหลัก<input class="t" id="c-pri" value="#0B3D91"></label><label class="f">ผู้อนุมัติสมาชิก<select class="t" id="c-appr"><option value="cohortLead" ${t.appr==='cohortLead'?'selected':''}>ประธานรุ่น</option><option value="admin" ${t.appr==='admin'?'selected':''}>ผู้ดูแลข้อมูล</option><option value="autoIfRosterMatch">อัตโนมัติถ้าตรงรายชื่อ</option></select></label></div>
-    <div class="row">${[['businessProfile',1],['orgChart',1],['excelImport',1],['excelExport',t.slug==='eng-b'],['broadcast',t.slug==='school-a'],['donation',t.slug==='school-a']].map(([k,on])=>`<label class="row sm" style="gap:6px;min-height:44px"><input type="checkbox" ${on?'checked':''} data-cf> ${k}${k==='broadcast'||k==='donation'?' <span class="pill p-wait">แพ็กเสริม</span>':''}</label>`).join('')}</div>
-    <button class="btn" data-act="diff" style="justify-self:start">ดูสิ่งที่เปลี่ยน</button>
-    ${S.cfg?`<pre class="code diff"><span class="del">-  "signup": { "approval": "${t.appr}" },</span><span class="add">+  "signup": { "approval": "${esc($('#c-appr')?.value||'admin')}" },</span>   "features": { "businessProfile": true, ... }</pre>
-    <div class="lock">${ic('git')}<span>บันทึกแล้วระบบเปิด PR แก้ไฟล์นี้ใน repo ตรวจด้วย zod ใน CI แล้ว workflow ใช้ค่าใหม่เมื่อ merge ไฟล์ใน repo ยังเป็นต้นฉบับ</span></div>
-    <button class="btn pri" data-act="pr" style="justify-self:start">${ic('git','style="width:18px;height:18px"')}เปิด PR</button>`:''}</div>`}
-  if(S.tab==='dom')body=`<div class="card flush"><div class="scroll"><table class="stack"><thead><tr><th>โดเมน</th><th>หลัก</th><th>DNS</th><th>SSL</th><th></th></tr></thead><tbody>${t.dom.map(d=>`<tr><td class="mono">${d[0]}</td><td>${d[1]?'<span class="pill p-ok">หลัก</span>':''}</td><td>${d[2]?'<span class="pill p-ok">ผ่าน</span>':'<span class="pill p-warn">รอ CNAME</span>'}</td><td>${d[3]?'<span class="pill p-ok">พร้อม</span>':'<span class="pill p-warn">ใกล้หมด / รอ</span>'}</td><td><button class="btn sm" data-act="recheck">ตรวจใหม่</button></td></tr>`).join('')}</tbody></table></div></div>
-    <div class="card stackv"><h3>ค่าที่ส่งให้โรงเรียนตั้งเอง</h3><pre class="code">CNAME  alumni   cname.vercel-dns.com.</pre><button class="btn sm" data-act="copy" style="justify-self:start">คัดลอก</button></div>`;
-  if(S.tab==='st')body=`<div class="card stackv"><div class="row between"><h3>สถานะปัจจุบัน</h3>${pill(t.st)}</div>${t.reason?`<p class="sm">เหตุผล: ${esc(t.reason)}</p>`:''}
-    <div class="fg"><div class="lock" style="display:grid">${ic('pause')}<b>ระงับ อ่านอย่างเดียว</b><span class="sm">สมาชิกยังดู Directory ได้ แต่แก้ไขอะไรไม่ได้ ใช้กรณีค้างชำระ</span></div><div class="lock" style="display:grid">${ic('x')}<b>ระงับทั้งหมด</b><span class="sm">ลบ session ทั้ง tenant ทุกคนเห็นหน้าปิดปรับปรุง ใช้กรณีปัญหาความปลอดภัย</span></div></div>
-    <div class="row">${t.st==='ACTIVE'?`<button class="btn" data-act="susp" data-k="SUSPENDED_READONLY">ระงับ อ่านอย่างเดียว</button><button class="btn danger" data-act="susp" data-k="SUSPENDED">ระงับทั้งหมด</button>`:t.st==='PROVISIONING'?`<span class="sm muted">รอ PR merge และ workflow ทำงานเสร็จ</span>`:`<button class="btn pri" data-act="resume">เปิดใช้งานอีกครั้ง</button>`}</div>
-    <div class="sep" style="height:1px;background:var(--line)"></div><div class="row between"><span class="sm muted">เก็บถาวรและลบถาวร ทำได้เฉพาะ Owner</span><button class="btn sm" disabled>เก็บถาวร</button></div></div>`;
-  return `<div class="stackv"><a href="#overview" class="sm muted" style="text-decoration:none">← ทุก tenant</a>
-  <div class="row between" style="align-items:flex-start"><div><h1>${esc(t.name)}</h1><p class="row sm muted" style="margin-top:6px;gap:8px"><span class="mono">${t.slug}</span>${pill(t.st)}${hdot(t.health)}</p></div>
-  <button class="btn ink" data-act="imp" ${t.st==='PROVISIONING'?'disabled':''}>${ic('eye','style="width:18px;height:18px"')}เข้าดูในฐานะผู้ดูแล</button></div>
-  <div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join('')}</div>${body}<p class="demo">ข้อมูลจำลอง · ชื่อองค์กรสมมติ</p></div>`;
+  const sum=(S.tenants||[]).find(x=>x.id===S.tid);
+  if(!S.t||!sum)return `<a href="#overview" class="sm muted" style="text-decoration:none">← องค์กรทั้งหมด</a><p class="muted">กำลังโหลด…</p>`;
+  const t=S.t.tenant,c=t.config||{},mid=(c.signup||{}).memberId||{},own=S.me.role==='OWNER',code=c.orgCode||sum.code;let body='';
+  if(S.tab==='ov')body=`<div class="kpis"><div class="kpi"><span class="sm muted">สมาชิก</span><b>${nf(sum.active)}</b></div><div class="kpi"><span class="sm muted">รออนุมัติ</span><b>${nf(sum.pending)}</b></div><div class="kpi"><span class="sm muted">รายชื่อ (แฮช)</span><b>${nf(sum.roster)}</b></div><div class="kpi"><span class="sm muted">รุ่นที่ปีฐาน</span><b>${esc(((c.orgLevels||[])[0]||{}).fromEntryYear?.base??'—')}</b></div></div>
+    <div class="card stackv"><h3>ลิงก์เข้าระบบของสมาชิก</h3><pre class="code" id="jl">${esc(joinUrl(code))}</pre><div class="row"><button class="btn sm" data-act="copy">คัดลอกลิงก์</button><a class="btn sm" href="${esc(joinUrl(code))}" target="_blank" rel="noopener">เปิดดู</a></div>
+    <p class="sm muted">${c.ownerEmail?`ผู้ที่เข้าด้วย <b>${esc(c.ownerEmail)}</b> คนแรกจะได้เป็นเจ้าของ แล้วตั้งผู้ดูแลคนอื่นต่อเองได้`:'ยังไม่ได้ตั้งอีเมลเจ้าของ ตั้งได้ในแท็บ ตั้งค่า'}</p></div>
+    <div class="card flush"><div class="row between" style="padding:16px 18px 6px"><h3>สมาชิกล่าสุด</h3><span class="sm muted">${S.t.members.length} คน</span></div><div class="scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>รุ่น</th><th>สถานะ</th><th>สิทธิ์</th><th>สมัครเมื่อ</th></tr></thead><tbody>${S.t.members.slice(0,50).map(m=>`<tr><td>${esc(m.fn)} ${esc(m.ln)}</td><td>${esc(m.gen??'—')}</td><td class="sm">${esc(MST[m.status]||m.status)}</td><td class="sm">${esc((m.roles||[]).map(r=>RL[r]||r).join(', ')||'—')}</td><td class="sm muted">${dt(m.at)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">ยังไม่มีสมาชิก</td></tr>'}</tbody></table></div></div>`;
+  if(S.tab==='cfg')body=`<form class="card stackv" id="cf"><div class="fg">
+    <label class="f">ชื่อองค์กร<input class="t" name="name" value="${esc(t.name)}" required maxlength="120"></label>
+    <label class="f">ชื่อสั้นบนหัวเว็บ<input class="t" name="short" value="${esc((c.brand||{}).short||'')}" maxlength="40"></label>
+    <label class="f">อีเมลเจ้าของคนแรก<span class="h">ใช้ได้เฉพาะตอนยังไม่มีเจ้าของ</span><input class="t" type="email" name="ownerEmail" value="${esc(c.ownerEmail||'')}"></label>
+    <label class="f">ชื่อเรียกรหัสสมาชิก<input class="t" name="idLabel" value="${esc(mid.label||'')}" maxlength="40"></label>
+    <label class="f">ยืนยันด้วยอีเมลสถาบันตั้งแต่ปีที่เข้า (พ.ศ.)<span class="h">เว้นว่าง = ไม่ใช้</span><input class="t" type="number" name="recentFrom" value="${esc(mid.recentFromEntryYear||'')}" min="2400" max="2700"></label>
+    <label class="f">โดเมนอีเมลสถาบัน<span class="h">เช่น student.chula.ac.th</span><input class="t" name="otpDomain" value="${esc(String(mid.recentVerify||'').split('@')[1]||'')}"></label>
+    <label class="f">เพิ่มรุ่น<span class="h">จำนวนรุ่นที่จะเพิ่มต่อท้าย สูงสุด 50</span><input class="t" type="number" name="addGens" value="" min="0" max="50"></label></div>
+    ${own?'<button class="btn pri" style="justify-self:start">บันทึก</button>':'<p class="sm muted">แก้ได้เฉพาะเจ้าของ Console</p>'}</form>`;
+  if(S.tab==='dom')body=`<div class="card flush"><div class="scroll"><table class="stack"><thead><tr><th>โดเมน</th><th>หลัก</th><th></th></tr></thead><tbody>${sum.domains.map(d=>`<tr><td class="mono">${esc(d.host)}</td><td>${d.primary?'ใช่':'—'}</td><td>${own?`<button class="btn sm" data-act="domrm" data-h="${esc(d.host)}">ลบ</button>`:''}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">ยังไม่มีโดเมนของตัวเอง สมาชิกเข้าผ่านลิงก์ในแท็บภาพรวม</td></tr>'}</tbody></table></div></div>
+    ${own?`<form class="card stackv" id="df"><label class="f">เพิ่มโดเมน<input class="t mono" name="host" placeholder="alumni.school.ac.th" required></label><label class="row sm"><input type="checkbox" name="primary"> ตั้งเป็นโดเมนหลัก</label><button class="btn" style="justify-self:start">เพิ่มโดเมน</button>
+    <p class="sm muted">ตอนนี้ระบบเปิดที่ coderasolutions.org การชี้โดเมนของลูกค้ามาที่ระบบจะทำได้เมื่อย้ายไป Vercel</p></form>`:''}`;
+  if(S.tab==='st')body=`<div class="card stackv"><div class="row between"><h3>สถานะปัจจุบัน</h3>${pill(t.status)}</div>${t.reason?`<p class="sm">เหตุผล: ${esc(t.reason)}</p>`:''}
+    <div class="fg"><div class="lock" style="display:grid">${ic('pause')}<b>ระงับ อ่านอย่างเดียว</b><span class="sm">สมาชิกยังดูทำเนียบได้ แต่แก้ไขอะไรไม่ได้</span></div><div class="lock" style="display:grid">${ic('x')}<b>ระงับทั้งหมด</b><span class="sm">ทุกคนเข้าใช้ไม่ได้</span></div></div>
+    ${own?`<div class="row">${t.status==='ACTIVE'?`<button class="btn" data-act="susp" data-k="SUSPENDED_READONLY">ระงับ อ่านอย่างเดียว</button><button class="btn danger" data-act="susp" data-k="SUSPENDED">ระงับทั้งหมด</button>`:`<button class="btn pri" data-act="resume">เปิดใช้งานอีกครั้ง</button>`}</div>`:'<p class="sm muted">เปลี่ยนสถานะได้เฉพาะเจ้าของ Console</p>'}</div>`;
+  return `<div class="stackv"><a href="#overview" class="sm muted" style="text-decoration:none">← องค์กรทั้งหมด</a>
+  <div><h1>${esc(t.name)}</h1><p class="row sm muted" style="margin-top:6px;gap:8px"><span class="mono">${esc(code)}</span>${pill(t.status)}</p></div>
+  <div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join('')}</div>${body}</div>`;
 };
 
-const STEPS=['ตัวตนและโดเมน','โครงสร้าง','การสมัคร','ตรวจและเปิด PR'];
-V.new=()=>{const n=S.nw,s=S.step;let b='';
-  if(s===0)b=`<div class="fg"><label class="f">ชื่อองค์กร<input class="t" data-nw="name" value="${esc(n.name)}" placeholder="สมาคมศิษย์เก่า..."></label><label class="f">slug<span class="h">a-z 0-9 และขีด ใช้ใน URL และชื่อไฟล์</span><input class="t mono" data-nw="slug" value="${esc(n.slug)}" placeholder="school-f" pattern="[a-z0-9-]+"></label></div>
-    <label class="f">โดเมนของลูกค้า<span class="h">เว้นว่างได้ ระบบเปิดที่ &lt;slug&gt;.alumni.codera.app ก่อนเสมอ</span><input class="t mono" data-nw="dom" value="${esc(n.dom)}" placeholder="alumni.school-f.ac.th"></label>`;
-  if(s===1)b=`<label class="f">ลำดับชั้นโครงสร้าง<select class="t" data-nw="lv">${['รุ่น → ห้อง','คณะ → สาขา → ปีที่จบ','ภาค → จังหวัด','รุ่น → กลุ่ม'].map(o=>`<option ${n.lv===o?'selected':''}>${o}</option>`).join('')}</select></label><div class="lock">${ic('list')}<span>รายชื่อหน่วยและไฟล์รายชื่อศิษย์เก่านำเข้าทีหลังบน staging ตาม runbook ชั่วโมงที่ 3–4</span></div>`;
-  if(s===2)b=`<label class="f">ใครอนุมัติสมาชิกใหม่<select class="t" data-nw="appr"><option value="cohortLead" ${n.appr==='cohortLead'?'selected':''}>ประธานรุ่น (ไม่มีประธาน ส่งต่อผู้ดูแลข้อมูล)</option><option value="admin" ${n.appr==='admin'?'selected':''}>ผู้ดูแลข้อมูล</option><option value="autoIfRosterMatch" ${n.appr==='autoIfRosterMatch'?'selected':''}>อัตโนมัติถ้าตรงรายชื่อ</option></select></label><label class="f">อีเมลผู้ดูแลสูงสุดคนแรก<input class="t" type="email" placeholder="admin@school-f.ac.th"></label><p class="sm muted">ยืนยันตัวตนตอนสมัคร: เทียบรายชื่อ + OTP อีเมล (ค่าเริ่มต้นของทุก tenant)</p>`;
-  if(s===3){const slug=n.slug||'school-f';b=`<pre class="code">{
-  "schemaVersion": 1,
-  "slug": "${esc(slug)}",
-  "name": { "th": "${esc(n.name||'สมาคมศิษย์เก่าโรงเรียน ฉ')}" },
-  "domains": ["${esc(slug)}.alumni.codera.app"${n.dom?`, "${esc(n.dom)}"`:''}],
-  "orgLevels": "${esc(n.lv)}",
-  "signup": { "verify": ["rosterMatch", "emailOtp"], "approval": "${esc(n.appr)}" }
-}</pre><div class="lock">${ic('git')}<span>กดแล้ว: เปิด PR tenants/${esc(slug)}.json → CI ตรวจ zod → รัน tenant:create บน staging → merge แล้วรันบน production ทุกขั้นมี log ใน GitHub Actions</span></div>`}
-  return `<div class="stackv"><div><h1>สร้าง <em>tenant</em> ใหม่</h1><p class="muted" style="margin-top:4px">ตามฟอร์ม intake ใน runbook ขึ้นลูกค้าใหม่ใน 1 วัน</p></div>
-  <div class="steps">${STEPS.map((l,i)=>`<div class="${i===s?'on':i<s?'done':''}"><b>${l}</b></div>`).join('')}</div>
-  <form class="card stackv" id="nf">${b}<div class="row"><button type="button" class="btn" data-step="${s-1}" ${s===0?'disabled':''}>ย้อนกลับ</button>${s<3?`<button class="btn pri" type="submit">ถัดไป</button>`:`<button class="btn pri" type="submit">${ic('git','style="width:18px;height:18px"')}เปิด PR และสร้างบน staging</button>`}</div></form><p class="demo">ต้นแบบ ไม่มีการสร้างจริง</p></div>`;
+V.new=()=>{
+  if(S.me.role!=='OWNER')return '<h1>เพิ่มองค์กร</h1><p class="muted">เฉพาะเจ้าของ Console</p>';
+  if(S.made){const m=S.made;return `<div class="stackv"><h1>เพิ่ม<em>องค์กร</em>แล้ว</h1><div class="card stackv"><div class="row"><span class="c">${ic('check')}</span><b>${esc(m.name)}</b></div>
+    <p>ส่งลิงก์นี้ให้เจ้าของ <b>${esc(m.ownerEmail)}</b> เข้าด้วย Google ด้วยอีเมลนี้ แล้วจะได้เป็นเจ้าของคนแรก</p><pre class="code" id="jl">${esc(joinUrl(m.code))}</pre>
+    <div class="row"><button class="btn" data-act="copy">คัดลอกลิงก์</button><button class="btn pri" data-open="${esc(m.id)}">ไปหน้าองค์กร</button><button class="btn" data-act="another">เพิ่มอีกองค์กร</button></div></div></div>`}
+  const n=S.nw,code=(n.code||'').toUpperCase();
+  return `<div class="stackv"><div><h1>เพิ่ม<em>องค์กร</em></h1><p class="muted" style="margin-top:4px">สร้างองค์กรใหม่ในฐานข้อมูลจริงทันที พร้อมรุ่นตามจำนวนที่ใส่</p></div>
+  <form class="card stackv" id="nf" novalidate><h3>ตัวตน</h3><div class="fg">
+    <label class="f">ชื่อองค์กร *<input class="t" data-nw="name" value="${esc(n.name)}" placeholder="สมาคมศิษย์เก่า..." maxlength="120" required></label>
+    <label class="f">ชื่อสั้นบนหัวเว็บ<input class="t" data-nw="short" value="${esc(n.short)}" placeholder="เช่น ENG Alumni" maxlength="40"></label>
+    <label class="f">รหัสองค์กร *<span class="h">A–Z และตัวเลข 2–12 ตัว ใช้ในลิงก์ เปลี่ยนภายหลังไม่ได้</span><input class="t mono" data-nw="code" value="${esc(code)}" placeholder="ENGCU" maxlength="12" required autocapitalize="characters"></label>
+    <label class="f">อีเมลเจ้าของคนแรก *<span class="h">ต้องเป็นบัญชี Google ที่เขาใช้เข้าระบบ</span><input class="t" type="email" data-nw="ownerEmail" value="${esc(n.ownerEmail)}" required></label></div>
+    <h3>รุ่น</h3><div class="fg">
+    <label class="f">ปีฐาน (พ.ศ.) *<span class="h">รุ่น 1 = ปีที่เข้า ปีฐาน + 1</span><input class="t" type="number" data-nw="base" value="${esc(n.base)}" min="2400" max="2700"></label>
+    <label class="f">จำนวนรุ่น *<input class="t" type="number" data-nw="gens" value="${esc(n.gens)}" min="1" max="200"></label></div>
+    <h3>การยืนยันตัวตนตอนสมัคร</h3><div class="fg">
+    <label class="f">ชื่อเรียกรหัสสมาชิก<input class="t" data-nw="idLabel" value="${esc(n.idLabel)}" maxlength="40"></label>
+    <label class="f">รหัสคณะ 2 หลักท้าย<span class="h">เฉพาะรหัสแบบจุฬาฯ 10 หลัก เว้นว่าง = รับรหัสรูปแบบใดก็ได้</span><input class="t mono" data-nw="facultyCode" value="${esc(n.facultyCode)}" maxlength="2" inputmode="numeric"></label>
+    <label class="f">หลักที่ 3 (ระดับ)<span class="h">เช่น 3 = ปริญญาตรี</span><input class="t mono" data-nw="levelDigit" value="${esc(n.levelDigit)}" maxlength="1" inputmode="numeric"></label>
+    <label class="f">ยืนยันด้วยอีเมลสถาบันตั้งแต่ปีที่เข้า<span class="h">เว้นว่าง = ไม่ใช้</span><input class="t" type="number" data-nw="recentFrom" value="${esc(n.recentFrom)}" min="2400" max="2700"></label>
+    <label class="f">โดเมนอีเมลสถาบัน<input class="t" data-nw="otpDomain" value="${esc(n.otpDomain)}" placeholder="student.school.ac.th"></label>
+    <label class="f">โดเมนของลูกค้า<span class="h">เว้นว่างได้</span><input class="t mono" data-nw="domain" value="${esc(n.domain)}" placeholder="alumni.school.ac.th"></label></div>
+    <div class="lock">${ic('globe')}<span>สมาชิกเข้าที่ <b class="mono" id="nl">${esc(joinUrl(code||'รหัส'))}</b></span></div>
+    <button class="btn pri" style="justify-self:start" ${S.busy?'disabled':''}>${S.busy?'กำลังสร้าง…':'สร้างองค์กร'}</button></form></div>`;
 };
-V.audit=()=>`<div class="stackv"><div><h1>Audit <em>log</em></h1><p class="muted" style="margin-top:4px">ทุกการกระทำใน console เขียนเพิ่มได้อย่างเดียว ลบหรือแก้ไม่ได้</p></div>
-  <div class="card flush"><div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>ใคร</th><th>Tenant</th><th>การกระทำ</th><th>เหตุผล</th></tr></thead><tbody>${AUD.map(a=>`<tr><td class="sm" style="white-space:nowrap">${a[0]}</td><td>${a[1]}</td><td class="mono">${a[2]}</td><td class="mono">${a[3]}</td><td class="sm">${esc(a[4])}</td></tr>`).join('')}</tbody></table></div></div><p class="demo">ข้อมูลจำลอง</p></div>`;
-V.team=()=>`<div class="stackv"><div class="row between"><div><h1>ทีม<em>พัฒนา</em></h1><p class="muted" style="margin-top:4px">PlatformUser แยกจากบัญชีสมาชิกทุก tenant</p></div><button class="btn" disabled title="เฉพาะ Owner">+ เชิญสมาชิกทีม</button></div>
-  <div class="card flush"><div class="scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>บทบาท</th><th>Passkey</th><th>เข้าใช้ล่าสุด</th></tr></thead><tbody>${TEAM.map(m=>`<tr><td><span class="row" style="gap:8px"><span class="av">${m[0]}</span><b>${m[0]}</b></span></td><td><span class="pill ${m[1]==='Owner'?'p-ok':'p-wait'}">${m[1]}</span></td><td>${m[2]}</td><td class="sm muted">${m[3]}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card stackv"><h3>สิทธิ์แต่ละบทบาท</h3><table><tbody><tr><td><b>Owner</b></td><td class="sm">ทุกอย่าง รวมเพิ่ม/ถอดทีม เก็บถาวรและลบ tenant หมุน secret</td></tr><tr><td><b>Developer</b></td><td class="sm">สร้าง ตั้งค่า ระงับ เปิดใช้ มอนิเตอร์ และเข้าดูในฐานะผู้ดูแลแบบอ่านอย่างเดียว</td></tr></tbody></table></div><p class="demo">ข้อมูลจำลอง</p></div>`;
+
+V.audit=()=>`<div class="stackv"><div><h1>Audit <em>log</em></h1><p class="muted" style="margin-top:4px">ทุกการกระทำใน Console 200 รายการล่าสุด</p></div>
+  <div class="card flush"><div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>ใคร</th><th>องค์กร</th><th>การกระทำ</th><th>เหตุผล</th></tr></thead><tbody>${S.audit?S.audit.map(a=>`<tr><td class="sm" style="white-space:nowrap">${dt(a.at)}</td><td>${esc(a.who)}</td><td class="mono">${esc(a.tenantId||'—')}</td><td>${esc(ACT[a.action]||a.action)}</td><td class="sm">${esc(a.reason||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">ยังไม่มีรายการ</td></tr>':'<tr><td colspan="5" class="muted">กำลังโหลด…</td></tr>'}</tbody></table></div></div></div>`;
+
+V.team=()=>{const own=S.me.role==='OWNER';return `<div class="stackv"><div><h1>ทีม<em> Console</em></h1><p class="muted" style="margin-top:4px">บัญชีที่เข้า Console ได้ แยกจากบัญชีสมาชิกขององค์กร</p></div>
+  <div class="card flush"><div class="scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>บทบาท</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead><tbody>${S.team?S.team.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td class="sm">${esc(m.email)}</td><td><span class="pill ${m.disabledAt?'p-bad':m.role==='OWNER'?'p-ok':'p-wait'}">${m.disabledAt?'ปิดอยู่':m.role==='OWNER'?'Owner':'Developer'}</span></td><td class="sm muted">${dt(m.lastLoginAt)}</td><td>${own&&m.email!==S.me.email?`<button class="btn sm" data-act="ttog" data-id="${esc(m.id)}" data-off="${m.disabledAt?0:1}">${m.disabledAt?'เปิดบัญชี':'ปิดบัญชี'}</button>`:''}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">กำลังโหลด…</td></tr>'}</tbody></table></div></div>
+  ${own?`<form class="card stackv" id="tf"><h3>เพิ่มคนในทีม</h3><div class="fg"><label class="f">อีเมล Google<input class="t" type="email" name="email" required></label><label class="f">ชื่อ<input class="t" name="name" maxlength="80"></label><label class="f">บทบาท<select class="t" name="role"><option value="DEVELOPER">Developer: ดูและแก้ตั้งค่าไม่ได้</option><option value="OWNER">Owner: ทำได้ทุกอย่าง</option></select></label></div><button class="btn" style="justify-self:start">เพิ่ม</button></form>`:''}</div>`};
 
 function render(){
-  let h=(location.hash||'').slice(1);if(!S.authed)h='login';else if(!V[h]||h==='login')h='overview';
+  let h=(location.hash||'').slice(1);if(!S.me)h='login';else if(!V[h]||h==='login')h='overview';
+  if(h==='tenant'&&!S.tid)h='overview';
   const auth=h==='login';$('#band').hidden=auth;$('#side').parentElement.className=auth?'':'wrap';$('#side').hidden=auth;$('#tabbar').hidden=auth;
+  if(S.me){$('#meav').textContent=(S.me.name||S.me.email||'?').slice(0,2);$('#merole').textContent=S.me.role==='OWNER'?'Owner':'Developer'}
   const cur=h==='tenant'?'overview':h;
-  const nav=mob=>NAV.map(([k,l,i])=>`<a href="#${k}" ${cur===k?'aria-current="page"':''}>${ic(i)}<span>${mob&&k==='new'?'สร้าง':l}</span></a>`).join('');
-  $('#side').innerHTML=`<span class="lbl">PLATFORM</span>`+nav();$('#tabbar').innerHTML=nav(1);
-  const imp=$('#imp');imp.hidden=!S.imp;if(S.imp)imp.innerHTML=`กำลังดูในฐานะผู้ดูแลของ ${esc(tn(S.imp).name)} · อ่านอย่างเดียว เหลือ 30 นาที <button class="btn sm" style="margin-left:8px;min-height:30px" data-act="endimp">ออก</button>`;
-  $('#view').innerHTML=V[h]();$('#view').style.animation='none';void $('#view').offsetWidth;$('#view').style.animation='';
+  const nav=mob=>NAV.filter(([k])=>k!=='new'||(S.me&&S.me.role==='OWNER')).map(([k,l,i])=>`<a href="#${k}" ${cur===k?'aria-current="page"':''}>${ic(i)}<span>${mob&&k==='new'?'เพิ่ม':mob&&k==='overview'?'องค์กร':l}</span></a>`).join('');
+  $('#side').innerHTML=`<span class="lbl">PLATFORM</span>`+nav()+`<button class="btn sm" data-act="out" style="margin-top:12px">ออกจากระบบ</button>`;$('#tabbar').innerHTML=nav(1);
+  $('#view').innerHTML=V[h]();
 }
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-const go=h=>{if(location.hash==='#'+h)render();else location.hash=h;scrollTo(0,0)};
+function go(h){if(location.hash==='#'+h)render();else location.hash=h;scrollTo(0,0)}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);
+  if(h==='audit'&&S.me)api('c.audit').then(r=>{S.audit=r.items;render()}).catch(fail);
+  if(h==='team'&&S.me)api('c.team').then(r=>{S.team=r.items;render()}).catch(fail);
+  if(h==='overview'&&S.me)loadTenants().catch(fail);
+  render();scrollTo(0,0)});
+const refresh=()=>loadTenants().then(()=>S.tid&&api('c.tenant',{id:S.tid}).then(r=>{S.t=r;render()}));
+const upd=(extra,msg)=>{S.busy=true;return api('c.updateTenant',Object.assign({id:S.tid},extra)).then(()=>{S.busy=false;toast(msg);closeModal();return refresh()}).catch(fail)};
 
 document.addEventListener('click',e=>{
-  const o=e.target.closest('[data-open]');if(o){S.t=o.dataset.open;S.tab='ov';S.cfg=false;go('tenant');return}
-  const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;S.cfg=false;render();return}
-  const st=e.target.closest('[data-step]');if(st){S.step=+st.dataset.step;render();return}
+  const o=e.target.closest('[data-open]');if(o){S.tab='ov';S.made=null;openTenant(o.dataset.open);return}
+  const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;render();return}
   if(e.target.closest('[data-close]')){closeModal();return}
-  const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act,t=tn(S.t);
-  if(k==='passkey'){S.authed=true;toast('ยืนยัน passkey แล้ว');go('overview')}
-  if(k==='diff'){S.cfg=true;render()}
-  if(k==='pr'){toast('เปิด PR #43 tenants/'+t.slug+'.json แล้ว (ต้นแบบ)');S.cfg=false;render()}
-  if(k==='recheck')toast('ตรวจ DNS และ SSL ใหม่ผ่าน Vercel Domains API (ต้นแบบ)');
-  if(k==='copy'){try{navigator.clipboard.writeText('CNAME alumni cname.vercel-dns.com.').then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้ เลือกข้อความเอง'))}catch{toast('คัดลอกไม่ได้')}}
-  if(k==='susp'){const kind=a.dataset.k;openModal(`<div class="row between"><h2>${kind==='SUSPENDED'?'ระงับทั้งหมด':'ระงับ อ่านอย่างเดียว'}</h2><button class="btn sm" data-close aria-label="ปิด">${ic('x')}</button></div><p class="sm">${esc(t.name)} · สมาชิก ${nf(t.mem)} คน${kind==='SUSPENDED'?' จะถูกออกจากระบบทันที':''}</p>
-    <label class="f">เหตุผล<span class="h">บันทึกลง audit และแจ้งผู้ดูแลสูงสุดของสมาคมทางอีเมล</span><textarea class="t" id="why" required></textarea></label><label class="f">พิมพ์ <span class="mono">${t.slug}</span> เพื่อยืนยัน<input class="t mono" id="cf"></label>
-    <button class="btn ${kind==='SUSPENDED'?'danger':'ink'}" data-act="dosusp" data-k="${kind}">ยืนยันการระงับ</button>`)}
-  if(k==='dosusp'){if(!$('#why').value.trim()||$('#cf').value!==t.slug){toast('ใส่เหตุผลและพิมพ์ slug ให้ตรง');return}t.st=a.dataset.k;t.reason=$('#why').value.trim();t.health='warn';AUD.unshift(['04 ธ.ค. 02:50','นัท (Developer)',t.slug,'tenant.'+(t.st==='SUSPENDED'?'suspend':'suspend_readonly'),t.reason]);closeModal();toast('ระงับแล้ว ลงบันทึก audit');render()}
-  if(k==='resume'){t.st='ACTIVE';t.reason='';t.health='ok';AUD.unshift(['04 ธ.ค. 02:51','นัท (Developer)',t.slug,'tenant.resume','เปิดใช้งานอีกครั้ง']);toast('เปิดใช้งานแล้ว');render()}
-  if(k==='imp'){openModal(`<div class="row between"><h2>เข้าดูในฐานะผู้ดูแล</h2><button class="btn sm" data-close aria-label="ปิด">${ic('x')}</button></div><div class="lock">${ic('eye')}<span>เห็นหลังบ้านของ ${esc(t.name)} แบบอ่านอย่างเดียว 30 นาที ผู้ดูแลสูงสุดของสมาคมได้รับอีเมลแจ้ง</span></div><label class="f">เหตุผล<textarea class="t" id="iwhy" placeholder="เช่น ลูกค้าแจ้งว่านำเข้า Excel ไม่ผ่าน"></textarea></label><button class="btn ink" data-act="doimp">เริ่มดู</button>`)}
-  if(k==='doimp'){if(!$('#iwhy').value.trim()){toast('ต้องใส่เหตุผล');return}S.imp=t.slug;AUD.unshift(['04 ธ.ค. 02:52','นัท (Developer)',t.slug,'impersonate.start',$('#iwhy').value.trim()]);closeModal();toast('เริ่มดูแล้ว ในระบบจริงจะเปิดหลังบ้านของสมาคมในแท็บใหม่');render()}
-  if(k==='endimp'){S.imp=null;toast('ออกจากโหมดดูแล้ว');render()}
+  const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
+  if(k==='google')signIn();
+  if(k==='out')signOut();
+  if(k==='copy'){const v=$('#jl').textContent;try{navigator.clipboard.writeText(v).then(()=>toast('คัดลอกแล้ว'),()=>toast(v))}catch{toast(v)}}
+  if(k==='another'){S.made=null;S.nw=blankNew();render()}
+  if(k==='domrm'){S.busy=true;api('c.domain',{id:S.tid,host:a.dataset.h,remove:true}).then(()=>{S.busy=false;toast('ลบโดเมนแล้ว');return refresh()}).catch(fail)}
+  if(k==='susp'){const kind=a.dataset.k,code=(S.t.tenant.config||{}).orgCode||S.tid;openModal(`<div class="row between"><h2>${kind==='SUSPENDED'?'ระงับทั้งหมด':'ระงับ อ่านอย่างเดียว'}</h2><button class="btn sm" data-close aria-label="ปิด">${ic('x')}</button></div>
+    <label class="f">เหตุผล<span class="h">บันทึกลง Audit log</span><textarea class="t" id="why" required></textarea></label><label class="f">พิมพ์ ${esc(code)} เพื่อยืนยัน<input class="t mono" id="cfm" autocomplete="off"></label>
+    <button class="btn ${kind==='SUSPENDED'?'danger':'ink'}" data-act="dosusp" data-k="${kind}" data-c="${esc(code)}">ยืนยันการระงับ</button>`)}
+  if(k==='dosusp'){const why=$('#why').value.trim();if(!why||$('#cfm').value.trim().toUpperCase()!==a.dataset.c){toast('ใส่เหตุผลและพิมพ์รหัสองค์กรให้ตรง');return}a.disabled=true;upd({status:a.dataset.k,reason:why},'ระงับแล้ว')}
+  if(k==='resume')upd({status:'ACTIVE',reason:'เปิดใช้งานอีกครั้ง'},'เปิดใช้งานแล้ว');
+  if(k==='ttog'){a.disabled=true;api('c.teamToggle',{id:a.dataset.id,disable:a.dataset.off==='1'}).then(()=>api('c.team')).then(r=>{S.team=r.items;toast('บันทึกแล้ว');render()}).catch(fail)}
 });
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='tq')$('#trows').innerHTML=rows(t.value);
-  if(t.dataset.nw)S.nw[t.dataset.nw]=t.dataset.nw==='slug'?t.value.toLowerCase().replace(/[^a-z0-9-]/g,''):t.value;
-  if(t.dataset.nw==='slug'&&t.value!==S.nw.slug){t.value=S.nw.slug}
+  if(t.dataset.nw){let v=t.value;if(t.dataset.nw==='code'){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v!==t.value)t.value=v;const l=$('#nl');if(l)l.textContent=joinUrl(v||'รหัส')}S.nw[t.dataset.nw]=v}
 });
-document.addEventListener('change',e=>{if(e.target.dataset.nw)S.nw[e.target.dataset.nw]=e.target.value});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='nf')return;
-  if(S.step<3){if(S.step===0&&(!S.nw.name.trim()||!S.nw.slug)){toast('ใส่ชื่อและ slug ก่อน');return}if(S.step===0&&T.some(t=>t.slug===S.nw.slug)){toast('slug นี้มีแล้ว');return}S.step++;render();return}
-  T.push({slug:S.nw.slug,name:S.nw.name,st:'PROVISIONING',mem:0,pend:0,err:0,otp:Array(12).fill(0),dom:[[S.nw.slug+'.alumni.codera.app',1,0,0]].concat(S.nw.dom?[[S.nw.dom,0,0,0]]:[]),lv:S.nw.lv,appr:S.nw.appr,db:'—',r2:'—',last:'—',health:'n'});
-  AUD.unshift(['04 ธ.ค. 02:55','นัท (Developer)',S.nw.slug,'tenant.create.pr','เปิด PR tenants/'+S.nw.slug+'.json']);
-  toast('เปิด PR แล้ว tenant อยู่ในสถานะกำลังตั้งค่า (ต้นแบบ)');S.step=0;S.nw={name:'',slug:'',lv:'รุ่น → ห้อง',appr:'cohortLead',dom:''};go('overview')});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,id=f.id,fd=Object.fromEntries(new FormData(f));
+  if(id==='nf'){const n=S.nw;
+    const err=!n.name.trim()?'ใส่ชื่อองค์กร':!/^[A-Z][A-Z0-9]{1,11}$/.test(n.code)?'รหัสองค์กรต้องขึ้นต้นด้วยตัวอักษร A–Z ยาว 2–12 ตัว':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(n.ownerEmail.trim())?'ใส่อีเมลเจ้าของให้ถูกต้อง':!(+n.base>=2400&&+n.base<=2700)?'ปีฐานต้องเป็น พ.ศ.':!(+n.gens>=1&&+n.gens<=200)?'จำนวนรุ่น 1–200':(n.facultyCode&&!/^\d{2}$/.test(n.facultyCode))?'รหัสคณะเป็นตัวเลข 2 หลัก':(n.recentFrom&&!n.otpDomain.trim())?'ใส่โดเมนอีเมลสถาบันด้วย':'';
+    if(err){toast(err);return}
+    if((S.tenants||[]).some(t=>t.code===n.code)){toast('รหัสองค์กรนี้มีแล้ว');return}
+    S.busy=true;render();
+    api('c.createTenant',{name:n.name.trim(),short:n.short.trim(),code:n.code,ownerEmail:n.ownerEmail.trim(),base:+n.base,gens:+n.gens,idLabel:n.idLabel.trim(),facultyCode:n.facultyCode,levelDigit:n.levelDigit,recentFrom:n.recentFrom?+n.recentFrom:'',otpDomain:n.otpDomain.trim(),domain:n.domain.trim()})
+      .then(r=>{S.busy=false;S.made={id:r.id,name:n.name.trim(),code:n.code,ownerEmail:n.ownerEmail.trim()};S.nw=blankNew();toast('สร้างองค์กรแล้ว');return loadTenants()}).catch(fail);return}
+  if(id==='cf'){const x={name:fd.name.trim(),short:fd.short.trim(),ownerEmail:fd.ownerEmail.trim(),idLabel:fd.idLabel.trim(),recentFrom:fd.recentFrom?+fd.recentFrom:'',otpDomain:fd.otpDomain.trim()};if(+fd.addGens>0)x.addGens=+fd.addGens;upd(x,'บันทึกแล้ว');return}
+  if(id==='df'){S.busy=true;api('c.domain',{id:S.tid,host:fd.host.trim(),primary:!!fd.primary}).then(()=>{S.busy=false;toast('เพิ่มโดเมนแล้ว');return refresh()}).catch(fail);return}
+  if(id==='tf'){api('c.teamAdd',{email:fd.email.trim(),name:fd.name.trim(),role:fd.role}).then(()=>api('c.team')).then(r=>{S.team=r.items;toast('เพิ่มแล้ว');render()}).catch(fail);return}
+});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-render();
+render();initAuth();
 }
 </script>
 </body>

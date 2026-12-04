@@ -19,7 +19,7 @@ V.login=()=>{
     ${R.how==='code'?`<label class="f">รหัสจากผู้นำรุ่น<span class="h">ขอจากประธานรุ่นของคุณ ใช้ได้ครั้งเดียว อายุ 7 วัน เข้าใช้ได้ทันที</span><input class="t" id="rcode" required autocomplete="off" placeholder="เช่น CS29-7KQ4" value="${esc(R.code)}" style="text-transform:uppercase"></label>`
     :`<div class="fg"><label class="f">รุ่น<select class="t" id="rgen">${gens.map(g=>`<option value="${g}" ${g===R.gen?'selected':''}>รุ่น ${g} · ${esc(ORG.yearLabel||'เข้าปี')} ${(ORG.yearOffset??ORG.base)+g}</option>`).join('')}</select></label>${ORG.rooms?`<label class="f">ห้อง<select class="t" id="rroom">${[...Array(ORG.rooms)].map((_,i)=>`<option value="${i+1}" ${R.room===i+1?'selected':''}>ห้อง ${i+1}</option>`).join('')}</select></label>`:''}</div>
     <label class="f">${esc(ORG.idLabel||'รหัสสมาชิก')}<span class="h">ใช้เทียบกับรายชื่อศิษย์เก่าที่สมาคมนำเข้า ตรงกันเข้าใช้ได้ทันที ไม่ตรงผู้ดูแลตรวจให้</span><input class="t" id="rsid" inputmode="numeric" required value="${esc(R.sid)}"></label>${sidList(R.sid,R.gen)}`}
-    <label class="row sm" style="align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" required style="margin-top:4px"> ยินยอมให้สมาคมเก็บและใช้ข้อมูลเพื่อยืนยันตัวตนและแสดงในทำเนียบ ตาม PDPA</label>${err}
+    <label class="row sm" style="align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="ragree" required style="margin-top:4px" ${R.agree?'checked':''}> <span>ฉันอ่านและยอมรับ <a href="terms.html?org=${encodeURIComponent(ORGC)}" target="_blank" rel="noopener">เงื่อนไขการใช้งาน</a> และ <a href="privacy.html?org=${encodeURIComponent(ORGC)}" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a> ยินยอมให้สมาคมใช้ข้อมูลเพื่อยืนยันตัวตนและแสดงในทำเนียบ</span></label>${err}
     <div class="row"><button type="button" class="btn" data-out>ย้อนกลับ</button><button class="btn pri" type="submit" ${R.busy?'disabled':''}>${R.busy?'กำลังส่ง…':'ถัดไป'}</button></div></form>`
   :step===2?`${steps(2)}
     <h1>ใส่รหัสยืนยัน</h1><p class="muted">ส่งรหัส 6 หลักไปที่อีเมล ${esc(R.sid+'@'+(ORG.otpDomain||''))} แล้ว รหัสมีอายุ 10 นาที</p>
@@ -35,3 +35,12 @@ V.login=()=>{
     <section class="frm">${right}</section></div>`;
 };
 
+
+// เงื่อนไขฉบับใหม่: สมาชิกเดิมต้องกดยอมรับก่อนใช้งานต่อ
+V.terms=()=>`<div class="auth"><div class="card stackv" style="max-width:560px">
+  <div><span class="eyebrow">ก่อนใช้งานต่อ</span><h1>เงื่อนไขการใช้งานและ<em>ความเป็นส่วนตัว</em></h1></div>
+  <p>${esc(ORG.name||ORGC)} ใช้ระบบนี้เก็บข้อมูลศิษย์เก่าเพื่อทำทำเนียบ ติดต่อกันในหมู่สมาชิก และส่งข่าวสาร กรุณาอ่านและกดยอมรับก่อนใช้งาน</p>
+  <ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:4px"><li>สมาชิกที่ยืนยันตัวตนแล้วเท่านั้นที่เห็นข้อมูลในทำเนียบ และคุณเลือกเองได้ว่าข้อมูลไหนใครเห็น</li><li>คุณดาวน์โหลดข้อมูลของตัวเองหรือลบบัญชีได้ทุกเมื่อที่หน้า ความเป็นส่วนตัว</li><li>ห้ามนำข้อมูลสมาชิกไปใช้ขายของ ส่งสแปม หรือเปิดเผยต่อบุคคลภายนอก</li></ul>
+  <p class="sm"><a href="terms.html?org=${encodeURIComponent(ORGC)}" target="_blank" rel="noopener">อ่านเงื่อนไขการใช้งานฉบับเต็ม</a> · <a href="privacy.html?org=${encodeURIComponent(ORGC)}" target="_blank" rel="noopener">อ่านนโยบายความเป็นส่วนตัวฉบับเต็ม</a></p>
+  <label class="row sm" style="align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="tagree" style="margin-top:4px"> ฉันอ่านและยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว ฉบับวันที่ ${esc(((SNAP||{}).terms||{}).version||'')}</label>
+  <div class="row"><button class="btn" data-out>ออกจากระบบ</button><button class="btn pri" data-terms>ยอมรับและใช้งานต่อ</button></div></div></div>`;

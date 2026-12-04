@@ -1,0 +1,761 @@
+// Alumni Platform — Prisma schema (multi-tenant, production)
+// ทุกตารางที่มี tenantId อยู่ใต้ Row-Level Security (ดู rls.sql)
+// แอปสมาคมเชื่อมด้วย role `app_user` (ข้าม RLS ไม่ได้)
+// Platform Console เชื่อมด้วย role `platform_admin` (BYPASSRLS) จาก Vercel project แยก
+//
+// หลายองค์กร หลายคน:
+//   - 1 Tenant = 1 สมาคม/โรงเรียน/องค์กร
+//   - คนเดียวกันอยู่ได้หลายองค์กร: มี User คนละแถวต่อ tenant (unique tenantId+email)
+//     แต่ละองค์กรจึงมีโปรไฟล์ สิทธิ์ และการตั้งค่าความเป็นส่วนตัวของตัวเอง ไม่รั่วข้ามกัน
+//   - ในองค์กรเดียว 1 คนอยู่ได้หลายหน่วย (เช่น รุ่น 52 ห้อง 3 และ คณะกรรมการ) ผ่าน MemberUnit
+
+// Synced with the live database after migrations 0004–0014 (supabase/migrations).
+// Prisma 7: the connection URL lives in prisma.config.ts, and the client uses the pg adapter.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [pg_trgm, citext]
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum TenantStatus {
+  PROVISIONING
+  ACTIVE
+  SUSPENDED_READONLY
+  SUSPENDED
+  ARCHIVED
+}
+
+enum UserStatus {
+  PENDING     // สมัครแล้ว ยืนยันอีเมลแล้ว รออนุมัติ
+  ACTIVE
+  REJECTED
+  SUSPENDED
+  DELETED     // ลบบัญชีเองตาม PDPA
+}
+
+enum MemberStatus {
+  ROSTER      // นำเข้าจาก Excel ยังไม่มีเจ้าของบัญชี ไม่แสดงใน Directory
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum AdminRoleKind {
+  OWNER       // ผู้ดูแลสูงสุด
+  DATA_ADMIN  // ผู้ดูแลข้อมูล
+  UNIT_ADMIN  // ผู้ดูแลระดับหน่วย เช่น ประธานรุ่น (ต้องมี unitId)
+  FINANCE     // เฟส 2
+}
+
+enum Visibility {
+  PUBLIC_MEMBERS // สมาชิกที่ยืนยันแล้วทุกคนในองค์กร
+  SAME_UNIT      // หน่วยเดียวกัน (ชั้นตาม config)
+  ADMINS         // ผู้ดูแลเท่านั้น
+  HIDDEN
+}
+
+enum OtpPurpose {
+  SIGNUP
+  LOGIN
+  RESET
+  REAUTH
+  CHANGE_EMAIL
+}
+
+enum RosterMatch {
+  EXACT
+  CONFLICT
+  NONE
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum PlatformRole {
+  OWNER
+  DEVELOPER
+}
+
+// ───────────────────────── Tenant ─────────────────────────
+
+model Tenant {
+  id        String       @id @default(cuid())
+  slug      String       @unique
+  name      String
+  status    TenantStatus @default(PROVISIONING)
+  config    Json         // tenant config ที่ผ่าน zod แล้ว (ฉบับที่ใช้อยู่)
+  configVer Int          @default(1)
+  dbUrl     String?      // เฉพาะ tenant แบบ dedicated
+  plan      String       @default("standard")
+  suspendedReason String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  domains        Domain[]
+  configVersions TenantConfigVersion[]
+  units          OrgUnit[]
+  users          User[]
+  members        Member[]
+  metrics        TenantMetric[]
+}
+
+model Domain {
+  host      String   @id                 // school-a.alumni.codera.app หรือ alumni.school-a.ac.th
+  tenantId  String
+  primary   Boolean  @default(false)
+  verified  Boolean  @default(false)
+  sslReady  Boolean  @default(false)
+  checkedAt DateTime?
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model TenantConfigVersion {
+  id        String   @id @default(cuid())
+  tenantId  String
+  version   Int
+  config    Json
+  gitSha    String?                      // commit ที่ไฟล์ tenants/<slug>.json ถูก merge
+  appliedBy String?                      // PlatformUser.id
+  appliedAt DateTime @default(now())
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, version])
+}
+
+// ───────────────────────── โครงสร้างองค์กร ─────────────────────────
+
+model OrgUnit {
+  id        String   @id @default(cuid())
+  tenantId  String
+  level     String                       // key จาก orgLevels เช่น cohort, room, faculty
+  parentId  String?
+  name      String                       // "52", "3", "วิศวกรรมศาสตร์"
+  sort      Int      @default(0)
+  meta      Json?                        // { gradYear: 2562 }
+  path      String                       // materialized path เช่น /c52/r3/
+  createdAt DateTime @default(now())
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parent   OrgUnit?     @relation("UnitTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children OrgUnit[]    @relation("UnitTree")
+  members  MemberUnit[]
+  roles    AdminRole[]
+
+  @@unique([tenantId, parentId, level, name])
+  @@index([tenantId, path])
+  @@index([tenantId, level])
+}
+
+// ───────────────────────── บัญชีและการเข้าสู่ระบบ ─────────────────────────
+
+model User {
+  id              String     @id @default(cuid())
+  tenantId        String
+  email           String     @db.Citext
+  phone           String?                // E.164 เช่น +66812345678
+  passwordHash    String?                // argon2id
+  emailVerifiedAt DateTime?
+  status          UserStatus @default(PENDING)
+  locale          String     @default("th")
+  lastLoginAt     DateTime?
+  failedLogins    Int        @default(0)
+  lockedUntil     DateTime?
+  authSub         String?                // ผู้ใช้จาก Supabase Auth (sub ของ JWT)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member   Member?
+  sessions Session[]
+  roles    AdminRole[]     @relation("RoleHolder")
+  signup   SignupRequest?
+  consents ConsentRecord[]
+
+  @@unique([tenantId, email])
+  @@unique([tenantId, phone])
+  @@index([tenantId, status])
+}
+
+model Session {
+  idHash    String   @id                 // sha256 ของค่าในคุกกี้ __Host-sid
+  tenantId  String
+  userId    String
+  expiresAt DateTime
+  reauthAt  DateTime @default(now())     // ใช้กับ step-up (ยืนยันตัวตนซ้ำ)
+  remember  Boolean  @default(false)
+  userAgent String?
+  ip        String?
+  createdAt DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tenantId, expiresAt])
+}
+
+model OtpChallenge {
+  id        String     @id @default(cuid())
+  tenantId  String
+  email     String     @db.Citext
+  purpose   OtpPurpose
+  codeHash  String                       // sha256(code + pepper)
+  attempts  Int        @default(0)       // ครบ 5 ใช้ไม่ได้
+  expiresAt DateTime                     // +10 นาที
+  usedAt    DateTime?
+  ip        String?
+  createdAt DateTime   @default(now())
+
+  @@index([tenantId, email, purpose, createdAt])
+}
+
+model SignupRequest {
+  id             String      @id @default(cuid())
+  tenantId       String
+  userId         String      @unique
+  unitId         String                  // หน่วยที่เลือก ใช้หาผู้อนุมัติ
+  rosterMemberId String?                 // แถว ROSTER ที่ตรงกัน
+  match          RosterMatch
+  submitted      Json                    // ข้อมูลที่กรอกตอนสมัคร (ชื่อ รุ่น ห้อง รหัส)
+  decidedBy      String?                 // User.id ของผู้อนุมัติ
+  decision       String?                 // approved, rejected
+  reason         String?
+  decidedAt      DateTime?
+  remindedAt     DateTime?               // เตือนผู้ดูแลสูงสุดเมื่อค้างเกิน 3 วัน
+  createdAt      DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, decision, createdAt])
+  @@index([tenantId, unitId])
+}
+
+model ConsentRecord {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  kind      String                       // pdpa_terms, newsletter_email, newsletter_line
+  version   String
+  granted   Boolean
+  at        DateTime @default(now())
+  ip        String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId, kind])
+}
+
+model AdminRole {
+  id        String        @id @default(cuid())
+  tenantId  String
+  userId    String
+  role      AdminRoleKind
+  unitId    String?                      // ว่าง = ทั้ง tenant
+  grantedBy String?
+  createdAt DateTime      @default(now())
+
+  user User     @relation("RoleHolder", fields: [userId], references: [id], onDelete: Cascade)
+  unit OrgUnit? @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, role, unitId])
+  @@index([tenantId, role])
+}
+
+// ───────────────────────── สมาชิกและโปรไฟล์ ─────────────────────────
+
+model Member {
+  id          String       @id @default(cuid())
+  tenantId    String
+  userId      String?      @unique       // ว่างได้ถ้าเป็นรายชื่อนำเข้าที่ยังไม่สมัคร
+  status      MemberStatus @default(ROSTER)
+  rosterKey   String?                    // เช่น รหัสนักเรียนเดิม ใช้เทียบตอนสมัคร
+  prefix      String?
+  firstName   String
+  lastName    String
+  nickname    String?
+  headline    String?
+  about       String?
+  city        String?
+  avatarKey   String?                    // R2 key ของรูปที่ย่อแล้ว
+  extra       Json         @default("{}")  // ฟิลด์เพิ่มตาม profileFields
+  visibility  Json         @default("{}")  // { phone: "SAME_UNIT", email: "PUBLIC_MEMBERS" }
+  listed      Boolean      @default(true)  // แสดงในผลค้นหา
+  searchText  String       @default("")    // อัปเดตด้วย trigger ใช้ pg_trgm
+  completion  Int          @default(0)     // % ความครบของโปรไฟล์
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?                  // PDPA: ลบแบบ soft ก่อน แล้วล้างจริงใน 30 วัน
+
+  tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user       User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  units      MemberUnit[]
+  educations Education[]
+  jobs       Job[]
+  businesses Business[]
+  contacts   Contact[]
+  expertise  MemberExpertise[]
+
+  @@unique([tenantId, rosterKey])
+  @@index([tenantId, status])
+  @@index([tenantId, lastName, firstName])
+}
+
+model MemberUnit {
+  memberId String
+  unitId   String
+  tenantId String
+  primary  Boolean @default(true)
+  verified Boolean @default(false)       // เปลี่ยนรุ่น/ห้องแล้วต้องให้ผู้ดูแลยืนยันใหม่
+
+  member Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  unit   OrgUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, unitId])
+  @@index([tenantId, unitId])
+}
+
+model Education {
+  id          String  @id @default(cuid())
+  tenantId    String
+  memberId    String
+  institution String
+  degree      String?
+  field       String?
+  startYear   Int?
+  endYear     Int?
+  sort        Int     @default(0)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, memberId])
+}
+
+model Job {
+  id        String    @id @default(cuid())
+  tenantId  String
+  memberId  String
+  company   String
+  title     String
+  industry  String?
+  start     DateTime?
+  end       DateTime?                    // ว่าง = ปัจจุบัน
+  current   Boolean   @default(false)
+  sort      Int       @default(0)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, memberId])
+  @@index([tenantId, company])
+}
+
+model Expertise {
+  id       String @id @default(cuid())
+  tenantId String
+  label    String
+
+  members MemberExpertise[]
+
+  @@unique([tenantId, label])
+}
+
+model MemberExpertise {
+  memberId    String
+  expertiseId String
+  tenantId    String
+
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expertise Expertise @relation(fields: [expertiseId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, expertiseId])
+  @@index([tenantId, expertiseId])
+}
+
+model Business {
+  id        String   @id @default(cuid())
+  tenantId  String
+  memberId  String
+  name      String
+  category  String
+  detail    String?
+  phone     String?
+  website   String?
+  lineOa    String?
+  visibility Visibility @default(PUBLIC_MEMBERS)
+  ownerRole String?                       // ตำแหน่งของเจ้าของในธุรกิจ
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  member Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  images BusinessImage[]
+  team   BusinessMember[]
+
+  @@index([tenantId, category])
+  @@index([tenantId, memberId])
+}
+
+model BusinessImage {
+  id         String @id @default(cuid())
+  tenantId   String
+  businessId String
+  key        String                      // R2 key (มี 3 ขนาด 160/480/1200)
+  sort       Int    @default(0)          // จำนวนสูงสุดบังคับที่ API จาก limits.businessImages
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, businessId])
+}
+
+model Contact {
+  id         String     @id @default(cuid())
+  tenantId   String
+  memberId   String
+  kind       String                      // line, phone, email, facebook, linkedin, instagram
+  value      String
+  visibility Visibility @default(SAME_UNIT)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, kind])
+  @@index([tenantId, memberId])
+}
+
+// ───────────────────────── งานหลังบ้านของสมาคม ─────────────────────────
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  tenantId String
+  actorId  String?                       // User.id หรือ null ถ้าเป็นระบบ
+  actorKind String  @default("user")     // user, system, platform (ระหว่างเข้าดูในฐานะผู้ดูแล)
+  action   String                        // member.approve, member.suspend, export.create, role.grant
+  target   String
+  diff     Json?
+  ip       String?
+  at       DateTime @default(now())
+
+  @@index([tenantId, at])
+  @@index([tenantId, target])
+}
+
+model ImportJob {
+  id        String    @id @default(cuid())
+  tenantId  String
+  createdBy String
+  fileKey   String
+  mapping   Json
+  status    JobStatus @default(QUEUED)
+  total     Int       @default(0)
+  ok        Int       @default(0)
+  failed    Int       @default(0)
+  report    Json?                        // แถวซ้ำ แถวผิด พร้อมเหตุผล
+  createdAt DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([tenantId, createdAt])
+}
+
+model ExportJob {
+  id        String    @id @default(cuid())
+  tenantId  String
+  createdBy String
+  filter    Json
+  status    JobStatus @default(QUEUED)
+  fileKey   String?
+  expiresAt DateTime?                    // ไฟล์หมดอายุ 24 ชม.
+  createdAt DateTime  @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+// ───────────────────────── Platform (ไม่มี RLS, app_user ไม่มีสิทธิ์อ่าน) ─────────────────────────
+
+model PlatformUser {
+  id         String       @id @default(cuid())
+  email      String       @unique @db.Citext
+  name       String
+  role       PlatformRole @default(DEVELOPER)
+  disabledAt DateTime?
+  lastLoginAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  passkeys PlatformPasskey[]
+  sessions PlatformSession[]
+}
+
+model PlatformPasskey {
+  id           String   @id @default(cuid())
+  userId       String
+  credentialId String   @unique
+  publicKey    Bytes
+  counter      Int      @default(0)
+  transports   String[]
+  label        String?
+  createdAt    DateTime @default(now())
+
+  user PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PlatformSession {
+  idHash    String   @id
+  userId    String
+  expiresAt DateTime                     // 8 ชม. ไม่มีจำฉันไว้
+  ip        String?
+  createdAt DateTime @default(now())
+
+  user PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PlatformAuditLog {
+  id       String   @id @default(cuid())
+  actorId  String
+  tenantId String?
+  action   String                        // tenant.create, tenant.suspend, config.pr, impersonate.start
+  reason   String?
+  diff     Json?
+  ip       String?
+  at       DateTime @default(now())
+
+  @@index([tenantId, at])
+  @@index([at])
+}
+
+model Impersonation {
+  id        String    @id @default(cuid())
+  actorId   String
+  tenantId  String
+  reason    String
+  startedAt DateTime  @default(now())
+  endsAt    DateTime                     // สูงสุด 30 นาที อ่านอย่างเดียว
+  endedAt   DateTime?
+
+  @@index([tenantId, startedAt])
+}
+
+model TenantMetric {
+  tenantId String
+  at       DateTime
+  data     Json                          // members by status, pending, otpSent, loginFail, dbBytes, r2Bytes, errors24h
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, at])
+}
+
+// ───────────────────────── เฟส 2: บรอดแคสต์ (ตาม spec และ prototype หน้า admin#bc) ─────────────────────────
+
+model Audience {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String                       // "ประธานรุ่น", "รุ่น 52 ห้อง 3"
+  filter    Json                         // { units: [...], room, group: "donors:<campaignId>", fields: {...} }
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model Broadcast {
+  id          String    @id @default(cuid())
+  tenantId    String
+  subject     String
+  body        String
+  buttonLabel String?
+  buttonUrl   String?
+  channels    String[]                   // email, line, inapp
+  audienceId  String?
+  filter      Json                       // snapshot ของเงื่อนไขตอนส่ง
+  status      String    @default("draft") // draft, pending_approval, scheduled, sending, sent, cancelled
+  scheduledAt DateTime?
+  approvedBy  String?
+  createdBy   String
+  campaignId  String?                    // ประกาศแคมเปญบริจาค
+  recipients  Int       @default(0)
+  createdAt   DateTime  @default(now())
+  sentAt      DateTime?
+
+  deliveries Delivery[]
+
+  @@index([tenantId, status, scheduledAt])
+}
+
+model Delivery {
+  id          String    @id @default(cuid())
+  tenantId    String
+  broadcastId String
+  memberId    String
+  channel     String
+  status      String    @default("queued") // queued, sent, failed, bounced
+  providerId  String?                      // Resend id / LINE request id
+  openedAt    DateTime?
+  clickedAt   DateTime?
+  sentAt      DateTime?
+
+  broadcast Broadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+
+  @@unique([broadcastId, memberId, channel])
+  @@index([tenantId, memberId])
+}
+
+model LineLink {
+  memberId   String   @id
+  tenantId   String
+  lineUserId String
+  linkedAt   DateTime @default(now())
+
+  @@unique([tenantId, lineUserId])
+}
+
+// ───────────────────────── เฟส 2: บริจาค สปอนเซอร์ เอกสารภาษี (admin#cp) ─────────────────────────
+
+model Campaign {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  kind      String                       // donation, sponsor, both
+  goal      Decimal  @db.Decimal(14, 2)
+  endsAt    DateTime
+  detail    String?
+  coverKey  String?
+  status    String   @default("open")    // draft, open, closed
+  createdAt DateTime @default(now())
+
+  tiers   SponsorTier[]
+  pledges Pledge[]
+
+  @@index([tenantId, status])
+}
+
+model SponsorTier {
+  id         String  @id @default(cuid())
+  tenantId   String
+  campaignId String
+  name       String                      // Gold, Silver, Friend
+  amount     Decimal @db.Decimal(14, 2)
+  benefits   String[]
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model Pledge {
+  id           String   @id @default(cuid())
+  tenantId     String
+  campaignId   String
+  memberId     String?
+  kind         String                    // donation, sponsor
+  payerType    String                    // person, company
+  payerName    String                    // ชื่อออกใบเสร็จ
+  taxIdEnc     Bytes?                    // เลข 13 หลัก เข้ารหัส เห็นเฉพาะผู้ดูแลการเงิน
+  address      String?
+  branch       String?
+  wantsTaxDeduction Boolean @default(false)
+  anonymous    Boolean  @default(false)
+  tierId       String?
+  amount       Decimal  @db.Decimal(14, 2)
+  benefitsDone Json     @default("{}")   // สิทธิประโยชน์ที่ส่งมอบแล้ว
+  createdAt    DateTime @default(now())
+
+  campaign Campaign  @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  payments Payment[]
+  docs     TaxDocument[]
+
+  @@index([tenantId, campaignId])
+}
+
+model Payment {
+  id          String    @id @default(cuid())
+  tenantId    String
+  pledgeId    String
+  method      String                     // promptpay, card, transfer_slip
+  amount      Decimal   @db.Decimal(14, 2)
+  status      String    @default("pending") // pending, slip_review, confirmed, rejected
+  gatewayRef  String?   @unique
+  slipKey     String?
+  confirmedBy String?
+  confirmedAt DateTime?
+  whtCertKey  String?                    // หนังสือรับรองหัก ณ ที่จ่าย (สปอนเซอร์)
+
+  pledge Pledge @relation(fields: [pledgeId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, status])
+}
+
+model TaxDocument {
+  id          String   @id @default(cuid())
+  tenantId    String
+  pledgeId    String
+  type        String                     // donation_receipt, invoice, receipt, tax_invoice, void, credit_note
+  number      String                     // DN-2570-0148
+  pdfKey      String?                    // ว่างจนกว่าจะสร้าง PDF เสร็จ
+  eDonation   String   @default("na")    // na, pending, recorded
+  voidsId     String?                    // เอกสารที่ถูกยกเลิก
+  issuedAt    DateTime @default(now())
+
+  pledge Pledge @relation(fields: [pledgeId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, number])
+  @@index([tenantId, eDonation])
+}
+
+model DocSequence {
+  tenantId String
+  type     String
+  year     Int                           // ปี พ.ศ.
+  next     Int     @default(1)           // ออกเลขใน transaction เดียวกับการยืนยันยอด (SELECT ... FOR UPDATE)
+
+  @@id([tenantId, type, year])
+}
+
+// ───────────────────────── เพิ่มหลัง 0001 ─────────────────────────
+
+/// หุ้นส่วนหรือทีมงานในธุรกิจ (0010) status: PENDING | ACTIVE
+model BusinessMember {
+  id        String   @id
+  tenantId  String
+  businessId String
+  memberId  String
+  role      String
+  status    String
+  invitedBy String?
+  createdAt DateTime @default(now())
+  business  Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, memberId])
+}
+
+/// รหัสยืนยันที่ประธานรุ่นออกให้ ใช้ได้ครั้งเดียว
+model InviteCode {
+  code      String
+  tenantId  String
+  unitId    String
+  createdBy String
+  usedBy    String?
+  usedAt    DateTime?
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@id([tenantId, code])
+}
+
+/// รายชื่อศิษย์เก่าเก็บเป็นแฮช sha256 เท่านั้น ไม่มีชื่อหรือรหัสดิบ
+model RosterHash {
+  tenantId  String
+  hash      String
+  gen       Int?
+  source    String?
+  createdAt DateTime @default(now())
+
+  @@id([tenantId, hash])
+}

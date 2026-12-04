@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "slug": "cscu",
+  "name": { "th": "สมาคมศิษย์เก่าวิทยาการคอมพิวเตอร์ จุฬาฯ", "en": "CSCU Alumni" },
+  "orgCode": "CSCU",
+  "domains": ["cscu.alumni.codera.app"],
+  "brand": { "short": "CSCU Alumni", "primary": "#0B3D91" },
+  "terms": { "cohort": "รุ่น", "alumni": "นิสิตเก่า", "cohortLead": "ประธานรุ่น" },
+  "orgLevels": [{ "key": "gen", "label": "รุ่น", "fromEntryYear": { "base": 2535 } }],
+  "auth": { "google": true, "emailOtp": true },
+  "signup": {
+    "methods": ["leaderCode", "memberId"],
+    "approval": "autoIfVerified",
+    "memberId": {
+      "label": "รหัสนิสิต",
+      "format": "chula",
+      "rule": { "length": 10, "levelDigit": { "pos": 2, "value": "3" }, "facultyCode": { "pos": 8, "value": "23" }, "entryYearDigits": [0, 2] },
+      "olderVerify": "rosterMatch+cohortLead",
+      "recentVerify": "otp:{id}@student.chula.ac.th",
+      "recentFromEntryYear": 2562
+    },
+    "leaderCode": { "pattern": "^CS\\d{1,2}-[A-Z0-9]{4}$", "ttlDays": 7, "issuedBy": "cohortLead", "singleUse": true }
+  },
+  "fields": [
+    { "key": "track", "label": "สายที่เรียน", "type": "select", "options": ["Software", "Data / AI", "Security", "Theory", "อื่น ๆ"], "directory": true },
+    { "key": "github", "label": "GitHub", "type": "url", "help": "เช่น https://github.com/username" },
+    { "key": "mentor", "label": "ยินดีเป็นพี่เลี้ยงรุ่นน้อง", "type": "select", "options": ["ยินดี", "ไม่สะดวก"], "directory": true }
+  ],
+  "features": { "businessProfile": true, "orgChart": true, "excelImport": true, "excelExport": false, "broadcast": true, "donation": false }
+}

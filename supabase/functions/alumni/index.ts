@@ -16,7 +16,7 @@ const db = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { au
 class E extends Error { constructor(public code: number, m: string) { super(m); } }
 const cors = (o: string | null) => ({
   "Access-Control-Allow-Origin": o && ALLOWED.includes(o) ? o : ALLOWED[0],
-  "Access-Control-Allow-Headers": "authorization, content-type",
+  "Access-Control-Allow-Headers": "authorization, content-type, x-test-key, x-test-sub, x-test-email",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 });
@@ -25,9 +25,25 @@ const clean = (s: unknown, n = 120) => String(s ?? "").trim().slice(0, n);
 const now = () => new Date().toISOString();
 async function must(q: any, msg = "บันทึกไม่สำเร็จ ลองใหม่") { const r = await q; if (r.error) { console.error(r.error); throw new E(500, msg); } return r.data; }
 async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join(""); }
+let SECRETS: Record<string, string> | null = null;
+async function secret(n: string) {
+  if (!SECRETS) { const { data } = await db.from("AppSecret").select("name,value"); SECRETS = Object.fromEntries((data || []).map((r: any) => [r.name, r.value])); }
+  return SECRETS![n] || "";
+}
 const VIS = ["PUBLIC_MEMBERS", "SAME_UNIT", "ADMINS", "HIDDEN"];
 const vis = (v: unknown, d = "SAME_UNIT") => (VIS.includes(String(v)) ? String(v) : d);
 const CONTACT_KINDS = ["phone", "line", "email", "linkedin", "facebook", "instagram", "website"];
+// ตรวจชนิดรูปจาก magic bytes (ไม่เชื่อนามสกุล) รับ JPG PNG WebP ไม่เกิน 5 MB
+function imgBytes(data: unknown) {
+  const bytes = Uint8Array.from(atob(String(data || "").replace(/^data:image\/\w+;base64,/, "")), (ch) => ch.charCodeAt(0));
+  if (bytes.length < 100) throw new E(400, "ไฟล์รูปไม่ถูกต้อง");
+  if (bytes.length > 5 * 1024 * 1024) throw new E(400, "รูปใหญ่เกิน 5 MB");
+  const b = bytes;
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { bytes, ext: "jpg", type: "image/jpeg" };
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { bytes, ext: "png", type: "image/png" };
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return { bytes, ext: "webp", type: "image/webp" };
+  throw new E(400, "รองรับเฉพาะรูป JPG PNG หรือ WebP");
+}
 const avatarUrl = (key: string | null, fallback = "") => (key ? `${SB_URL}/storage/v1/object/public/avatars/${key}` : fallback);
 
 // ---------- รหัสสมาชิก ----------
@@ -53,6 +69,16 @@ async function tenantByCode(code: string) {
   const { data } = await db.from("Tenant").select("id,name,status,config").eq("config->>orgCode", c).maybeSingle();
   if (!data || !["ACTIVE", "SUSPENDED_READONLY"].includes(data.status)) throw new E(404, "ไม่พบองค์กรนี้");
   return data;
+}
+// เงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว: เปลี่ยนฉบับเมื่อไหร่ สมาชิกทุกคนต้องกดยอมรับใหม่
+const TERMS_VER = "2026-12-04";
+async function termsAccepted(tid: string, uid: string) {
+  const { data } = await db.from("ConsentRecord").select("kind,granted").eq("tenantId", tid).eq("userId", uid).eq("version", TERMS_VER).in("kind", ["terms", "privacy"]).eq("granted", true);
+  return new Set((data || []).map((r: any) => r.kind)).size === 2;
+}
+async function recordTerms(tid: string, uid: string, ip: string | null) {
+  const at = now();
+  await must(db.from("ConsentRecord").insert(["terms", "privacy"].map((kind) => ({ id: id(), tenantId: tid, userId: uid, kind, version: TERMS_VER, granted: true, at, ip }))));
 }
 async function ctx(t: any, a: any) {
   const { data: u } = await db.from("User").select("id,status,email").eq("tenantId", t.id).eq("authSub", a.sub).maybeSingle();
@@ -87,16 +113,17 @@ function requireOwner(c: any) { requireActive(c); if (!isOwner(c.roles)) throw n
 const audit = (t: any, c: any, action: string, target: string, diff?: any) =>
   db.from("AuditLog").insert({ id: id(), tenantId: t.id, actorId: c.u?.id || null, action, target, diff: diff || null });
 
-async function sendMail(to: string, subject: string, html: string) {
+async function sendMail(to: string, subject: string, html: string, headers?: Record<string, string>, attachments?: any[]) {
   if (!RESEND) throw new E(503, "ยังไม่ได้ตั้งค่าการส่งอีเมล");
-  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + RESEND, "Content-Type": "application/json" }, body: JSON.stringify({ from: RESEND_FROM, to, subject, html }) });
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + RESEND, "Content-Type": "application/json" }, body: JSON.stringify({ from: RESEND_FROM, to, subject, html, ...(headers ? { headers } : {}), ...(attachments ? { attachments } : {}) }) });
   if (!r.ok) { console.error(await r.text()); throw new E(502, "ส่งอีเมลไม่สำเร็จ ลองใหม่"); }
 }
 
 // ---------- สมาชิก ----------
-async function handle(body: any, a: any) {
+async function handle(body: any, a: any, ip: string | null = null) {
   const t = await tenantByCode(body.org);
   const cfg = t.config || {};
+  if (a.test && !cfg.test) throw new E(403, "บัญชีทดสอบใช้ได้เฉพาะองค์กรทดสอบ");
   const base = cfg.orgLevels?.[0]?.fromEntryYear?.base ?? 2535;
   const mid = cfg.signup?.memberId || {};
   const rule = mid.rule || null;
@@ -105,10 +132,20 @@ async function handle(body: any, a: any) {
     otp: !!(RESEND && mid.recentVerify), otpDomain: (String(mid.recentVerify || "").split("@")[1] || ""), readonly: t.status === "SUSPENDED_READONLY" };
   const c = await ctx(t, a);
   const myGen = c.m?.extra?.gen ?? null;
+  // ยังไม่ยอมรับเงื่อนไขฉบับปัจจุบัน: ใช้ได้แค่ดูสถานะ กดยอมรับ ดาวน์โหลดหรือลบข้อมูลตัวเอง
+  const terms = c.u ? await termsAccepted(t.id, c.u.id) : false;
+  if (c.u && !terms && !["snapshot", "me", "acceptTerms", "join", "myData", "deleteMe", "consent"].includes(body.action))
+    throw new E(428, "กรุณายอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัวก่อนใช้งาน");
   const W = () => { if (org.readonly) throw new E(423, "องค์กรนี้ถูกระงับชั่วคราว ดูได้อย่างเดียว"); };
 
   switch (body.action) {
-    case "snapshot": return await snapshot(t, org, cfg, c, a);
+    case "snapshot": return { ...(await snapshot(t, org, cfg, c, a)), terms: { version: TERMS_VER, accepted: terms } };
+    case "acceptTerms": {
+      if (!c.u) throw new E(404, "ยังไม่ได้สมัคร");
+      if (body.version !== TERMS_VER) throw new E(409, "เงื่อนไขมีฉบับใหม่ โหลดหน้าใหม่แล้วอ่านอีกครั้ง");
+      if (!terms) { await recordTerms(t.id, c.u.id, ip); await audit(t, c, "terms.accept", "user:" + c.u.id, { version: TERMS_VER }); }
+      return { ok: true, version: TERMS_VER };
+    }
     case "edu": {
       W(); requireActive(c);
       await db.from("Education").delete().eq("tenantId", t.id).eq("memberId", c.m.id);
@@ -131,10 +168,9 @@ async function handle(body: any, a: any) {
       const { data: b } = await db.from("Business").select("id").eq("tenantId", t.id).eq("memberId", c.m.id).eq("id", String(body.bizId)).maybeSingle();
       if (!b) throw new E(404, "ไม่พบธุรกิจ");
       const slot = Math.max(0, Math.min(2, +body.slot || 0));
-      const bytes = Uint8Array.from(atob(String(body.data || "").replace(/^data:image\/\w+;base64,/, "")), (ch) => ch.charCodeAt(0));
-      if (bytes.length < 100 || bytes.length > 700_000 || !(bytes[0] === 0xff && bytes[1] === 0xd8)) throw new E(400, "รูปต้องเป็น JPEG ไม่เกิน 700KB");
-      const key = `${t.id}/biz-${b.id}-${id().slice(0, 8)}.jpg`;
-      const up = await db.storage.from("avatars").upload(key, bytes, { contentType: "image/jpeg" });
+      const im = imgBytes(body.data);
+      const key = `${t.id}/biz-${b.id}-${id().slice(0, 8)}.${im.ext}`;
+      const up = await db.storage.from("avatars").upload(key, im.bytes, { contentType: im.type });
       if (up.error) throw new E(500, "อัปโหลดรูปไม่สำเร็จ");
       const { data: old } = await db.from("BusinessImage").select("id,key").eq("businessId", b.id).eq("sort", slot);
       if (old?.length) { await db.storage.from("avatars").remove(old.map((o: any) => o.key)); await db.from("BusinessImage").delete().in("id", old.map((o: any) => o.id)); }
@@ -143,8 +179,58 @@ async function handle(body: any, a: any) {
     }
     case "consent": {
       requireActive(c);
-      await must(db.from("ConsentRecord").insert({ id: id(), tenantId: t.id, userId: c.u.id, kind: "news", version: "1", granted: !!body.granted, at: now() }));
+      await must(db.from("ConsentRecord").insert({ id: id(), tenantId: t.id, userId: c.u.id, kind: body.ch === "line" ? "news_line" : "news", version: "1", granted: !!body.granted, at: now() }));
+      await audit(t, c, "consent." + (body.granted ? "grant" : "revoke"), "user:" + c.u.id, { ch: body.ch === "line" ? "line" : "email" });
       return { ok: true };
+    }
+    case "myData": {
+      if (!c.u) throw new E(404, "ยังไม่ได้สมัคร");
+      const mid = c.m?.id || "-";
+      const q = (tb: string, col = "memberId", sel = "*") => db.from(tb).select(sel).eq("tenantId", t.id).eq(col, col === "userId" ? c.u.id : mid).then((r: any) => r.data || []);
+      const { data: user } = await db.from("User").select("email,status,createdAt,lastLoginAt").eq("id", c.u.id).single();
+      const out = { exportedAt: now(), organisation: t.name, user, member: c.m, contacts: await q("Contact"), jobs: await q("Job"), education: await q("Education"), businesses: await q("Business"),
+        businessTeam: await q("BusinessMember"), units: await q("MemberUnit"), pledges: await q("Pledge", "memberId", "id,campaignId,kind,payerType,payerName,amount,anonymous,wantsTaxDeduction,createdAt"),
+        consents: await q("ConsentRecord", "userId", "kind,version,granted,at"), signup: await q("SignupRequest", "userId", "submitted,decision,decidedAt") };
+      await audit(t, c, "pdpa.export", "user:" + c.u.id);
+      return out;
+    }
+    case "deleteMe": {
+      W();
+      if (!c.u) throw new E(404, "ยังไม่ได้สมัคร");
+      if (clean(body.confirm, 20) !== "ลบบัญชี") throw new E(400, "พิมพ์คำว่า ลบบัญชี เพื่อยืนยัน");
+      if (isOwner(c.roles)) { const { count } = await db.from("AdminRole").select("id", { count: "exact", head: true }).eq("tenantId", t.id).eq("role", "OWNER"); if ((count || 0) <= 1 && c.roles.some((r: any) => r.role === "OWNER")) throw new E(409, "คุณเป็นผู้ดูแลสูงสุดคนเดียว ตั้งคนอื่นก่อนลบบัญชี"); }
+      const mid = c.m?.id;
+      if (mid) {
+        const { data: bz } = await db.from("Business").select("id").eq("tenantId", t.id).eq("memberId", mid);
+        const bids = (bz || []).map((b: any) => b.id);
+        if (bids.length) {
+          const { data: imgs } = await db.from("BusinessImage").select("key").in("businessId", bids);
+          if (imgs?.length) await db.storage.from("avatars").remove(imgs.map((i: any) => i.key));
+          await db.from("BusinessImage").delete().in("businessId", bids);
+          await db.from("BusinessMember").delete().in("businessId", bids);
+          await db.from("Business").delete().in("id", bids);
+        }
+        for (const tb of ["Contact", "Job", "Education", "BusinessMember", "MemberExpertise"]) await db.from(tb).delete().eq("memberId", mid);
+        if (c.m.avatarKey) await db.storage.from("avatars").remove([c.m.avatarKey]);
+        await must(db.from("Member").update({ firstName: "ผู้ใช้", lastName: "ที่ลบบัญชีแล้ว", nickname: null, headline: null, about: null, city: null, avatarKey: null, prefix: null,
+          extra: { gen: c.m.extra?.gen ?? null }, visibility: {}, listed: false, rosterKey: null, searchText: null, deletedAt: now(), updatedAt: now() }).eq("id", mid));
+      }
+      await db.from("AdminRole").delete().eq("tenantId", t.id).eq("userId", c.u.id);
+      await must(db.from("User").update({ status: "DELETED", email: `deleted+${c.u.id}@invalid.local`, authSub: null, updatedAt: now() }).eq("id", c.u.id));
+      await db.from("ConsentRecord").insert({ id: id(), tenantId: t.id, userId: c.u.id, kind: "news", version: "account-deleted", granted: false, at: now() });
+      await audit(t, c, "pdpa.delete", "user:" + c.u.id, { keptFinancialRecords: true });
+      return { ok: true };
+    }
+    case "receiptUrl": {
+      requireActive(c);
+      const { data: d } = await db.from("TaxDocument").select("pdfKey,pledgeId,number,type").eq("tenantId", t.id).eq("pledgeId", String(body.id)).order("issuedAt", { ascending: false }).limit(1).maybeSingle();
+      if (!d) throw new E(404, "ยังไม่ได้ออกใบเสร็จ");
+      if (!isOwner(c.roles)) { const { data: pl } = await db.from("Pledge").select("memberId").eq("id", d.pledgeId).single(); if (pl.memberId !== c.m?.id) throw new E(403, "ดูได้เฉพาะใบเสร็จของตัวเอง"); }
+      let key = d.pdfKey;
+      if (!key) key = await issueReceipt(t, cfg, d.pledgeId, d.type, d.number);
+      if (!key) throw new E(500, "สร้างใบเสร็จไม่สำเร็จ");
+      const { data: su } = await db.storage.from("receipts").createSignedUrl(key, 600);
+      return { url: su?.signedUrl, number: d.number };
     }
     case "bcSave": {
       W(); requireAdmin(c);
@@ -155,6 +241,7 @@ async function handle(body: any, a: any) {
       if (!subject || !text) throw new E(400, "ใส่หัวข้อและข้อความ");
       const channels = (Array.isArray(body.ch) ? body.ch : []).filter((x: string) => ["อีเมล", "LINE", "ในระบบ"].includes(x));
       if (!channels.length) throw new E(400, "เลือกช่องทาง");
+      if (channels.includes("LINE") && !cfg.line?.channelToken) throw new E(400, "ยังไม่ได้เชื่อม LINE OA ของสมาคม เลือกอีเมลหรือในระบบแทน");
       const filter = { gens, room: +body.room || 0, grp: clean(body.grp, 40) };
       const recips = await audience(t, filter);
       const at = body.when === "at" && body.at ? new Date(body.at + "+07:00").toISOString() : null;
@@ -162,7 +249,7 @@ async function handle(body: any, a: any) {
       const bid = id();
       await must(db.from("Broadcast").insert({ id: bid, tenantId: t.id, subject, body: text, buttonLabel: clean(body.btn, 40) || null, buttonUrl: /^https:\/\//.test(String(body.link)) ? clean(body.link, 300) : null,
         channels, filter, status, scheduledAt: at, createdBy: c.u.id, campaignId: body.campaignId || null, recipients: recips.length, sentAt: status === "sent" ? now() : null }));
-      if (status === "sent") await deliver(t, bid, subject, text, body.btn, body.link, channels, recips);
+      if (status === "sent") await deliver(t, bid, channels, recips);
       await audit(t, c, "broadcast." + status, bid, { subject, n: recips.length });
       return { ok: true, status, n: recips.length };
     }
@@ -180,7 +267,7 @@ async function handle(body: any, a: any) {
       if (b.createdBy === c.u.id) throw new E(403, "ต้องให้ผู้ดูแลอีกคนอนุมัติ");
       const recips = await audience(t, b.filter || {});
       await must(db.from("Broadcast").update({ status: "sent", approvedBy: c.u.id, sentAt: now(), recipients: recips.length }).eq("id", b.id));
-      await deliver(t, b.id, b.subject, b.body, b.buttonLabel, b.buttonUrl, b.channels, recips);
+      await deliver(t, b.id, b.channels, recips);
       return { ok: true, n: recips.length };
     }
     case "cpSave": {
@@ -221,16 +308,13 @@ async function handle(body: any, a: any) {
       const { data: p } = await db.from("Payment").select("id,pledgeId,status,Pledge!inner(kind,tenantId)").eq("tenantId", t.id).eq("pledgeId", String(body.id)).maybeSingle();
       if (!p) throw new E(404, "ไม่พบรายการ");
       if (p.status === "confirmed") return { ok: true };
-      await must(db.from("Payment").update({ status: "confirmed", confirmedBy: c.u.id, confirmedAt: now() }).eq("id", p.id));
+      // ยืนยันเงิน ออกเลข และสร้างเอกสารใน transaction เดียว (confirm_payment) กดซ้ำพร้อมกันได้ใบเดียว ไม่มีเลขเว้น
       const type = (p as any).Pledge.kind === "sponsor" ? "INV" : "DN", year = new Date().getUTCFullYear() + 543;
-      const { data: seq } = await db.from("DocSequence").select("next").eq("tenantId", t.id).eq("type", type).eq("year", year).maybeSingle();
-      const n = seq?.next || 1;
-      if (seq) await must(db.from("DocSequence").update({ next: n + 1 }).eq("tenantId", t.id).eq("type", type).eq("year", year).eq("next", n), "เลขเอกสารชนกัน ลองใหม่");
-      else await must(db.from("DocSequence").insert({ tenantId: t.id, type, year, next: 2 }), "เลขเอกสารชนกัน ลองใหม่");
-      const number = `${type}-${year}-${String(n).padStart(4, "0")}`;
-      await must(db.from("TaxDocument").insert({ id: id(), tenantId: t.id, pledgeId: p.pledgeId, type, number, eDonation: "pending", issuedAt: now() }));
+      const number = await must(db.rpc("confirm_payment", { p_tenant: t.id, p_pledge: p.pledgeId, p_actor: c.u.id, p_type: type, p_year: year, p_docid: id() }), "ยืนยันไม่สำเร็จ ลองใหม่");
+      if (!number) return { ok: true };
       await audit(t, c, "payment.confirm", p.pledgeId, { number });
-      return { ok: true, number };
+      const pdf = await issueReceipt(t, cfg, p.pledgeId, type, number).catch((e) => { console.error(e); return null; });
+      return { ok: true, number, pdf: !!pdf };
     }
     case "eDonation": {
       W(); requireOwner(c);
@@ -270,6 +354,7 @@ async function handle(body: any, a: any) {
       if (c.u && c.u.status !== "REJECTED") throw new E(409, "บัญชีนี้สมัครแล้ว");
       const fn = clean(body.fn, 60), ln = clean(body.ln, 60);
       if (!fn || !ln) throw new E(400, "ใส่ชื่อและนามสกุล");
+      if (body.accept !== true || (body.version && body.version !== TERMS_VER)) throw new E(400, "ต้องยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัวก่อนสมัคร");
       let gen = 0, status = "PENDING", method = "", match = "NONE", invite: any = null;
       const sid = clean(body.sid, 30);
       if (body.method === "code") {
@@ -299,7 +384,7 @@ async function handle(body: any, a: any) {
       }
       // ชุมชนใหม่ที่ยังไม่มีผู้ดูแล: คนแรกที่สมัครเป็นผู้ดูแลสูงสุด
       const { count: owners } = await db.from("AdminRole").select("id", { count: "exact", head: true }).eq("tenantId", t.id).eq("role", "OWNER");
-      const first = !owners;
+      const first = !owners && (!cfg.ownerEmail || String(cfg.ownerEmail).toLowerCase() === a.email);
       if (first) { status = "ACTIVE"; method += " · ผู้ดูแลคนแรก"; }
       const unitId = `${t.id}-g${gen}`;
       const uid = c.u?.id || id();
@@ -319,7 +404,7 @@ async function handle(body: any, a: any) {
         decision: status === "ACTIVE" ? "approved" : null, decidedAt: status === "ACTIVE" ? now() : null, decidedBy: status === "ACTIVE" ? (invite?.createdBy || "system") : null, reason: null }, { onConflict: "userId" }));
       if (invite) await db.from("InviteCode").update({ usedBy: uid, usedAt: now() }).eq("tenantId", t.id).eq("code", invite.code);
       if (first) await must(db.from("AdminRole").insert({ id: id(), tenantId: t.id, userId: uid, role: "OWNER", grantedBy: "bootstrap" }));
-      await db.from("ConsentRecord").insert({ id: id(), tenantId: t.id, userId: uid, kind: "pdpa", version: "2026-12", granted: true });
+      if (!(await termsAccepted(t.id, uid))) await recordTerms(t.id, uid, ip);
       await db.from("AuditLog").insert({ id: id(), tenantId: t.id, actorId: uid, action: "signup", target: "user:" + uid, diff: { method: body.method, gen, status } });
       return { ok: true, status };
     }
@@ -405,12 +490,9 @@ async function handle(body: any, a: any) {
     case "avatar": {
       W();
       if (!c.m) throw new E(404, "ยังไม่ได้สมัคร");
-      const b64 = String(body.data || "").replace(/^data:image\/\w+;base64,/, "");
-      const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
-      if (bytes.length < 100 || bytes.length > 500_000) throw new E(400, "รูปใหญ่เกินไป");
-      if (!(bytes[0] === 0xff && bytes[1] === 0xd8)) throw new E(400, "รองรับเฉพาะรูป JPEG");
-      const key = `${t.id}/${c.m.id}-${id().slice(0, 8)}.jpg`;
-      const up = await db.storage.from("avatars").upload(key, bytes, { contentType: "image/jpeg", upsert: false });
+      const im = imgBytes(body.data);
+      const key = `${t.id}/${c.m.id}-${id().slice(0, 8)}.${im.ext}`;
+      const up = await db.storage.from("avatars").upload(key, im.bytes, { contentType: im.type, upsert: false });
       if (up.error) { console.error(up.error); throw new E(500, "อัปโหลดรูปไม่สำเร็จ"); }
       if (c.m.avatarKey) await db.storage.from("avatars").remove([c.m.avatarKey]);
       await must(db.from("Member").update({ avatarKey: body.remove ? null : key, updatedAt: now() }).eq("id", c.m.id));
@@ -635,6 +717,13 @@ async function handle(body: any, a: any) {
 
 const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]!));
 // เลขผู้เสียภาษีเก็บแบบเข้ารหัส AES-GCM (กุญแจมาจาก secret ของฟังก์ชัน)
+async function taxKey() { return await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tax:" + (Deno.env.get("TAX_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")))), "AES-GCM", false, ["encrypt", "decrypt"]); }
+async function decTax(hex: string) {
+  try {
+    const h = String(hex).replace(/^\\x/, ""); const b = new Uint8Array(h.match(/../g)!.map((x) => parseInt(x, 16)));
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, await taxKey(), b.slice(12)));
+  } catch { return ""; }
+}
 async function encTax(v: string) {
   const k = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tax:" + (Deno.env.get("TAX_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")))), "AES-GCM", false, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -652,25 +741,145 @@ async function audience(t: any, f: any) {
   if (f.grp === "ผู้บริจาคแคมเปญ") { const { data: r } = await db.from("Pledge").select("memberId").eq("tenantId", t.id); const s = new Set((r || []).map((x: any) => x.memberId)); list = list.filter((m: any) => s.has(m.id)); }
   return list;
 }
-async function deliver(t: any, bid: string, subject: string, text: string, btn: string, link: string, channels: string[], recips: any[]) {
-  const rows: any[] = [];
-  for (const m of recips) for (const ch of channels) rows.push({ id: id(), tenantId: t.id, broadcastId: bid, memberId: m.id, channel: ch, status: ch === "ในระบบ" ? "sent" : "queued", sentAt: ch === "ในระบบ" ? now() : null });
-  for (let i = 0; i < rows.length; i += 500) await db.from("Delivery").insert(rows.slice(i, i + 500));
-  if (!channels.includes("อีเมล") || !RESEND) return;
-  // ส่งอีเมลเฉพาะคนที่ยินยอมรับข่าว (PDPA)
-  const uids = recips.map((m: any) => m.userId);
-  const { data: cs } = await db.from("ConsentRecord").select("userId,granted,at").eq("tenantId", t.id).eq("kind", "news").in("userId", uids).order("at");
-  const ok = new Map<string, boolean>(); for (const x of cs || []) ok.set(x.userId, x.granted);
-  const { data: us } = await db.from("User").select("id,email").in("id", uids.filter((u: string) => ok.get(u)));
-  const em = new Map((us || []).map((u: any) => [u.id, u.email]));
-  for (const m of recips.slice(0, 2000)) {
-    const to = em.get(m.userId); if (!to) continue;
-    const p = (s: string) => String(s || "").replaceAll("{ชื่อ}", m.firstName).replaceAll("{รุ่น}", String(m.extra?.gen ?? ""));
-    const r = await sendMail(to, p(subject), `<p>${esc(p(text)).replace(/\n/g, "<br>")}</p>${btn && link ? `<p><a href="${esc(link)}">${esc(btn)}</a></p>` : ""}<p style="color:#888;font-size:12px">ไม่ต้องการรับข่าว ปิดได้ที่หน้าความเป็นส่วนตัวในระบบ</p>`).then(() => true, () => false);
-    await db.from("Delivery").update({ status: r ? "sent" : "failed", sentAt: now() }).eq("broadcastId", bid).eq("memberId", m.id).eq("channel", "อีเมล");
+async function newsOk(t: any, uids: string[], kind = "news") {
+  const ok = new Map<string, boolean>();
+  for (let i = 0; i < uids.length; i += 500) {
+    const { data: cs } = await db.from("ConsentRecord").select("userId,granted,at").eq("tenantId", t.id).eq("kind", kind).in("userId", uids.slice(i, i + 500)).order("at");
+    for (const x of cs || []) ok.set(x.userId, x.granted);
   }
+  return ok;
 }
-
+// สร้างแถวผู้รับ: อีเมลเข้าคิวเฉพาะคนที่ยินยอมรับข่าว (PDPA) แล้ว cron ทยอยส่งเป็นชุด
+async function deliver(t: any, bid: string, channels: string[], recips: any[]) {
+  const ok = channels.includes("อีเมล") ? await newsOk(t, recips.map((m: any) => m.userId)) : new Map();
+  const rows: any[] = [];
+  for (const m of recips) for (const ch of channels) {
+    const st = ch === "ในระบบ" ? "sent" : ch === "อีเมล" ? (ok.get(m.userId) ? "queued" : "skipped") : "queued";
+    rows.push({ id: id(), tenantId: t.id, broadcastId: bid, memberId: m.id, channel: ch, status: st, sentAt: st === "sent" ? now() : null });
+  }
+  for (let i = 0; i < rows.length; i += 500) await must(db.from("Delivery").insert(rows.slice(i, i + 500)));
+  if (channels.includes("อีเมล")) await sendQueued(40);
+}
+async function unsubSig(tid: string, uid: string) { return (await sha(`unsub:${tid}:${uid}:${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`)).slice(0, 32); }
+const SITE = "https://coderasolutions.org/alumni/";
+async function sendQueued(limit: number) {
+  if (!RESEND) return { sent: 0, failed: 0, waiting: true };
+  const { data: q } = await db.from("Delivery").select("id,tenantId,broadcastId,memberId").eq("channel", "อีเมล").eq("status", "queued").limit(limit);
+  if (!q?.length) return { sent: 0, failed: 0 };
+  const bids = [...new Set(q.map((x: any) => x.broadcastId))], mids = [...new Set(q.map((x: any) => x.memberId))];
+  const { data: bs } = await db.from("Broadcast").select("id,subject,body,buttonLabel,buttonUrl").in("id", bids);
+  const { data: ms } = await db.from("Member").select("id,userId,firstName,extra,deletedAt").in("id", mids);
+  const { data: us } = await db.from("User").select("id,email,status").in("id", (ms || []).map((m: any) => m.userId).filter(Boolean));
+  const B = new Map((bs || []).map((b: any) => [b.id, b])), Mm = new Map((ms || []).map((m: any) => [m.id, m])), U = new Map((us || []).map((u: any) => [u.id, u]));
+  let sent = 0, failed = 0;
+  for (const d of q) {
+    const b: any = B.get(d.broadcastId), m: any = Mm.get(d.memberId), u: any = m && U.get(m.userId);
+    if (!b || !m || !u || m.deletedAt || u.status !== "ACTIVE") { await db.from("Delivery").update({ status: "skipped" }).eq("id", d.id); continue; }
+    const p = (x: string) => String(x || "").replaceAll("{ชื่อ}", m.firstName).replaceAll("{รุ่น}", String(m.extra?.gen ?? ""));
+    const link = `${SITE}unsub.html?t=${encodeURIComponent(d.tenantId)}&u=${encodeURIComponent(u.id)}&k=${await unsubSig(d.tenantId, u.id)}`;
+    const r = await sendMail(u.email, p(b.subject), `<p>${esc(p(b.body)).replace(/\n/g, "<br>")}</p>${b.buttonLabel && b.buttonUrl ? `<p><a href="${esc(b.buttonUrl)}">${esc(b.buttonLabel)}</a></p>` : ""}<p style="color:#888;font-size:12px">ไม่ต้องการรับข่าวทางอีเมลอีก <a href="${link}">กดเลิกรับ</a></p>`, { "List-Unsubscribe": `<${link}>` }).then(() => true, () => false);
+    await db.from("Delivery").update({ status: r ? "sent" : "failed", sentAt: now() }).eq("id", d.id);
+    r ? sent++ : failed++;
+  }
+  return { sent, failed };
+}
+// งานตามเวลา: pg_cron เรียกทุกนาที ส่งบรอดแคสต์ที่ถึงเวลา แล้วทยอยส่งอีเมลในคิว
+async function cron() {
+  const { data: due } = await db.from("Broadcast").select("*").eq("status", "scheduled").lte("scheduledAt", now()).limit(20);
+  let fired = 0;
+  for (const b of due || []) {
+    const { data: lock } = await db.from("Broadcast").update({ status: "sent", sentAt: now() }).eq("id", b.id).eq("status", "scheduled").select("id");
+    if (!lock?.length) continue;
+    const t = { id: b.tenantId };
+    const recips = await audience(t, b.filter || {});
+    await db.from("Broadcast").update({ recipients: recips.length }).eq("id", b.id);
+    await deliver(t, b.id, b.channels || [], recips);
+    fired++;
+  }
+  const mail = await sendQueued(300);
+  return { ok: true, fired, ...mail };
+}
+async function unsub(body: any) {
+  const tid = clean(body.t, 40), uid = clean(body.u, 40);
+  if (!tid || !uid || clean(body.k, 64) !== await unsubSig(tid, uid)) throw new E(400, "ลิงก์เลิกรับไม่ถูกต้อง");
+  const { data: u } = await db.from("User").select("id").eq("tenantId", tid).eq("id", uid).maybeSingle();
+  if (!u) throw new E(404, "ไม่พบบัญชี");
+  await must(db.from("ConsentRecord").insert({ id: id(), tenantId: tid, userId: uid, kind: "news", version: "unsub-link", granted: false, at: now() }));
+  await db.from("AuditLog").insert({ id: id(), tenantId: tid, actorId: uid, action: "consent.unsubscribe", target: "user:" + uid });
+  const { data: t } = await db.from("Tenant").select("name").eq("id", tid).maybeSingle();
+  return { ok: true, org: t?.name || "" };
+}
+// ---------- ใบเสร็จ PDF ----------
+let FONT: Uint8Array | null = null, FONTB: Uint8Array | null = null;
+async function fonts() {
+  const get = async (w: string) => new Uint8Array(await (await fetch(`https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sarabun/Sarabun-${w}.ttf`)).arrayBuffer());
+  if (!FONT) FONT = await get("Regular");
+  if (!FONTB) FONTB = await get("Bold");
+  return [FONT, FONTB];
+}
+function bahtText(n: number) {
+  const d = ["", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"], u = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
+  const grp = (x: number): string => {
+    if (x >= 1e6) return grp(Math.floor(x / 1e6)) + "ล้าน" + grp(x % 1e6);
+    const s = String(x); let o = "";
+    for (let i = 0; i < s.length; i++) {
+      const v = +s[i], pos = s.length - i - 1;
+      if (!v) continue;
+      if (pos === 1 && v === 1) o += "สิบ"; else if (pos === 1 && v === 2) o += "ยี่สิบ"; else if (pos === 0 && v === 1 && s.length > 1) o += "เอ็ด"; else o += d[v] + u[pos];
+    }
+    return o;
+  };
+  const b = Math.floor(n), st = Math.round((n - b) * 100);
+  return (b ? grp(b) + "บาท" : "") + (st ? grp(st) + "สตางค์" : "ถ้วน");
+}
+async function receiptPdf(r: { org: string; addr: string; taxId: string; title: string; number: string; date: string; payer: string; payerTax: string; campaign: string; amount: number; note: string }) {
+  const { PDFDocument, rgb } = await import("npm:pdf-lib@1.17.1");
+  const fontkit = (await import("npm:@pdf-lib/fontkit@1.1.1")).default;
+  const [fr, fb] = await fonts();
+  const doc = await PDFDocument.create(); doc.registerFontkit(fontkit);
+  const R = await doc.embedFont(fr, { subset: true }), Bd = await doc.embedFont(fb, { subset: true });
+  const pg = doc.addPage([595.28, 841.89]); const ink = rgb(0.08, 0.08, 0.08), mute = rgb(0.4, 0.4, 0.4);
+  let y = 790;
+  const tx = (s: string, x: number, yy: number, o: any = {}) => pg.drawText(String(s || ""), { x, y: yy, size: o.size || 11, font: o.b ? Bd : R, color: o.c || ink });
+  tx(r.org, 50, y, { b: true, size: 16 }); y -= 18;
+  if (r.addr) { tx(r.addr, 50, y, { c: mute, size: 10 }); y -= 14; }
+  if (r.taxId) { tx("เลขประจำตัวผู้เสียภาษี " + r.taxId, 50, y, { c: mute, size: 10 }); y -= 14; }
+  tx(r.title, 545 - Bd.widthOfTextAtSize(r.title, 18), 790, { b: true, size: 18 });
+  tx("เลขที่ " + r.number, 545 - R.widthOfTextAtSize("เลขที่ " + r.number, 11), 768);
+  tx("วันที่ " + r.date, 545 - R.widthOfTextAtSize("วันที่ " + r.date, 11), 752);
+  y = 700; pg.drawLine({ start: { x: 50, y: y + 14 }, end: { x: 545, y: y + 14 }, thickness: 0.6, color: mute });
+  tx("ได้รับเงินจาก", 50, y, { c: mute }); tx(r.payer, 185, y, { b: true }); y -= 18;
+  if (r.payerTax) { tx("เลขประจำตัวผู้เสียภาษี", 50, y, { c: mute }); tx(r.payerTax, 185, y); y -= 18; }
+  tx("เพื่อ", 50, y, { c: mute }); tx(r.campaign, 185, y); y -= 34;
+  pg.drawRectangle({ x: 50, y: y - 10, width: 495, height: 40, color: rgb(0.95, 0.95, 0.93) });
+  tx("จำนวนเงิน", 62, y + 4, { c: mute }); const amt = r.amount.toLocaleString("en-US", { minimumFractionDigits: 2 }) + " บาท";
+  tx(amt, 533 - Bd.widthOfTextAtSize(amt, 14), y + 2, { b: true, size: 14 }); y -= 30;
+  tx("(" + bahtText(r.amount) + ")", 50, y); y -= 40;
+  if (r.note) for (const line of r.note.split("\n")) { tx(line, 50, y, { c: mute, size: 9.5 }); y -= 13; }
+  tx("ออกโดยระบบอิเล็กทรอนิกส์ ไม่ต้องลงลายมือชื่อ", 50, 60, { c: mute, size: 9 });
+  return await doc.save();
+}
+async function issueReceipt(t: any, cfg: any, pledgeId: string, type: string, number: string) {
+  const { data: pl } = await db.from("Pledge").select("id,memberId,payerName,payerType,amount,wantsTaxDeduction,campaignId,taxIdEnc").eq("tenantId", t.id).eq("id", pledgeId).single();
+  const { data: cp } = await db.from("Campaign").select("name").eq("id", pl.campaignId).maybeSingle();
+  const fin = cfg.finance || {}, d = new Date();
+  const th = `${d.getUTCDate()} ${["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."][d.getUTCMonth()]} ${d.getUTCFullYear() + 543}`;
+  const tax = pl.taxIdEnc ? await decTax(pl.taxIdEnc) : "";
+  const bytes = await receiptPdf({ org: fin.legalName || t.name, addr: fin.address || "", taxId: fin.taxId || "", title: type === "INV" ? "ใบเสร็จรับเงิน (สปอนเซอร์)" : "ใบเสร็จรับเงินบริจาค",
+    number, date: th, payer: pl.payerName, payerTax: tax ? tax.replace(/^(\d)(\d{4})(\d{5})(\d{2})(\d)$/, "$1-$2-$3-$4-$5") : "", campaign: cp?.name || "", amount: +pl.amount,
+    note: type === "DN" ? (pl.wantsTaxDeduction ? "ผู้บริจาคแจ้งความประสงค์ใช้สิทธิลดหย่อนภาษี ข้อมูลส่งเข้าระบบ e-Donation ของกรมสรรพากรโดยผู้รับบริจาค" : "") : "เงินสนับสนุนตามแพ็กเกจสปอนเซอร์" });
+  const key = `${t.id}/${number}.pdf`;
+  const up = await db.storage.from("receipts").upload(key, bytes, { contentType: "application/pdf", upsert: false });
+  if (up.error) { console.error(up.error); return null; }
+  await db.from("TaxDocument").update({ pdfKey: key }).eq("tenantId", t.id).eq("number", number);
+  if (RESEND && pl.memberId) {
+    const { data: m } = await db.from("Member").select("userId").eq("id", pl.memberId).maybeSingle();
+    const { data: u } = m ? await db.from("User").select("email").eq("id", m.userId).maybeSingle() : { data: null };
+    if (u?.email) await sendMail(u.email, `ใบเสร็จ ${number} · ${t.name}`, `<p>ขอบคุณที่ร่วมสนับสนุน ${esc(cp?.name || "")}</p><p>แนบใบเสร็จเลขที่ ${number} มาในอีเมลนี้</p>`, undefined,
+      [{ filename: `${number}.pdf`, content: btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join("")) }]).catch((e) => console.error(e));
+  }
+  return key;
+}
 // ---------- snapshot:ข้อมูลทั้งหมดที่หน้าเว็บต้องใช้ ในรูปแบบเดียวกับต้นแบบ ----------
 const VMAP: Record<string, string> = { PUBLIC_MEMBERS: "pub", SAME_UNIT: "cls", ADMINS: "hide", HIDDEN: "hide" };
 const fmtMonth = (d: string | null) => { if (!d) return ""; const x = new Date(d); return ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."][x.getUTCMonth()] + " " + (x.getUTCFullYear() + 543); };
@@ -760,7 +969,9 @@ async function snapshot(t: any, org: any, cfg: any, c: any, a: any) {
     return { id: cp.id, n: cp.name, t: cp.kind === "sponsor" ? "สปอนเซอร์" : "บริจาค", goal: Number(cp.goal), got, ppl: ps.filter((p: any) => paid(p.id) > 0).length,
       end: ended ? "ปิดแล้ว" : `ปิด ${d.getUTCDate()} ${fmtMonth(cp.endsAt)}`, endDate: String(cp.endsAt).slice(0, 10), d: cp.detail || "", img: cp.coverKey || "cover-1", open: !ended };
   });
-  const out: any = { org: o, members, me, biz, invites, news, campaigns, promptpay: cfg.finance?.promptpay || "", bank: cfg.finance?.bank || "", taxStatus: cfg.finance?.taxStatus || "" };
+  const [ne, nl] = c.u ? await Promise.all([newsOk(t, [c.u.id]), newsOk(t, [c.u.id], "news_line")]) : [new Map(), new Map()];
+  const out: any = { org: o, members, me, biz, invites, news, campaigns, promptpay: cfg.finance?.promptpay || "", bank: cfg.finance?.bank || "", taxStatus: cfg.finance?.taxStatus || "",
+    my: { news: !!ne.get(c.u?.id), newsLine: !!nl.get(c.u?.id) }, lineReady: !!cfg.line?.channelToken };
   if (admin) {
     const pendingReq = await db.from("SignupRequest").select("userId").eq("tenantId", t.id).is("decision", null);
     out.pendingUsers = (pendingReq.data || []).map((r: any) => r.userId);
@@ -855,11 +1066,13 @@ async function consoleHandle(body: any, a: any) {
       const { data: ex } = await db.from("Tenant").select("id").or(`id.eq.${tid},config->>orgCode.eq.${code}`).limit(1);
       if (ex?.length) throw new E(409, "รหัสองค์กรนี้มีแล้ว");
       const name = clean(body.name, 120), short = clean(body.short, 40) || code;
+      const ownerEmail = clean(body.ownerEmail, 120).toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ownerEmail)) throw new E(400, "ใส่อีเมลเจ้าของคนแรก");
       const base = +body.base, gens = Math.min(200, Math.max(1, +body.gens || 1));
       if (!name || !(base >= 2400 && base <= 2700)) throw new E(400, "ใส่ชื่อและปีฐานของรุ่น (พ.ศ.)");
       const fac = clean(body.facultyCode, 4), lvl = clean(body.levelDigit, 1);
       const config = {
-        orgCode: code, brand: { short },
+        orgCode: code, brand: { short }, ownerEmail,
         auth: { google: true, emailOtp: !!body.otpDomain },
         orgLevels: [{ key: "gen", label: "รุ่น", fromEntryYear: { base } }],
         signup: {
@@ -890,6 +1103,12 @@ async function consoleHandle(body: any, a: any) {
       }
       const cfg = structuredClone(t.config || {});
       if (body.short) { cfg.brand = { ...(cfg.brand || {}), short: clean(body.short, 40) }; }
+      if (body.ownerEmail !== undefined) {
+        const em = clean(body.ownerEmail, 120).toLowerCase();
+        if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) throw new E(400, "อีเมลเจ้าของไม่ถูกต้อง");
+        if (em) cfg.ownerEmail = em; // ไม่ยอมให้ลบทิ้ง: ถ้าไม่มี ownerEmail ใครเข้าก่อนก็เป็นเจ้าของได้
+      }
+      cfg.signup = cfg.signup || {}; cfg.signup.memberId = cfg.signup.memberId || {};
       if (body.idLabel) cfg.signup.memberId.label = clean(body.idLabel, 40);
       if (body.recentFrom !== undefined) cfg.signup.memberId.recentFromEntryYear = +body.recentFrom || null;
       if (body.otpDomain !== undefined) cfg.signup.memberId.recentVerify = body.otpDomain ? `otp:{id}@${clean(body.otpDomain, 60)}` : null;
@@ -946,9 +1165,25 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
   try {
     if (req.method !== "POST") throw new E(405, "POST only");
-    const a = await authUser(req);
     const body = await req.json().catch(() => ({}));
-    const out = String(body.action || "").startsWith("c.") ? await consoleHandle(body, a) : await handle(body, a);
+    let out: any;
+    if (body.action === "cron") {
+      const k = await secret("cron_key");
+      if (!k || req.headers.get("x-cron-key") !== k) throw new E(401, "bad key");
+      out = await cron();
+    } else if (body.action === "unsub") out = await unsub(body);
+    else {
+      // บัญชีทดสอบ: ใช้ได้เฉพาะองค์กรที่ config.test = true และต้องมีคีย์ทดสอบ
+      const tk = req.headers.get("x-test-key");
+      let a: any;
+      if (tk) {
+        const k = await secret("test_key");
+        if (!k || tk !== k) throw new E(401, "bad test key");
+        a = { sub: "test:" + clean(req.headers.get("x-test-sub"), 60), email: clean(req.headers.get("x-test-email"), 120).toLowerCase(), name: "", avatar: "", test: true };
+      } else a = await authUser(req);
+      if (a.test && String(body.action || "").startsWith("c.")) throw new E(403, "บัญชีทดสอบใช้ Console ไม่ได้");
+      out = String(body.action || "").startsWith("c.") ? await consoleHandle(body, a) : await handle(body, a, clean((req.headers.get("x-forwarded-for") || "").split(",")[0], 60) || null);
+    }
     return new Response(JSON.stringify(out), { headers: { ...h, "Content-Type": "application/json" } });
   } catch (e) {
     const code = e instanceof E ? e.code : 500;

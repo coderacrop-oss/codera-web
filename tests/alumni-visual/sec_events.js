@@ -3,9 +3,9 @@ function render(){
   let h=(location.hash||'#home').slice(1);if(!V[h])h='home';
   const inApp=user&&SNAP&&S.reg===0&&ME.id>=0;
   if(LOADING&&user){$('#top').hidden=true;$('#tabbar').hidden=true;$('#view').className='';$('#view').innerHTML='<div class="loadv"><p>กำลังโหลด…</p></div>';return}
-  if(!inApp)h='login';else if(h==='login')h='home';
+  if(!inApp)h='login';else if(SNAP.terms&&SNAP.terms.accepted===false)h='terms';else if(h==='login'||h==='terms')h='home';
   if(h==='admin'&&!ADMIN)h='home';
-  const auth=h==='login';$('#top').hidden=auth;$('#tabbar').hidden=auth;
+  const auth=h==='login'||h==='terms';$('#top').hidden=auth;$('#tabbar').hidden=auth;
   $('#view').className=auth?'':'page';
   const cur=h==='edit'||h==='privacy'?'profile':h==='profile'&&S.prof!==ME.id?'directory':h;
   $('#nav').innerHTML=navHtml(cur);$('#tabbar').innerHTML=navHtml(cur,1);
@@ -67,7 +67,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-bcnew],[da
   if(d.cpnew!==undefined){S.cpNew=+d.cpnew;const e2=new Date(Date.now()+60*864e5);S.cpf={n:'',t:'บริจาค',goal:100000,end:e2.toISOString().slice(0,10),d:''};render();scrollTo(0,0);return}
   if(d.payid!==undefined){t.disabled=true;act('payConfirm',{id:d.payid},r=>`ยืนยันยอดแล้ว ออกเอกสาร ${r.number||''}`);return}
   if(d.edon!==undefined){act('eDonation',{id:d.edon},'บันทึก e-Donation แล้ว');return}
-  if(d.doc!==undefined){const p=PAY.find(x=>x.id===d.doc)||{};openModal(`<div class="grab"></div><div class="row between"><h2>ใบเสร็จรับเงินบริจาค</h2><button class="btn ghost sm" data-close aria-label="ปิด">${ic('x')}</button></div><div class="rcpt"><p class="sm muted">${esc(ORG.name)}</p><p><b>เลขที่ ${esc(p.doc)}</b></p><p>ได้รับเงินบริจาคจาก <b>${esc(p.who)}</b></p><p>จำนวน <b>${baht(p.amt)} บาท</b> เพื่อแคมเปญ ${esc((CP[p.cp]||{}).n||'')}</p></div><div class="sheet-act"><button class="btn" data-close>ปิด</button></div><p class="note" style="margin-top:10px">รูปแบบใบเสร็จฉบับพิมพ์ให้ผู้ทำบัญชีของสมาคมตรวจก่อนใช้</p>`);return}
+  if(d.doc!==undefined){const w=open('','_blank');api('receiptUrl',{id:d.doc}).then(r=>{if(w)w.location=r.url;else location.href=r.url}).catch(e=>{if(w)w.close();toast(e.message)});return}
   if(d.bctest!==undefined){const b=S.bc;if(!b.s.trim()){toast('ใส่หัวข้อก่อนส่งทดสอบ');return}api('bcTest',{s:b.s,body:b.body}).then(r=>toast(r.mail?'ส่งตัวอย่างไปที่อีเมลของคุณแล้ว':'ยังไม่ได้ตั้งค่าอีเมล ดูตัวอย่างในกล่องด้านบนแทน'),e=>toast(e.message));return}
   if(d.bcsend!==undefined){const b=S.bc,ch=Object.keys(b.ch);if(!b.s.trim()||!b.body.trim()){toast('ใส่หัวข้อและข้อความก่อนส่ง');document.querySelector(b.s.trim()?'[data-bcf=body]':'[data-bcf=s]').focus();return}if(!ch.length){toast('เลือกช่องทางอย่างน้อย 1 ช่องทาง');return}
     const {ok}=audCount(b),big=ok>500;
@@ -76,6 +76,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-bcnew],[da
   if(d.bcok!==undefined){act('bcApprove',{id:BCS[+d.bcok].id},r=>`อนุมัติและส่งถึง ${baht(r.n)} คนแล้ว`);return}
   if(d.donate!==undefined){openModal(donateSheet(+d.donate));return}
   if(d.news!==undefined){const n=NEWS[+d.news];if(n&&/^https:\/\//.test(n.link))open(n.link,'_blank','noopener');return}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mydata],[data-delme],[data-delgo]');if(!t)return;const d=t.dataset;
+  if(d.mydata!==undefined){t.disabled=true;api('myData').then(r=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='my-alumni-data.json';document.body.appendChild(a);a.click();a.remove();toast('ดาวน์โหลดข้อมูลแล้ว')}).catch(e=>toast(e.message)).finally(()=>t.disabled=false);return}
+  if(d.delme!==undefined){openModal(`<div class="grab"></div><h2>ลบบัญชีของคุณ</h2><p class="sm">ระบบจะลบชื่อ รูป ช่องทางติดต่อ งาน และธุรกิจของคุณออกจากทำเนียบทันที และนำออกจากรายชื่อรับข่าว ประวัติบริจาคและใบเสร็จจะเก็บต่อตามกฎหมายภาษี กู้คืนไม่ได้</p><label class="f">พิมพ์คำว่า “ลบบัญชี” เพื่อยืนยัน<input class="t" id="delc" autocomplete="off"></label><div class="sheet-act"><button class="btn" data-close>ยกเลิก</button><button class="btn danger" data-delgo>ลบบัญชีถาวร</button></div>`);return}
+  if(d.delgo!==undefined){const c=($('#delc')||{}).value||'';if(c.trim()!=='ลบบัญชี'){toast('พิมพ์คำว่า ลบบัญชี ให้ตรงก่อน');return}t.disabled=true;api('deleteMe',{confirm:c.trim()}).then(()=>{closeModal();toast('ลบบัญชีแล้ว');signOut()}).catch(e=>{t.disabled=false;toast(e.message)});return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.newsch){act('consent',{granted:t.checked,ch:t.dataset.newsch},t.checked?'เปิดรับข่าวแล้ว':'ปิดรับข่าวแล้ว').catch(()=>{t.checked=!t.checked})}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-terms]');if(!t)return;
+  if(!$('#tagree').checked){toast('ติ๊กยอมรับก่อน');return}t.disabled=true;
+  api('acceptTerms',{version:SNAP.terms.version}).then(()=>{toast('ขอบคุณครับ');location.hash='home';return load()}).catch(er=>{t.disabled=false;toast(er.message);if(er.status===409)load()});
 });
 document.addEventListener('click',e=>{const fc=e.target.closest('[data-fc]');if(fc){const[k,v]=fc.dataset.fc.split(':');S.flt[k]=S.flt[k]===+v?'':+v;S.pg=1;render();return}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-fsheet]')){openModal(fsheet());return}if(e.target.closest('#fclr')){S.flt={q:S.flt.q,cls:'',room:'',co:'',ind:'',exp:''};S.pg=1;render();openModal(fsheet())}});
@@ -86,6 +96,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.f){S.flt[t.dataset.f]=t.dataset.f==='cls'||t.dataset.f==='room'?(t.value?+t.value:''):t.value;S.pg=1;const pos=t.selectionStart;render();const n=[...document.querySelectorAll(`[data-f="${t.dataset.f}"]`)].find(x=>x.offsetParent);if(n&&t.tagName==='INPUT'){n.focus();n.setSelectionRange(pos,pos)}}
   if(t.id==='aq'){S.aq=t.value;S.apg=1;render();const n=$('#aq');n.focus();n.setSelectionRange(t.value.length,t.value.length)}
   if(t.id==='orgc'){ORGC=t.value.toUpperCase().trim();ERR=''}
+  if(t.id==='ragree')R.agree=t.checked;
   if(t.id==='rfn')R.fn=t.value;if(t.id==='rln')R.ln=t.value;if(t.id==='rcode')R.code=t.value.toUpperCase().trim();
   if(t.id==='rgen'){R.gen=+t.value;$('#sidchk').outerHTML=sidList(R.sid,R.gen)}
   if(t.id==='rroom')R.room=+t.value;
@@ -106,13 +117,14 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
   if(id==='lf'){ORGC=($('#orgc').value||'').toUpperCase().trim();if(!ORGC)return;lsg('alumni.org',$('#orgkeep').checked?ORGC:null);if(user){LOADING=true;render();load()}else signIn();return}
-  if(id==='rf'){if(R.busy)return;const b={fn:R.fn.trim(),ln:R.ln.trim(),method:R.how};
+  if(id==='rf'){if(R.busy)return;if(!$('#ragree')||!$('#ragree').checked){R.err='ต้องยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัวก่อน';render();return}const b={fn:R.fn.trim(),ln:R.ln.trim(),method:R.how};
     if(R.how==='code'){if(!/^[A-Z]{2,6}\d{1,3}-[A-Z0-9]{4}$/.test(R.code)){R.err='รูปแบบรหัสไม่ถูกต้อง เช่น CS29-7KQ4';render();return}b.code=R.code}
     else{if(!sidOk(R.sid,R.gen)){R.err='รหัสไม่ตรงกับรุ่นหรือรูปแบบขององค์กร';render();return}Object.assign(b,{gen:R.gen,sid:R.sid,room:R.room});
       if(needOtp()){R.busy=true;render();api('otpSend',{gen:R.gen,sid:R.sid}).then(()=>{R.busy=false;R.err='';S.reg=2;render()},er=>{R.busy=false;R.err=er.message;render()});return}}
+    Object.assign(b,{accept:true,version:((SNAP||{}).terms||{}).version});
     R.busy=true;R.err='';render();api('join',b).then(r=>{R.busy=false;toast(r.status==='ACTIVE'?'ยืนยันแล้ว ยินดีต้อนรับ':'ส่งคำขอแล้ว รอผู้ดูแลตรวจ');location.hash='home';return load()}).catch(er=>{R.busy=false;R.err=er.message;render()});return}
   if(id==='of'){const otp=[...e.target.querySelectorAll('.otp input')].map(i=>i.value).join('');if(otp.length!==6){R.err='ใส่รหัส 6 หลัก';render();return}R.busy=true;render();
-    api('join',{fn:R.fn.trim(),ln:R.ln.trim(),method:'sid',gen:R.gen,sid:R.sid,room:R.room,otp}).then(()=>{R.busy=false;toast('ยืนยันแล้ว ยินดีต้อนรับ');location.hash='home';return load()}).catch(er=>{R.busy=false;R.err=er.message;render()});return}
+    api('join',{fn:R.fn.trim(),ln:R.ln.trim(),method:'sid',gen:R.gen,sid:R.sid,room:R.room,otp,accept:true,version:((SNAP||{}).terms||{}).version}).then(()=>{R.busy=false;toast('ยืนยันแล้ว ยินดีต้อนรับ');location.hash='home';return load()}).catch(er=>{R.busy=false;R.err=er.message;render()});return}
   if(id==='hs'){S.flt={q:$('#hq').value,cls:'',room:'',co:'',ind:'',exp:''};S.pg=1;go('directory')}
   if(id==='ef')saveEdit(e.target);
   if(id==='cpform'){const f=new FormData(e.target);act('cpSave',{n:f.get('n'),t:f.get('t'),goal:+f.get('goal'),end:f.get('end'),d:f.get('d'),img:f.get('img')},'สร้างแคมเปญแล้ว').then(r=>{S.cpNew=0;S.cp=Math.max(0,CP.findIndex(c=>c.id===r.id));if(CP[S.cp])CP[S.cp].isNew=1;render();scrollTo(0,0)},()=>{})}

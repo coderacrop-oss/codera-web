@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { withTenant } from "@/lib/db";
+import { requireAuth } from "@/server/context";
+import { genOf } from "@/server/rules";
+import { baseYear } from "@/server/signup";
+import { allTerms } from "@/config/terms";
+import { JoinForm } from "./form";
+
+export const metadata: Metadata = { title: "สมัครสมาชิก" };
+
+/** rosterMatch checks the same roster hash as memberId; invite codes use the leader-code path. */
+const joinMethods = (ms: string[]) => [...new Set(ms.map((m) => (m === "leaderCode" || m === "invite" ? "leaderCode" : "memberId")))];
+
+export default async function Join() {
+  const c = await requireAuth("/join");
+  if (c.user && !["REJECTED", "DELETED"].includes(c.user.status) && c.member) redirect("/");
+  const units = await withTenant(c.tid, (tx) => tx.orgUnit.findMany({ where: { tenantId: c.tid, level: "gen" }, select: { id: true }, orderBy: { sort: "desc" } }));
+  const gens = units.map((u) => genOf(u.id)).filter((g): g is number => !!g);
+  const w = allTerms(c.cfg);
+  const [fn, ...rest] = c.auth.name.split(" ");
+  return (
+    <div className="narrow stack">
+      <div><span className="eyebrow">{c.cfg.brand.short} · {c.auth.email}</span><h1>สมัครสมาชิก</h1>
+        <p className="muted">ยืนยันว่าเป็น{w.alumni}ครั้งเดียว แล้วใช้ทำเนียบได้ตลอด</p></div>
+      {c.user?.status === "REJECTED" && <p className="err">คำขอครั้งก่อนไม่ผ่าน ตรวจข้อมูลแล้วส่งใหม่ได้</p>}
+      <div className="card"><JoinForm gens={gens} base={baseYear(c.cfg)} cohort={w.cohort} idLabel={c.cfg.signup.memberId?.label || "รหัสสมาชิก"}
+        rule={c.cfg.signup.memberId?.rule ?? null} methods={joinMethods(c.cfg.signup.methods)} defaults={{ fn: fn || "", ln: rest.join(" ") }} /></div>
+      <form action="/logout" method="post"><button className="btn ghost">ใช้บัญชี Google อื่น</button></form>
+    </div>
+  );
+}

@@ -25,7 +25,7 @@ function adopt(r){
   const co=new Map();M.forEach(m=>{if(m.co&&!co.has(m.co))co.set(m.co,[m.co,m.pos])});CO=[...co.values()];
   IND=[...new Set([...IND0,...M.map(m=>m.ind).filter(Boolean),...BIZ.map(b=>b[1])])];
   EXP=[...new Set([...EXP0,...M.flatMap(m=>m.exp)])];
-  CP=r.campaigns||[];NEWS=r.news||[];PAY=r.payments||[];SPON=r.sponsors||[];BCS=r.broadcasts||[];STATS=r.stats||{};
+  CP=r.campaigns||[];NEWS=r.news||[];PAY=r.payments||[];SPON=r.sponsors||[];BCS=r.broadcasts||[];STATS=r.stats||{};window.MYC=r.my||{};window.LINEREADY=!!r.lineReady;
   const b=document.getElementById('brand');if(b)b.textContent=ORG.short||'Alumni Community';
   if(!S.cl||!GENS.includes(S.cl))S.cl=ME.cls||GENS[GENS.length-1]||0;
   if(S.room&&!ROOMS.includes(S.room))S.room=0;

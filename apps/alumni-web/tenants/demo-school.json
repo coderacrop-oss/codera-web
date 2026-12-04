@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "slug": "demo-school",
+  "name": { "th": "สมาคมศิษย์เก่าโรงเรียนตัวอย่าง" },
+  "orgCode": "DEMO",
+  "ownerEmail": "owner@example.com",
+  "domains": ["demo-school.alumni.codera.app", "demo-school.localhost"],
+  "brand": { "short": "Demo Alumni", "primary": "#1D7A4A" },
+  "terms": { "cohort": "ปีที่จบ", "room": "ห้องเรียน", "alumni": "นักเรียนเก่า", "cohortLead": "ตัวแทนรุ่น" },
+  "orgLevels": [{ "key": "gen", "label": "ปีที่จบ" }, { "key": "room", "label": "ห้องเรียน" }],
+  "signup": { "methods": ["rosterMatch"], "approval": "cohortLead" },
+  "fields": [
+    { "key": "house", "label": "คณะสี", "type": "select", "options": ["แดง", "เหลือง", "เขียว", "ฟ้า"], "directory": true, "visibility": "members" },
+    { "key": "nickname", "label": "ชื่อเล่น", "type": "text", "maxLength": 30, "visibility": "cohort" }
+  ],
+  "features": { "businessProfile": true, "orgChart": true, "excelImport": true, "excelExport": true, "broadcast": true, "donation": true },
+  "finance": { "legalName": "สมาคมศิษย์เก่าโรงเรียนตัวอย่าง", "address": "กรุงเทพมหานคร" }
+}
