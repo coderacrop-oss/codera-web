@@ -39,13 +39,13 @@ if (!a.apply) {
   process.exit(0);
 }
 
-const { prisma } = await import("../src/lib/db");
-const db = prisma();
+const db = await (await import("../src/lib/db")).db();
 const dbCfg = cfg;
 await db.$transaction(async (tx) => {
   const t = await tx.tenant.upsert({
     where: { slug: cfg.slug },
-    create: { slug: cfg.slug, name: cfg.name.th, status: "PROVISIONING", config: dbCfg as object },
+    // id = slug, same as the current system, so unit ids stay "<tenant>-g<gen>".
+    create: { id: cfg.slug, slug: cfg.slug, name: cfg.name.th, status: "PROVISIONING", config: dbCfg as object },
     update: { name: cfg.name.th, config: dbCfg as object, configVer: { increment: 1 } },
   });
   for (const [i, host] of cfg.domains.entries()) {

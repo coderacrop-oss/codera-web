@@ -4,3 +4,6 @@ next-env.d.ts
 src/generated
 *.tsbuildinfo
 .env*
+.local-db
+.e2e-db
+e2e-shots

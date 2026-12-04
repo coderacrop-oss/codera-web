@@ -29,3 +29,13 @@ jobs:
       - run: npm test
       - run: npx next build
       - run: npm run typecheck
+      - name: Click through every screen (local database, test sign-in)
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          npm run e2e -- e2e-shots
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alumni-web-e2e
+          path: apps/alumni-web/e2e-shots
