@@ -62,4 +62,7 @@ for (const cfg of allTenants()) {
   await db.payment.create({ data: { id: id(), tenantId: tid, pledgeId: pl, method: "promptpay", amount: 2000, status: "pending" } });
   console.log(`seeded ${tid}: ${cfg.domains.join(", ")} · ${PEOPLE.length} people`);
 }
+// A Platform Console owner for the console pages (test sign-in with this email).
+if (!(await db.platformUser.findUnique({ where: { email: "console@example.com" } })))
+  await db.platformUser.create({ data: { id: id(), email: "console@example.com", name: "ทีมทดสอบ", role: "OWNER" } });
 await db.$disconnect();

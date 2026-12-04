@@ -49,9 +49,15 @@ export const getCtx = cache(async (): Promise<Ctx> => {
   });
 });
 
-/** Signed in with Google (any state). */
+/** The tenant's status as set in the Platform Console. */
+export const tenantState = cache(async (tid: string) =>
+  withTenant(tid, (tx) => tx.tenant.findUnique({ where: { id: tid }, select: { status: true, suspendedReason: true } })));
+
+/** Signed in with Google (any state). A tenant closed in the console sends everyone to /closed. */
 export async function requireAuth(next = "/"): Promise<Ctx & { auth: AuthUser }> {
   const c = await getCtx();
+  const st = await tenantState(c.tid);
+  if (st && (st.status === "SUSPENDED" || st.status === "ARCHIVED")) redirect("/closed");
   if (!c.auth) redirect("/login?next=" + encodeURIComponent(next));
   return c as Ctx & { auth: AuthUser };
 }

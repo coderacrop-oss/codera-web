@@ -230,6 +230,23 @@ try {
   await step(p, "สลับกลับมา", async (p) => { await p.goto(`${BASE}/start`); await Promise.all([p.waitForURL((u) => u.pathname === "/"), p.locator("form", { hasText: "Demo Alumni" }).locator("button").click()]); }, logo("Demo Alumni"));
   await p.context().close();
 
+  // Platform Console: sign in by email, see every tenant, close one, members see /closed, open it again.
+  p = await as(null);
+  await step(p, "Console ยังไม่มีสิทธิ์", async (p) => { await p.goto(`${BASE}/console`); await p.fill("form[aria-label='เข้าสู่ระบบทดสอบ'] [name=email]", "nobody@example.com"); await Promise.all([p.waitForURL(/\/console/), p.click("form[aria-label='เข้าสู่ระบบทดสอบ'] button")]); }, sees("ยังไม่มีสิทธิ์เข้า Console"));
+  await p.context().close();
+  p = await as(null);
+  await step(p, "Console องค์กรทั้งหมด", async (p) => { await p.goto(`${BASE}/console`); await p.fill("form[aria-label='เข้าสู่ระบบทดสอบ'] [name=email]", "console@example.com"); await Promise.all([p.waitForURL(/\/console/), p.click("form[aria-label='เข้าสู่ระบบทดสอบ'] button")]); }, all(sees("องค์กรทั้งหมด"), sees("demo-school.localhost")));
+  await step(p, "Console รายละเอียดองค์กร", (p) => p.goto(`${BASE}/console/t/demo-school`), all(sees("สมาชิก (ล่าสุด 300)"), sees("สมชาย"), sees("ปิดองค์กรชั่วคราว")));
+  await step(p, "Console ปิดองค์กร", async (p) => { await p.fill("form[aria-label='เปิดหรือปิดองค์กร'] [name=reason]", "ทดสอบปิด"); await Promise.all([posted(p), p.click("form[aria-label='เปิดหรือปิดองค์กร'] button")]); }, all(sees("ปิดอยู่: ทดสอบปิด"), sees("เปิดองค์กรอีกครั้ง")));
+  const q = await as("mem30");
+  await step(q, "สมาชิกเห็นว่าองค์กรปิด", (q) => q.goto(`${BASE}/directory`), at("/closed"));
+  await step(p, "Console เปิดองค์กรอีกครั้ง", async (p) => { await Promise.all([posted(p), p.click("form[aria-label='เปิดหรือปิดองค์กร'] button")]); }, sees("ปิดองค์กรชั่วคราว"));
+  await step(q, "สมาชิกเข้าได้อีกครั้ง", (q) => q.goto(`${BASE}/directory`), at("/directory"));
+  await q.context().close();
+  await step(p, "Console เพิ่มคนในทีม", async (p) => { await p.goto(`${BASE}/console/team`); await p.fill("form[aria-label='เพิ่มคนในทีม'] [name=email]", "dev@example.com"); await p.fill("form[aria-label='เพิ่มคนในทีม'] [name=name]", "นักพัฒนาใหม่"); await Promise.all([posted(p), p.click("form[aria-label='เพิ่มคนในทีม'] button")]); }, all(sees("dev@example.com"), sees("นักพัฒนาใหม่")));
+  await step(p, "Console ประวัติการใช้งาน", (p) => p.goto(`${BASE}/console/audit`), all(sees("เปลี่ยนสถานะองค์กร"), sees("เพิ่มคนในทีม"), sees("ทดสอบปิด")));
+  await p.context().close();
+
   p = await as("mem31", { width: 390, height: 844 });
   await step(p, "มือถือ ทำเนียบ", (p) => p.goto(`${BASE}/directory`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
   await step(p, "มือถือ โปรไฟล์ของฉัน", (p) => p.goto(`${BASE}/`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
