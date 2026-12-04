@@ -1045,11 +1045,13 @@ async function consoleHandle(body: any, a: any) {
       const { data: ex } = await db.from("Tenant").select("id").or(`id.eq.${tid},config->>orgCode.eq.${code}`).limit(1);
       if (ex?.length) throw new E(409, "รหัสองค์กรนี้มีแล้ว");
       const name = clean(body.name, 120), short = clean(body.short, 40) || code;
+      const ownerEmail = clean(body.ownerEmail, 120).toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ownerEmail)) throw new E(400, "ใส่อีเมลเจ้าของคนแรก");
       const base = +body.base, gens = Math.min(200, Math.max(1, +body.gens || 1));
       if (!name || !(base >= 2400 && base <= 2700)) throw new E(400, "ใส่ชื่อและปีฐานของรุ่น (พ.ศ.)");
       const fac = clean(body.facultyCode, 4), lvl = clean(body.levelDigit, 1);
       const config = {
-        orgCode: code, brand: { short }, ...(/^[^@\s]+@[^@\s]+$/.test(String(body.ownerEmail || "")) ? { ownerEmail: clean(body.ownerEmail, 120).toLowerCase() } : {}),
+        orgCode: code, brand: { short }, ownerEmail,
         auth: { google: true, emailOtp: !!body.otpDomain },
         orgLevels: [{ key: "gen", label: "รุ่น", fromEntryYear: { base } }],
         signup: {
@@ -1080,6 +1082,12 @@ async function consoleHandle(body: any, a: any) {
       }
       const cfg = structuredClone(t.config || {});
       if (body.short) { cfg.brand = { ...(cfg.brand || {}), short: clean(body.short, 40) }; }
+      if (body.ownerEmail !== undefined) {
+        const em = clean(body.ownerEmail, 120).toLowerCase();
+        if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) throw new E(400, "อีเมลเจ้าของไม่ถูกต้อง");
+        if (em) cfg.ownerEmail = em; // ไม่ยอมให้ลบทิ้ง: ถ้าไม่มี ownerEmail ใครเข้าก่อนก็เป็นเจ้าของได้
+      }
+      cfg.signup = cfg.signup || {}; cfg.signup.memberId = cfg.signup.memberId || {};
       if (body.idLabel) cfg.signup.memberId.label = clean(body.idLabel, 40);
       if (body.recentFrom !== undefined) cfg.signup.memberId.recentFromEntryYear = +body.recentFrom || null;
       if (body.otpDomain !== undefined) cfg.signup.memberId.recentVerify = body.otpDomain ? `otp:{id}@${clean(body.otpDomain, 60)}` : null;
