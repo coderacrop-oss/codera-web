@@ -27,7 +27,7 @@ export default async function Broadcast({ searchParams }: { searchParams: Promis
   const gens = c.owner ? units.map((u) => genOf(u.id)!) : c.leads;
   return (
     <div className="stack">
-      <div><Link href="/admin" className="sm">← ผู้ดูแล</Link><h1>บรอดแคสต์</h1>
+      <div><span className="eyebrow">ADMIN</span><h1>บรอดแคสต์</h1>
         <p className="muted sm">อีเมลส่งเฉพาะคนที่เปิดรับข่าวไว้ และทุกฉบับมีลิงก์เลิกรับ{!c.owner ? ` · คุณส่งได้ถึง${w.cohort} ${c.leads.join(", ")}` : ""}</p></div>
       {sp.ok && <p className="ok" role="status">{sp.ok}</p>}
       {sp.e && <p className="err" role="alert">{sp.e}</p>}

@@ -18,7 +18,7 @@ export default async function IO() {
   const [st, units] = await withTenant(c.tid, (tx) => Promise.all([rosterStats(tx, c.tid), tx.orgUnit.findMany({ where: { tenantId: c.tid, level: "gen" }, select: { id: true }, orderBy: { sort: "desc" } })]));
   return (
     <div className="stack">
-      <div><Link href="/admin" className="sm">← ผู้ดูแล</Link><h1>นำเข้าและส่งออก Excel</h1></div>
+      <div><span className="eyebrow">ADMIN</span><h1>นำเข้าและส่งออก Excel</h1></div>
       {f.excelImport && <section className="card stack"><h2>นำเข้ารายชื่อสำหรับยืนยันตัวตน</h2>
         <p className="sm">{w.alumni}ที่สมัครด้วยรหัสที่ตรงกับรายชื่อนี้เข้าใช้ได้ทันทีโดยไม่ต้องรออนุมัติ</p>
         <RosterImport tid={c.tid} />

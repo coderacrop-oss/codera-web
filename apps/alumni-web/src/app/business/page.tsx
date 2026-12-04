@@ -20,7 +20,8 @@ export default async function Businesses({ searchParams }: { searchParams: Promi
   const [r, invites] = await withTenant(c.tid, (tx) => Promise.all([listBusinesses(tx, c.tid, viewer, sp.q || "", sp.cat || ""), invitesFor(tx, c.tid, c.member.id)]));
   return (
     <div className="stack">
-      <div className="row between"><h1>{w.business}{w.alumni}</h1><Link className="btn pri" href="/business/mine">ธุรกิจของฉัน</Link></div>
+      <div className="row between"><div><span className="eyebrow">ALUMNI BUSINESS</span><h1>{w.business}<em>{w.alumni}</em></h1>
+        <p className="muted sm">อุดหนุนกันเองในเครือข่าย{w.alumni}</p></div><Link className="btn pri" href="/business/mine">+ เพิ่มธุรกิจของฉัน</Link></div>
       {sp.ok && <p className="ok" role="status">{sp.ok}</p>}
       {sp.e && <p className="err" role="alert">{sp.e}</p>}
       {invites.map((i) => (
@@ -31,10 +32,12 @@ export default async function Businesses({ searchParams }: { searchParams: Promi
         </form>
       ))}
       <form className="search" role="search">
+        {sp.cat && <input type="hidden" name="cat" value={sp.cat} />}
         <input name="q" defaultValue={sp.q} placeholder="ค้นหาชื่อร้าน บริการ หรือหมวด" aria-label="ค้นหาธุรกิจ" />
-        <select name="cat" defaultValue={sp.cat || ""} aria-label="หมวด"><option value="">ทุกหมวด</option>{r.categories.map((k) => <option key={k}>{k}</option>)}</select>
         <button className="btn pri">ค้นหา</button>
       </form>
+      <nav className="gchips" aria-label="หมวด">{["", ...r.categories].map((k) => <Link key={k || "all"} href={"/business?" + new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), ...(k ? { cat: k } : {}) })}
+        className={(sp.cat || "") === k ? "gc on" : "gc"} aria-current={(sp.cat || "") === k ? "true" : undefined}>{k || "ทั้งหมด"}</Link>)}</nav>
       <p className="muted sm" aria-live="polite">พบ {r.items.length} ธุรกิจ</p>
       {r.items.length ? <div className="grid bizgrid">{r.items.map((b) => <BizCardView key={b.id} b={b} cohort={w.cohort} />)}</div>
         : <p className="card muted">ยังไม่มี{w.business}ที่ตรงกับคำค้น</p>}

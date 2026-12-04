@@ -39,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               { href: "/settings/privacy", label: "ความเป็นส่วนตัว", icon: "lock", wide: true },
               { href: `/m/${c!.member!.id}`, label: "ฉัน", icon: "me" },
             ]} />}
+            {member && <form action="/directory" className="tsearch" role="search"><input name="q" placeholder={`ค้นหา${w.member}`} aria-label={`ค้นหา${w.member}`} /></form>}
             {c?.auth
               ? <form action="/logout" method="post"><button className="btn ghost sm">ออกจากระบบ</button></form>
               : <Link href="/login" className="btn ink sm">เข้าสู่ระบบ</Link>}

@@ -20,7 +20,7 @@ export default async function Donations({ searchParams }: { searchParams: Promis
   const waiting = ps.filter((p) => !p.confirmed);
   return (
     <div className="stack">
-      <div><Link href="/admin" className="sm">← ผู้ดูแล</Link><h1>{w.donate}และใบเสร็จ</h1>
+      <div><span className="eyebrow">ADMIN</span><h1>{w.donate}และใบเสร็จ</h1>
         {!c.cfg.finance?.legalName && <p className="err sm">ยังไม่ได้ตั้งชื่อนิติบุคคลและที่อยู่สำหรับใบเสร็จ (finance ในไฟล์ตั้งค่าสมาคม) ใบเสร็จจะใช้ชื่อสมาคมแทน</p>}</div>
       {sp.ok && <p className="ok" role="status">{sp.ok}</p>}
       {sp.e && <p className="err" role="alert">{sp.e}</p>}
