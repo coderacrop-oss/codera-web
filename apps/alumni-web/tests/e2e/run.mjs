@@ -65,7 +65,7 @@ try {
   await p.context().close();
 
   p = await as("new32");
-  await step(p, "ผู้ใช้ใหม่ถูกส่งไปหน้าสมัคร", (p) => p.goto(`${BASE}/`), at("/join"));
+  await step(p, "ผู้ใช้ใหม่ถูกส่งไปหน้าสมัคร", (p) => p.goto(`${BASE}/`), all(at("/join"), sees("DEMO001"), sees("ยืนยันตัวตน")));
   await step(p, "สมัครโดยไม่ติ๊กยอมรับเงื่อนไขถูกกัน", async (p) => { await p.selectOption("[name=gen]", "32"); await p.fill("[name=sid]", "DEMO32"); await p.click("form button.pri"); await p.waitForSelector(".err"); },
     all(at("/join"), sees("ยอมรับ")));
   await step(p, "ติ๊กยอมรับแล้วสมัครสำเร็จ ตรงรายชื่อเข้าได้ทันที", async (p) => { await p.selectOption("[name=gen]", "32"); await p.fill("[name=sid]", "DEMO32"); await p.check("#accept"); await Promise.all([p.waitForURL(/welcome=1/), p.click("form button.pri")]); },

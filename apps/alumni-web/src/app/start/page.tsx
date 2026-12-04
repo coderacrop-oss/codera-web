@@ -5,6 +5,7 @@ import { myCommunities } from "@/server/communities";
 import { tenantOrNull } from "@/lib/tenant";
 import { Logo } from "@/components/icons";
 import { pickOrgAction } from "./actions";
+import { AuthSteps } from "@/components/auth-steps";
 
 export const metadata: Metadata = { title: "เลือก community" };
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
         <figure className="hph"><img src="/img/hero.jpg" alt="" /></figure>
       </section>
       <section className="frm">
+        <AuthSteps at={1} />
         <div><h1>เข้าสู่ community</h1><p className="muted" style={{ marginTop: 6 }}>ใส่รหัสองค์กร หรือกดลิงก์ส่วนตัวที่ได้รับจากผู้ดูแล</p></div>
         {sp.e === "code" && <p className="err" role="alert">ไม่พบรหัสองค์กร {sp.code ? `"${sp.code}"` : ""} ตรวจตัวสะกดอีกครั้ง</p>}
         {sp.e === "link" && <p className="err" role="alert">ลิงก์นี้หมดอายุหรือไม่ถูกต้อง ขอลิงก์ใหม่จากผู้ดูแล หรือใส่รหัสองค์กรแทน</p>}

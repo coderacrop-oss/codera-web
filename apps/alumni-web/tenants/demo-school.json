@@ -8,7 +8,7 @@
   "brand": { "short": "Demo Alumni", "primary": "#1D7A4A" },
   "terms": { "cohort": "ปีที่จบ", "room": "ห้องเรียน", "alumni": "นักเรียนเก่า", "cohortLead": "ตัวแทนรุ่น" },
   "orgLevels": [{ "key": "gen", "label": "ปีที่จบ" }, { "key": "room", "label": "ห้องเรียน" }],
-  "signup": { "methods": ["rosterMatch"], "approval": "cohortLead" },
+  "signup": { "methods": ["rosterMatch"], "approval": "cohortLead", "hint": "ทดลองใช้: ใส่รหัสสมาชิก DEMO001 ถึง DEMO100 (เลือกปีที่จบปีไหนก็ได้) แล้วเข้าใช้ได้ทันที" },
   "fields": [
     { "key": "house", "label": "คณะสี", "type": "select", "options": ["แดง", "เหลือง", "เขียว", "ฟ้า"], "directory": true, "visibility": "members" },
     { "key": "nickname", "label": "ชื่อเล่น", "type": "text", "maxLength": 30, "visibility": "cohort" }

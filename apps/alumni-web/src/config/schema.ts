@@ -66,6 +66,7 @@ const MemberIdRule = z.object({
 const Signup = z.object({
   methods: z.array(z.enum(["leaderCode", "memberId", "rosterMatch", "invite"])).min(1),
   approval: z.enum(["autoIfVerified", "autoIfRosterMatch", "cohortLead", "admin"]),
+  hint: z.string().max(200).optional(), // shown above the join form, e.g. demo IDs
   memberId: z
     .object({
       label: z.string(),

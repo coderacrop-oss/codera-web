@@ -32,7 +32,7 @@ export function JoinForm(p: { gens: number[]; base: number; cohort: string; idLa
       ) : (
         <>
           {p.link?.gen ? <input type="hidden" name="gen" value={gen} /> : <label>{p.cohort}<select name="gen" value={gen} onChange={(e) => setGen(Number(e.target.value))}>{p.gens.map((g) => <option key={g} value={g}>{p.cohort} {g} · เข้าปี {p.base + g}</option>)}</select></label>}
-          <label>{p.idLabel}<span className="hint">ใช้เทียบกับรายชื่อที่สมาคมนำเข้า ตรงกันเข้าใช้ได้ทันที ไม่ตรงผู้ดูแลตรวจให้</span><input name="sid" value={sid} onChange={(e) => setSid(e.target.value)} inputMode="numeric" /></label>
+          <label>{p.idLabel}<span className="hint">ใช้เทียบกับรายชื่อที่สมาคมนำเข้า ตรงกันเข้าใช้ได้ทันที ไม่ตรงผู้ดูแลตรวจให้</span><input name="sid" value={sid} onChange={(e) => setSid(e.target.value)} inputMode={p.rule?.facultyCode ? "numeric" : "text"} autoCapitalize="characters" autoComplete="off" /></label>
           <ul className="checks" aria-live="polite">{checks.map(([t, ok]) => <li key={t} className={!sid ? "" : ok ? "ok" : "no"}>{sid && ok ? "✓" : "•"} {t}</li>)}</ul>
         </>
       )}

@@ -459,3 +459,14 @@ input.t:hover,select.t:hover{border-color:var(--line2)}
 .chip{transition:background-color .15s,border-color .15s,color .15s,transform .16s var(--ease)}.chip:active{transform:scale(.95)}
 @media (hover:hover){.ri,.room,.biz{transition:transform .2s var(--ease),box-shadow .2s var(--ease)}.ri:hover,.room:hover,.biz:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(17,17,17,.08)}}
 }
+
+/* sign-in steps (start → login → join) */
+.asteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.asteps li{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted,#6b6b66)}
+.asteps i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:12px;border:1.5px solid var(--line2,#d6d6d0);background:#fff}
+.asteps b{display:block;color:var(--ink);font-size:13px;font-weight:600}.asteps small{display:block;font-size:12px;line-height:1.35}
+.asteps li.on i{background:var(--ink);border-color:var(--ink);color:#fff}
+.asteps li.done i{background:#9BD137;border-color:#9BD137;color:var(--ink)}
+@media (max-width:720px){.asteps small{display:none}}
+.orgline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.joinhint{background:var(--green-tint,#eef7dc);border-radius:14px;padding:12px 14px;font-size:15px}

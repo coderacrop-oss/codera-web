@@ -10,6 +10,7 @@ import { testSignIn } from "./actions";
 import { withTenant } from "@/lib/db";
 import { activeCount, hasRooms } from "@/server/shell";
 import Link from "next/link";
+import { AuthSteps } from "@/components/auth-steps";
 
 export const metadata: Metadata = { title: "เข้าสู่ระบบ" };
 
@@ -24,15 +25,15 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <div className="auth">
       <Hero brand={c.cfg.brand.short} alumni={w.alumni} cohort={w.cohort} rooms={hasRooms(c.cfg)} count={count} />
       <section className="frm">
-        <div><h1>เข้าสู่ระบบ</h1><p className="muted" style={{ marginTop: 6 }}>ใช้บัญชี Google แล้วยืนยันว่าเป็น{w.alumni}ครั้งเดียว</p></div>
+        <AuthSteps at={2} />
+        <div><h1>เข้าด้วย Google</h1><p className="muted" style={{ marginTop: 6 }}>ครั้งแรกหรือเคยเข้าแล้วก็กดปุ่มเดียวกัน ถ้ายังไม่เคยยืนยันว่าเป็น{w.alumni} ระบบจะพาไปขั้นถัดไปเอง</p></div>
         {sp.e && <p className="err" role="alert">เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง</p>}
         <div className="stackv">
-          {c.cfg.orgCode && <div className="f"><span className="row between">รหัสองค์กร<Link className="lnk sm" href="/start">เปลี่ยนองค์กร</Link></span><input className="t" value={c.cfg.orgCode} readOnly aria-readonly="true" aria-label="รหัสองค์กร" style={{ textTransform: "uppercase" }} /></div>}
+          <div className="orgline"><span><b>{c.cfg.brand.short}</b>{c.cfg.orgCode && <span className="sm muted"> · รหัส {c.cfg.orgCode}</span>}</span><Link className="lnk sm" href="/start">เปลี่ยน</Link></div>
           <GoogleButton url={SUPABASE_URL} anonKey={SUPABASE_KEY} next={next} />
           <p className="gnote">ระบบจะพาไปเลือกบัญชี Google แล้วกลับมาที่หน้านี้</p>
         </div>
         <div className="sep" />
-        <p className="sm">ยังไม่มีบัญชี <Link className="lnk" href="/join">สมัครสมาชิก{w.alumni}</Link></p>
         <p className="note">การเข้าสู่ระบบถือว่าคุณยอมรับ <Link href="/terms">เงื่อนไขการใช้งาน</Link> และ <Link href="/privacy">นโยบายความเป็นส่วนตัว</Link></p>
         {testAuthOn() && (
           <form action={testSignIn} className="stackv test-login" aria-label="เข้าสู่ระบบทดสอบ">
