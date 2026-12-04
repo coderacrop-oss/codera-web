@@ -100,6 +100,9 @@ R("const S={prof:ME.id,", "const S={saving:0,apg:1,io:'',prof:ME.id,")
 # ---------- ป้ายข้อมูลจำลอง ----------
 s = re.sub(r'<p class="demo">[^<]*</p>', '', s)
 
+i = s.rfind('</style>'); s = s[:i] + open(SP + 'fix.css', encoding='utf-8').read() + s[i:]
+js = "<script>new MutationObserver(()=>{document.querySelectorAll('.tabs [aria-selected=true]').forEach(b=>{const t=b.parentElement;if(b.offsetLeft+b.offsetWidth>t.scrollLeft+t.clientWidth||b.offsetLeft<t.scrollLeft)t.scrollLeft=b.offsetLeft-(t.clientWidth-b.offsetWidth)/2})}).observe(document.getElementById('view'),{childList:true,subtree:true})</script>"
+i = s.rfind('</body>'); s = s[:i] + js + s[i:]
 open(DST + '.tmp', 'w', encoding='utf-8').write(s)
 if miss:
     print('MISSING:'); [print(' -', m) for m in miss]; sys.exit(1)
