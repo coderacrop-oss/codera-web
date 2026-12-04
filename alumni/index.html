@@ -458,6 +458,21 @@ input.t:hover,select.t:hover{border-color:var(--line2)}
 .alog{gap:12px}.alog .m{width:44px;height:44px}.alog .m svg{width:26px;height:26px}
 .alog .lt{display:grid!important;line-height:1.2}.alog .lt b{font-size:17px}.alog .lt small{font-weight:500;font-size:13px;line-height:1.3;color:var(--muted);font-family:inherit}
 .logo .m svg{display:block}
+/* ตำแหน่งในธุรกิจ */
+.rolef>label{display:grid;gap:4px;font:inherit;font-size:13px;font-weight:500;color:var(--muted)}.rolef>label .h{font-size:12px}.rolepick{gap:6px;margin:2px 0 4px}.rolepick .chip{min-height:34px;padding:0 12px;font-size:13px}
+/* motion: เคารพ prefers-reduced-motion */
+@media (prefers-reduced-motion:no-preference){
+.logo .m{transition:transform .3s var(--ease)}.logo:hover .m{transform:rotate(-8deg) scale(1.06)}
+#view.enter :is(.pgrid,.rlist,.hscroll,.tl,.bars,.kpis)>*{animation:rise .42s var(--ease) both}
+#view.enter :is(.pgrid,.rlist,.hscroll,.tl,.bars,.kpis)>:nth-child(2){animation-delay:.04s}#view.enter :is(.pgrid,.rlist,.hscroll,.tl,.bars,.kpis)>:nth-child(3){animation-delay:.08s}#view.enter :is(.pgrid,.rlist,.hscroll,.tl,.bars,.kpis)>:nth-child(4){animation-delay:.12s}#view.enter :is(.pgrid,.rlist,.hscroll,.tl,.bars,.kpis)>:nth-child(5){animation-delay:.16s}#view.enter :is(.pgrid,.rlist,.hscroll,.tl,.bars,.kpis)>:nth-child(6){animation-delay:.2s}#view.enter :is(.pgrid,.rlist,.hscroll,.tl,.bars,.kpis)>:nth-child(n+7){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#view.enter .bar .tr i{transform-origin:left;animation:grow .7s var(--ease) .1s both}@keyframes grow{from{transform:scaleX(0)}}
+.modal:not([hidden]){animation:fade .2s ease-out}@keyframes fade{from{opacity:0}}
+@media (min-width:721px){.modal:not([hidden]) .mbox{animation:pop .26s var(--ease)}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}}
+.toast{transition:opacity .2s,transform .28s var(--ease);transform:translate(-50%,12px)}.toast.on{transform:translate(-50%,0)}
+.chip{transition:background-color .15s,border-color .15s,color .15s,transform .16s var(--ease)}.chip:active{transform:scale(.95)}
+@media (hover:hover){.ri,.room,.biz{transition:transform .2s var(--ease),box-shadow .2s var(--ease)}.ri:hover,.room:hover,.biz:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(17,17,17,.08)}}
+}
 /* ---- ปรับหน้าจริงบนมือถือ ---- */
 .tabs>*{flex:none}
 .auth .logo span:not(.m){display:inline}
@@ -481,13 +496,16 @@ input.t:hover,select.t:hover{border-color:var(--line2)}
 .alog{gap:12px}.alog .m{width:44px;height:44px}.alog .m svg{width:26px;height:26px}
 .alog .lt{display:grid!important;line-height:1.2}.alog .lt b{font-size:17px}.alog .lt small{font-weight:500;font-size:13px;line-height:1.3;color:var(--muted);font-family:inherit}
 .logo .m svg{display:block}
+
+/* ป้ายว่าง (ยังไม่กรอกข้อมูล) ไม่ต้องแสดง */
+.pill:empty{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top" id="top">
   <div class="top-in">
-    <a class="logo" href="#home" aria-label="Alumni Community หน้าแรก"><span class="m"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g transform="translate(0 .7)"><path d="M12 4 2 9l10 5 10-5z" fill="#C8EE8F"/><path d="M6 11.6v4c0 1.6 2.7 3 6 3s6-1.4 6-3v-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M21 9.6v4.2" stroke="#C8EE8F" stroke-width="1.6" stroke-linecap="round"/></g></svg></span><span id="brand">Alumni Community</span></a>
+    <a class="logo" href="https://coderasolutions.org/" aria-label="ไปเว็บไซต์ Codera"><span class="m"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g transform="translate(0 .7)"><path d="M12 4 2 9l10 5 10-5z" fill="#C8EE8F"/><path d="M6 11.6v4c0 1.6 2.7 3 6 3s6-1.4 6-3v-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M21 9.6v4.2" stroke="#C8EE8F" stroke-width="1.6" stroke-linecap="round"/></g></svg></span><span id="brand">Alumni Community</span></a>
     <label class="gsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">ค้นหาสมาชิก</span><input id="gq" type="search" placeholder="ค้นหาชื่อ บริษัท ธุรกิจ"></label>
     <nav class="nav" id="nav" aria-label="เมนูหลัก"></nav>
   </div>
@@ -708,7 +726,7 @@ V.directory=()=>{
     ${sel('co','บริษัท',CO.map(c=>[c[0],c[0]]))}${sel('ind','ประเภทธุรกิจ',IND.map(c=>[c,c]))}${sel('exp','ความเชี่ยวชาญ',EXP.map(c=>[c,c]))}</aside>
   <section><div class="row between" style="margin-bottom:12px"><div><span class="eyebrow">MEMBER DIRECTORY</span><h1>ทำเนียบ<em>สมาชิก</em></h1><p class="muted" style="margin-top:4px">พบ ${res.length} คน · เห็นข้อมูลติดต่อตามที่แต่ละคนเปิดไว้</p></div></div>
     <div class="mbar m-only"><label class="msearch">${ic('users')}<span class="sr">ค้นหา</span><input data-f="q" type="search" value="${esc(f.q)}" placeholder="ชื่อ บริษัท หรือความเชี่ยวชาญ"></label><button class="btn fbtn" data-fsheet>${ic('grid')}ตัวกรอง${nF()?` (${nF()})`:''}</button></div>
-    <div class="rlist">${list.length?list.map(m=>`<article class="ri tap" data-prof="${m.id}">${av(m)}<div><a href="#profile" data-prof="${m.id}" class="b" style="text-decoration:none">${esc(m.name)}</a><p class="sm">${esc(head(m))}</p><div class="tags"><span class="pill p-ok">รุ่น ${m.cls}${rm(m)}</span><span class="pill p-n">${esc(m.ind)}</span>${m.exp.map(e=>`<span class="pill p-n">${esc(e)}</span>`).join('')}</div></div>
+    <div class="rlist">${list.length?list.map(m=>`<article class="ri tap" data-prof="${m.id}">${av(m)}<div><a href="#profile" data-prof="${m.id}" class="b" style="text-decoration:none">${esc(m.name)}</a><p class="sm">${esc(head(m))}</p><div class="tags"><span class="pill p-ok">รุ่น ${m.cls}${rm(m)}</span>${m.ind?`<span class="pill p-n">${esc(m.ind)}</span>`:''}${m.exp.map(e=>`<span class="pill p-n">${esc(e)}</span>`).join('')}</div></div>
       <div class="act row">${canSee(m,'line')?`<button class="btn sm" data-contact="${m.id}">${ic('chat','style="width:16px;height:16px"')}ติดต่อ</button>`:`<span class="vis" title="ไม่เปิดช่องทางติดต่อ">${ic('lock')}<span class="d-only">ไม่เปิดช่องทางติดต่อ</span></span>`}<a class="btn sm ink d-only" href="#profile" data-prof="${m.id}">ดูโปรไฟล์</a></div></article>`).join(''):`<div class="card empty"><h3>ไม่พบสมาชิกตามเงื่อนไขนี้</h3><p class="sm" style="margin-top:6px">ลองลดตัวกรอง หรือค้นด้วยคำที่สั้นลง</p></div>`}</div>
     <nav class="pager" aria-label="หน้า"><button data-pg="${S.pg-1}" ${S.pg<=1?'disabled':''} aria-label="ก่อนหน้า">‹</button>${[...Array(pages)].map((_,i)=>`<button data-pg="${i+1}" ${S.pg===i+1?'aria-current="true"':''}>${i+1}</button>`).join('')}<button data-pg="${S.pg+1}" ${S.pg>=pages?'disabled':''} aria-label="ถัดไป">›</button></nav>
     </section></div>`;
@@ -767,7 +785,7 @@ V.edit=()=>{
     <label class="f">ความเชี่ยวชาญ<span class="h">เลือกได้สูงสุด 5 ข้อ ใช้ในการค้นหา</span></label><div class="row">${EXP.map(e=>`<button type="button" class="chip" aria-pressed="${ME.exp.includes(e)}" data-tog>${esc(e)}</button>`).join('')}</div>
     <button class="btn sm" type="button" style="justify-self:start" data-addjob>+ เพิ่มประวัติการทำงาน</button>`;
   if(t==='biz')body=`<div class="fg"><label class="f">ชื่อธุรกิจ<input class="t" name="name" value="${esc(b?b[0]:'')}"></label><label class="f">ประเภทธุรกิจ<select class="t" name="cat">${IND.map(i=>`<option ${b&&i===b[1]||!b&&i===ME.ind?'selected':''}>${esc(i)}</option>`).join('')}</select></label></div>
-    <label class="f">ตำแหน่งของคุณในธุรกิจนี้<span class="h">แสดงในโปรไฟล์และประวัติการทำงานของคุณ</span><input class="t" name="ownerRole" placeholder="เช่น ผู้ก่อตั้ง, CEO, หุ้นส่วนผู้จัดการ" value="${esc(b?b.ownerRole:'')}"></label>
+    <div class="f rolef"><label for="ownerRole">ตำแหน่งของคุณในธุรกิจนี้<span class="h">กดเลือกหรือพิมพ์เอง แสดงในการ์ดธุรกิจและโปรไฟล์ของคุณ</span></label><div class="row rolepick">${['ผู้ก่อตั้ง','เจ้าของ','CEO','หุ้นส่วน','กรรมการผู้จัดการ'].map(r=>`<button type="button" class="chip" aria-pressed="${!!b&&b.ownerRole===r}" onclick="var i=this.parentNode.nextElementSibling;i.value=this.textContent;this.parentNode.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===this)},this)">${r}</button>`).join('')}</div><input class="t" id="ownerRole" name="ownerRole" placeholder="เช่น ผู้ก่อตั้ง & CEO" value="${esc(b?b.ownerRole:'')}" oninput="var v=this.value.trim();this.previousElementSibling.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c.textContent===v)})"></div>
     <label class="f">รายละเอียด<textarea class="t" name="detail">${esc(b?b[2]:'')}</textarea></label>
     <div class="fg"><label class="f">โทรศัพท์ธุรกิจ<input class="t" name="phone" value="${esc(b?b.phone:'')}"></label><label class="f">เว็บไซต์หรือ LINE OA<input class="t" name="web" value="${esc(b?(b.line||b.web):'')}"></label></div>
     <div><p class="b sm" style="margin-bottom:6px">รูปธุรกิจ สูงสุด 3 รูป</p><div class="imgs" style="margin:0">${[0,1,2].map(k=>drop('รูปที่ '+(k+1),b&&b.imgs[k],`data-up="biz${k}"`)).join('')}</div><p class="note" style="margin-top:6px">ไม่เกิน 5 MB ต่อรูป ระบบตรวจชนิดไฟล์และย่อขนาดให้อัตโนมัติ${b?'':' · บันทึกข้อมูลธุรกิจก่อนแล้วจึงเพิ่มรูป'}</p></div>${teamBox(b)}`;
@@ -1081,5 +1099,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tadd],[dat
 render();initAuth();
 }
 </script>
+<script>/* motion: เล่นแอนิเมชันรายการเฉพาะตอนเปลี่ยนหน้า ไม่เล่นซ้ำตอนพิมพ์ค้นหาหรือกดกรอง */
+(function(){var v=document.getElementById('view');if(!v)return;function e(){v.classList.add('enter');clearTimeout(v._en);v._en=setTimeout(function(){v.classList.remove('enter')},950)}addEventListener('hashchange',e);e()})();</script>
 <script>new MutationObserver(()=>{document.querySelectorAll('.tabs [aria-selected=true]').forEach(b=>{const t=b.parentElement;if(b.offsetLeft+b.offsetWidth>t.scrollLeft+t.clientWidth||b.offsetLeft<t.scrollLeft)t.scrollLeft=b.offsetLeft-(t.clientWidth-b.offsetWidth)/2})}).observe(document.getElementById('view'),{childList:true,subtree:true})</script></body>
 </html>
