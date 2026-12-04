@@ -827,9 +827,9 @@ async function receiptPdf(r: { org: string; addr: string; taxId: string; title: 
   tx("เลขที่ " + r.number, 545 - R.widthOfTextAtSize("เลขที่ " + r.number, 11), 768);
   tx("วันที่ " + r.date, 545 - R.widthOfTextAtSize("วันที่ " + r.date, 11), 752);
   y = 700; pg.drawLine({ start: { x: 50, y: y + 14 }, end: { x: 545, y: y + 14 }, thickness: 0.6, color: mute });
-  tx("ได้รับเงินจาก", 50, y, { c: mute }); tx(r.payer, 150, y, { b: true }); y -= 18;
-  if (r.payerTax) { tx("เลขประจำตัวผู้เสียภาษี", 50, y, { c: mute }); tx(r.payerTax, 150, y); y -= 18; }
-  tx("เพื่อ", 50, y, { c: mute }); tx(r.campaign, 150, y); y -= 34;
+  tx("ได้รับเงินจาก", 50, y, { c: mute }); tx(r.payer, 185, y, { b: true }); y -= 18;
+  if (r.payerTax) { tx("เลขประจำตัวผู้เสียภาษี", 50, y, { c: mute }); tx(r.payerTax, 185, y); y -= 18; }
+  tx("เพื่อ", 50, y, { c: mute }); tx(r.campaign, 185, y); y -= 34;
   pg.drawRectangle({ x: 50, y: y - 10, width: 495, height: 40, color: rgb(0.95, 0.95, 0.93) });
   tx("จำนวนเงิน", 62, y + 4, { c: mute }); const amt = r.amount.toLocaleString("en-US", { minimumFractionDigits: 2 }) + " บาท";
   tx(amt, 533 - Bd.widthOfTextAtSize(amt, 14), y + 2, { b: true, size: 14 }); y -= 30;
@@ -948,7 +948,9 @@ async function snapshot(t: any, org: any, cfg: any, c: any, a: any) {
     return { id: cp.id, n: cp.name, t: cp.kind === "sponsor" ? "สปอนเซอร์" : "บริจาค", goal: Number(cp.goal), got, ppl: ps.filter((p: any) => paid(p.id) > 0).length,
       end: ended ? "ปิดแล้ว" : `ปิด ${d.getUTCDate()} ${fmtMonth(cp.endsAt)}`, endDate: String(cp.endsAt).slice(0, 10), d: cp.detail || "", img: cp.coverKey || "cover-1", open: !ended };
   });
-  const out: any = { org: o, members, me, biz, invites, news, campaigns, promptpay: cfg.finance?.promptpay || "", bank: cfg.finance?.bank || "", taxStatus: cfg.finance?.taxStatus || "" };
+  const [ne, nl] = c.u ? await Promise.all([newsOk(t, [c.u.id]), newsOk(t, [c.u.id], "news_line")]) : [new Map(), new Map()];
+  const out: any = { org: o, members, me, biz, invites, news, campaigns, promptpay: cfg.finance?.promptpay || "", bank: cfg.finance?.bank || "", taxStatus: cfg.finance?.taxStatus || "",
+    my: { news: !!ne.get(c.u?.id), newsLine: !!nl.get(c.u?.id) }, lineReady: !!cfg.line?.channelToken };
   if (admin) {
     const pendingReq = await db.from("SignupRequest").select("userId").eq("tenantId", t.id).is("decision", null);
     out.pendingUsers = (pendingReq.data || []).map((r: any) => r.userId);

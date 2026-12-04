@@ -571,7 +571,7 @@ function adopt(r){
   const co=new Map();M.forEach(m=>{if(m.co&&!co.has(m.co))co.set(m.co,[m.co,m.pos])});CO=[...co.values()];
   IND=[...new Set([...IND0,...M.map(m=>m.ind).filter(Boolean),...BIZ.map(b=>b[1])])];
   EXP=[...new Set([...EXP0,...M.flatMap(m=>m.exp)])];
-  CP=r.campaigns||[];NEWS=r.news||[];PAY=r.payments||[];SPON=r.sponsors||[];BCS=r.broadcasts||[];STATS=r.stats||{};
+  CP=r.campaigns||[];NEWS=r.news||[];PAY=r.payments||[];SPON=r.sponsors||[];BCS=r.broadcasts||[];STATS=r.stats||{};window.MYC=r.my||{};window.LINEREADY=!!r.lineReady;
   const b=document.getElementById('brand');if(b)b.textContent=ORG.short||'Alumni Community';
   if(!S.cl||!GENS.includes(S.cl))S.cl=ME.cls||GENS[GENS.length-1]||0;
   if(S.room&&!ROOMS.includes(S.room))S.room=0;
@@ -798,7 +798,11 @@ V.edit=()=>{
 };
 const privacyBody=()=>`<p class="muted">เลือกว่าข้อมูลแต่ละอย่างให้ใครเห็นได้ ชื่อ รุ่น และห้องแสดงให้สมาชิกที่ยืนยันตัวตนแล้วเห็นเสมอ</p>
   <div class="fg">${visSel('phone','เบอร์โทร')}${visSel('email','อีเมล')}${visSel('line','LINE')}<label class="f">ประวัติการทำงาน<select class="t" data-vis="jobs"><option value="pub">ทุกคนที่เป็นสมาชิก</option><option value="cls" ${ME.vis.jobs==='cls'?'selected':''}>เฉพาะรุ่นเดียวกัน</option></select></label><label class="f">ข้อมูลธุรกิจ<select class="t" data-vis="biz"><option value="pub">ทุกคนที่เป็นสมาชิก</option><option value="cls" ${ME.vis.biz==='cls'?'selected':''}>เฉพาะรุ่นเดียวกัน</option></select></label><label class="f">แสดงในผลค้นหา<select class="t" data-vis="listed"><option value="1">แสดง</option><option value="0" ${ME.vis.listed===false?'selected':''}>ไม่แสดง</option></select></label></div>
-  <div class="lock">${ic('shield')}คนที่ไม่ได้เข้าสู่ระบบจะไม่เห็นข้อมูลสมาชิกใด ๆ</div>`;
+  <div class="lock">${ic('shield')}คนที่ไม่ได้เข้าสู่ระบบจะไม่เห็นข้อมูลสมาชิกใด ๆ</div>
+  <div class="sep"></div><h3>รับข่าวสารจากสมาคม</h3><p class="sm muted" style="margin:-4px 0 4px">เปลี่ยนใจได้ทุกเมื่อ อีเมลทุกฉบับมีลิงก์เลิกรับ</p>
+  <div class="stackv" style="gap:8px"><label class="row sm" style="flex-wrap:nowrap"><input type="checkbox" data-newsch="email" ${(window.MYC||{}).news?'checked':''}> รับข่าวทางอีเมล</label><label class="row sm" style="flex-wrap:nowrap"><input type="checkbox" data-newsch="line" ${(window.MYC||{}).newsLine?'checked':''}> รับข่าวทาง LINE (เมื่อสมาคมเชื่อม LINE OA แล้ว)</label></div>
+  <div class="sep"></div><h3>ข้อมูลของฉัน</h3><p class="sm muted" style="margin:-4px 0 4px">ตามสิทธิ์ใน PDPA ดาวน์โหลดสำเนาข้อมูลทั้งหมดที่ระบบเก็บ หรือลบบัญชีได้เอง ประวัติบริจาคและใบเสร็จเก็บต่อตามกฎหมายภาษี</p>
+  <div class="row"><button class="btn sm" type="button" data-mydata>${ic('down')}ดาวน์โหลดข้อมูลของฉัน</button><button class="btn sm danger" type="button" data-delme>ลบบัญชี</button></div>`;
 // ย่อรูปเป็น JPEG ก่อนส่ง (รูปโปรไฟล์ 512px รูปธุรกิจ 1200px)
 function shrink(file,max){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.86,d=c.toDataURL('image/jpeg',q);while(d.length>600000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>no(new Error('อ่านรูปไม่ได้'));im.src=URL.createObjectURL(file)})}
 // โปรไฟล์ทั้งชุดในรูปแบบที่ API ต้องการ
@@ -856,7 +860,7 @@ V.groups=()=>{
     <div class="ct" style="margin-top:12px;max-height:520px;overflow:auto">${sel.map(p=>`<a href="#profile" data-prof="${p.id}" class="row" style="text-decoration:none;flex-wrap:nowrap;padding:4px 0">${av(p,40)}<span style="flex:1"><span class="b sm">${esc(p.name)}</span><br><span class="sm muted">${esc(head(p))}</span></span><span class="sm muted">${ROOMS.length?'ห้อง '+p.room:''}</span></a>`).join('')||'<p class="empty">ยังไม่มีสมาชิกในห้องนี้</p>'}</div></section></div></div>`;
 };
 
-const newDraft=(o={})=>Object.assign({s:'',body:'',btn:'',link:'',ch:{อีเมล:1,LINE:1,ในระบบ:1},when:'now',at:new Date(Date.now()+864e5).toISOString().slice(0,11)+'19:00',a:[],grp:'',room:''},o);
+const newDraft=(o={})=>Object.assign({s:'',body:'',btn:'',link:'',ch:{อีเมล:1,LINE:window.LINEREADY?1:0,ในระบบ:1},when:'now',at:new Date(Date.now()+864e5).toISOString().slice(0,11)+'19:00',a:[],grp:'',room:''},o);
 const audCount=d=>{if(STATS.aud)return STATS.aud(d);let L=M.filter(m=>m.st==='ok');if(d.grp==='ประธานรุ่น')L=L.filter(m=>m.lead);else if(d.grp==='เจ้าของธุรกิจ')L=L.filter(m=>m.biz>=0);else if(d.grp==='ผู้บริจาคแคมเปญ')L=L.filter(m=>m.donor);
   if(d.a.length)L=L.filter(m=>d.a.includes(m.cls));if(d.room)L=L.filter(m=>m.room==d.room);const n=L.length;return{n,ok:Math.round(n*(STATS.rate??1))}};
 const audLabel=b=>(b.grp||(b.a.length?b.a.map(c=>'รุ่น '+c).join(', '):'ทุกรุ่น'))+(b.room?' ห้อง '+b.room:'');
@@ -873,7 +877,7 @@ function bcBody(){
   <div class="card stackv"><h2>1. ส่งถึงใคร</h2><div class="row chips">${OWNER?`<button class="chip" aria-pressed="${!d.a.length&&!d.grp}" data-aud="0">ทุกรุ่น</button>`:''}${myG.map(c=>`<button class="chip" aria-pressed="${d.a.includes(c)}" data-aud="${c}">รุ่น ${c}</button>`).join('')}</div>
     <div class="fg">${ROOMS.length?`<label class="f">ห้อง<select class="t" data-bcf="room"><option value="">ทุกห้อง</option>${ROOMS.map(r=>`<option value="${r}" ${d.room==r?'selected':''}>ห้อง ${r}</option>`).join('')}</select></label>`:''}${OWNER?`<label class="f">หรือส่งถึงกลุ่มพิเศษ<select class="t" data-bcf="grp"><option value="">ไม่เลือก</option>${['ประธานรุ่น','เจ้าของธุรกิจ','ผู้บริจาคแคมเปญ'].map(g=>`<option ${d.grp===g?'selected':''}>${g}</option>`).join('')}</select></label>`:''}</div>
     <div class="lock" style="background:var(--green-tint);color:var(--ink)">${ic('users')}<span id="bccount">จะส่งถึง <b>${baht(ok)} คน</b> จาก ${baht(n)} คนในกลุ่มนี้ (คนที่เหลือไม่ได้ยินยอมรับข่าว)</span></div></div>
-  <div class="card stackv"><h2>2. ข้อความ</h2><div class="row">${['อีเมล','LINE','ในระบบ'].map(l=>`<label class="chip" style="cursor:pointer"><input type="checkbox" data-bcch="${l}" ${d.ch[l]?'checked':''}> ${l==='ในระบบ'?'แจ้งเตือนในระบบ':l}</label>`).join('')}</div>
+  <div class="card stackv"><h2>2. ข้อความ</h2><div class="row">${['อีเมล','LINE','ในระบบ'].map(l=>`<label class="chip" style="cursor:pointer${l==='LINE'&&!window.LINEREADY?';opacity:.5;cursor:not-allowed':''}"><input type="checkbox" data-bcch="${l}" ${d.ch[l]&&(l!=='LINE'||window.LINEREADY)?'checked':''} ${l==='LINE'&&!window.LINEREADY?'disabled':''}> ${l==='ในระบบ'?'แจ้งเตือนในระบบ':l}</label>`).join('')}</div>${window.LINEREADY?'':'<p class="sm muted" style="margin:0">ช่อง LINE ใช้ได้เมื่อสมาคมเชื่อม LINE OA แล้ว ติดต่อทีม Codera เพื่อตั้งค่า</p>'}
     <label class="f">หัวข้อ<input class="t" data-bcf="s" value="${esc(d.s)}" placeholder="เช่น เชิญงานคืนสู่เหย้า" maxlength="80"></label>
     <label class="f">ข้อความ<span class="h">ใส่ {ชื่อ} หรือ {รุ่น} ระบบจะแทนด้วยข้อมูลของผู้รับแต่ละคน</span><textarea class="t" data-bcf="body" placeholder="สวัสดี {ชื่อ} รุ่น {รุ่น} ...">${esc(d.body)}</textarea></label>
     <div class="fg"><label class="f">ปุ่มในข้อความ (ไม่ใส่ก็ได้)<input class="t" data-bcf="btn" value="${esc(d.btn)}" placeholder="เช่น ลงทะเบียน"></label><label class="f">ลิงก์ของปุ่ม<input class="t" data-bcf="link" value="${esc(d.link)}" placeholder="https://"></label></div>
@@ -1034,7 +1038,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-bcnew],[da
   if(d.cpnew!==undefined){S.cpNew=+d.cpnew;const e2=new Date(Date.now()+60*864e5);S.cpf={n:'',t:'บริจาค',goal:100000,end:e2.toISOString().slice(0,10),d:''};render();scrollTo(0,0);return}
   if(d.payid!==undefined){t.disabled=true;act('payConfirm',{id:d.payid},r=>`ยืนยันยอดแล้ว ออกเอกสาร ${r.number||''}`);return}
   if(d.edon!==undefined){act('eDonation',{id:d.edon},'บันทึก e-Donation แล้ว');return}
-  if(d.doc!==undefined){const p=PAY.find(x=>x.id===d.doc)||{};openModal(`<div class="grab"></div><div class="row between"><h2>ใบเสร็จรับเงินบริจาค</h2><button class="btn ghost sm" data-close aria-label="ปิด">${ic('x')}</button></div><div class="rcpt"><p class="sm muted">${esc(ORG.name)}</p><p><b>เลขที่ ${esc(p.doc)}</b></p><p>ได้รับเงินบริจาคจาก <b>${esc(p.who)}</b></p><p>จำนวน <b>${baht(p.amt)} บาท</b> เพื่อแคมเปญ ${esc((CP[p.cp]||{}).n||'')}</p></div><div class="sheet-act"><button class="btn" data-close>ปิด</button></div><p class="note" style="margin-top:10px">รูปแบบใบเสร็จฉบับพิมพ์ให้ผู้ทำบัญชีของสมาคมตรวจก่อนใช้</p>`);return}
+  if(d.doc!==undefined){const w=open('','_blank');api('receiptUrl',{id:d.doc}).then(r=>{if(w)w.location=r.url;else location.href=r.url}).catch(e=>{if(w)w.close();toast(e.message)});return}
   if(d.bctest!==undefined){const b=S.bc;if(!b.s.trim()){toast('ใส่หัวข้อก่อนส่งทดสอบ');return}api('bcTest',{s:b.s,body:b.body}).then(r=>toast(r.mail?'ส่งตัวอย่างไปที่อีเมลของคุณแล้ว':'ยังไม่ได้ตั้งค่าอีเมล ดูตัวอย่างในกล่องด้านบนแทน'),e=>toast(e.message));return}
   if(d.bcsend!==undefined){const b=S.bc,ch=Object.keys(b.ch);if(!b.s.trim()||!b.body.trim()){toast('ใส่หัวข้อและข้อความก่อนส่ง');document.querySelector(b.s.trim()?'[data-bcf=body]':'[data-bcf=s]').focus();return}if(!ch.length){toast('เลือกช่องทางอย่างน้อย 1 ช่องทาง');return}
     const {ok}=audCount(b),big=ok>500;
@@ -1044,6 +1048,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-bcnew],[da
   if(d.donate!==undefined){openModal(donateSheet(+d.donate));return}
   if(d.news!==undefined){const n=NEWS[+d.news];if(n&&/^https:\/\//.test(n.link))open(n.link,'_blank','noopener');return}
 });
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mydata],[data-delme],[data-delgo]');if(!t)return;const d=t.dataset;
+  if(d.mydata!==undefined){t.disabled=true;api('myData').then(r=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='my-alumni-data.json';document.body.appendChild(a);a.click();a.remove();toast('ดาวน์โหลดข้อมูลแล้ว')}).catch(e=>toast(e.message)).finally(()=>t.disabled=false);return}
+  if(d.delme!==undefined){openModal(`<div class="grab"></div><h2>ลบบัญชีของคุณ</h2><p class="sm">ระบบจะลบชื่อ รูป ช่องทางติดต่อ งาน และธุรกิจของคุณออกจากทำเนียบทันที และนำออกจากรายชื่อรับข่าว ประวัติบริจาคและใบเสร็จจะเก็บต่อตามกฎหมายภาษี กู้คืนไม่ได้</p><label class="f">พิมพ์คำว่า <b>ลบบัญชี</b> เพื่อยืนยัน<input class="t" id="delc" autocomplete="off"></label><div class="sheet-act"><button class="btn" data-close>ยกเลิก</button><button class="btn danger" data-delgo>ลบบัญชีถาวร</button></div>`);return}
+  if(d.delgo!==undefined){const c=($('#delc')||{}).value||'';if(c.trim()!=='ลบบัญชี'){toast('พิมพ์คำว่า ลบบัญชี ให้ตรงก่อน');return}t.disabled=true;api('deleteMe',{confirm:c.trim()}).then(()=>{closeModal();toast('ลบบัญชีแล้ว');signOut()}).catch(e=>{t.disabled=false;toast(e.message)});return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.newsch){act('consent',{granted:t.checked,ch:t.dataset.newsch},t.checked?'เปิดรับข่าวแล้ว':'ปิดรับข่าวแล้ว').catch(()=>{t.checked=!t.checked})}});
 document.addEventListener('click',e=>{const fc=e.target.closest('[data-fc]');if(fc){const[k,v]=fc.dataset.fc.split(':');S.flt[k]=S.flt[k]===+v?'':+v;S.pg=1;render();return}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-fsheet]')){openModal(fsheet());return}if(e.target.closest('#fclr')){S.flt={q:S.flt.q,cls:'',room:'',co:'',ind:'',exp:''};S.pg=1;render();openModal(fsheet())}});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const v=c.previousElementSibling.textContent.replace(/^LINE /,'');try{navigator.clipboard.writeText(v).then(()=>toast('คัดลอกแล้ว'),()=>toast(v))}catch{toast(v)}});

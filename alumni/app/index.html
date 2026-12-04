@@ -702,7 +702,11 @@ V.edit=()=>{
 };
 const privacyBody=()=>`<p class="muted">เลือกว่าข้อมูลแต่ละอย่างให้ใครเห็นได้ ชื่อ รุ่น และห้องแสดงให้สมาชิกที่ยืนยันตัวตนแล้วเห็นเสมอ</p>
   <div class="fg">${visSel('phone','เบอร์โทร')}${visSel('email','อีเมล')}${visSel('line','LINE')}<label class="f">ประวัติการทำงาน<select class="t"><option>ทุกคนที่เป็นสมาชิก</option><option>เฉพาะรุ่นเดียวกัน</option></select></label><label class="f">ข้อมูลธุรกิจ<select class="t"><option>ทุกคนที่เป็นสมาชิก</option><option>เฉพาะรุ่นเดียวกัน</option></select></label><label class="f">แสดงในผลค้นหา<select class="t"><option>แสดง</option><option>ไม่แสดง</option></select></label></div>
-  <div class="lock">${ic('shield')}คนที่ไม่ได้เข้าสู่ระบบจะไม่เห็นข้อมูลสมาชิกใด ๆ</div>`;
+  <div class="lock">${ic('shield')}คนที่ไม่ได้เข้าสู่ระบบจะไม่เห็นข้อมูลสมาชิกใด ๆ</div>
+  <div class="sep"></div><h3>รับข่าวสารจากสมาคม</h3><p class="sm muted" style="margin:-4px 0 4px">เปลี่ยนใจได้ทุกเมื่อ อีเมลทุกฉบับมีลิงก์เลิกรับ</p>
+  <div class="stackv" style="gap:8px"><label class="row sm" style="flex-wrap:nowrap"><input type="checkbox" data-newsch="email" ${(window.MYC||{}).news?'checked':''}> รับข่าวทางอีเมล</label><label class="row sm" style="flex-wrap:nowrap"><input type="checkbox" data-newsch="line" ${(window.MYC||{}).newsLine?'checked':''}> รับข่าวทาง LINE (เมื่อสมาคมเชื่อม LINE OA แล้ว)</label></div>
+  <div class="sep"></div><h3>ข้อมูลของฉัน</h3><p class="sm muted" style="margin:-4px 0 4px">ตามสิทธิ์ใน PDPA ดาวน์โหลดสำเนาข้อมูลทั้งหมดที่ระบบเก็บ หรือลบบัญชีได้เอง ประวัติบริจาคและใบเสร็จเก็บต่อตามกฎหมายภาษี</p>
+  <div class="row"><button class="btn sm" type="button" data-mydata>${ic('down')}ดาวน์โหลดข้อมูลของฉัน</button><button class="btn sm danger" type="button" data-delme>ลบบัญชี</button></div>`;
 V.privacy=()=>{S.editTab='pv';return V.edit()};
 
 V.business=()=>{
