@@ -82,6 +82,14 @@ try {
   await step(p, "กดยอมรับโดยไม่ติ๊กถูกกัน", async (p) => { await p.click("form button.pri"); await p.waitForSelector(".err"); }, at("/accept"));
   await step(p, "ติ๊กยอมรับแล้วเข้าทำเนียบได้", async (p) => { await p.check("[name=agree]"); await Promise.all([p.waitForURL((u) => u.pathname === "/directory"), p.click("form button.pri")]); }, sees("พบ"));
   await step(p, "รุ่นเดียวกันเห็นเบอร์ที่ตั้งเฉพาะรุ่น", (p) => profileOf(p, "อนันต์"), all(sees("0899999999"), notSees("anan@example.com")));
+  await step(p, "หน้าต่างติดต่อไม่กระพริบเมื่อเอาเมาส์วาง", async (p) => {
+    await p.goto(`${BASE}/directory`); await p.click(".ri button:has-text('ติดต่อ') >> nth=0"); await p.waitForSelector(".mbox");
+    const b = await p.locator(".mbox").boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.waitForTimeout(400);
+  }, async (p) => {
+    const a = await p.locator(".mbox").boundingBox(); await p.waitForTimeout(300); const b = await p.locator(".mbox").boundingBox();
+    const inBody = await p.evaluate(() => document.querySelector(".modal")?.parentElement === document.body);
+    return inBody && Math.abs(a.y - b.y) < 1 ? true : `modal moved or not in body (${inBody}, ${a.y} → ${b.y})`;
+  });
   await p.context().close();
 
   p = await as("lead31");
