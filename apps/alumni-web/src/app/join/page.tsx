@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthSteps } from "@/components/auth-steps";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { withTenant } from "@/lib/db";
@@ -27,8 +28,10 @@ export default async function Join() {
   const [fn, ...rest] = c.auth.name.split(" ");
   return (
     <div className="narrow stack">
+      <AuthSteps at={3} />
       <div><span className="eyebrow">{c.cfg.brand.short} · {c.auth.email}</span><h1>สมัครสมาชิก</h1>
         <p className="muted">ยืนยันว่าเป็น{w.alumni}ครั้งเดียว แล้วใช้ทำเนียบได้ตลอด</p></div>
+      {c.cfg.signup.hint && !link && <p className="joinhint">{c.cfg.signup.hint}</p>}
       {c.user?.status === "REJECTED" && <p className="err">คำขอครั้งก่อนไม่ผ่าน ตรวจข้อมูลแล้วส่งใหม่ได้</p>}
       {token && !link && <p className="err">ลิงก์ส่วนตัวที่เปิดมาหมดอายุหรือเป็นของ community อื่น ขอลิงก์ใหม่จากผู้ดูแล หรือสมัครด้วยวิธีด้านล่าง</p>}
       <div className="card"><JoinForm link={link} gens={gens} base={baseYear(c.cfg)} cohort={w.cohort} idLabel={c.cfg.signup.memberId?.label || "รหัสสมาชิก"}
