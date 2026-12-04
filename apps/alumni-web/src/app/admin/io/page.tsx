@@ -7,6 +7,7 @@ import { rosterStats } from "@/server/roster";
 import { genOf } from "@/server/rules";
 import { Ic } from "@/components/icons";
 import { RosterImport } from "./import";
+import { LinkMaker } from "./links";
 
 export const metadata: Metadata = { title: "นำเข้าและส่งออก" };
 export const dynamic = "force-dynamic";
@@ -25,6 +26,10 @@ export default async function IO() {
         <p className="note">{w.alumni}ที่สมัครด้วยรหัสที่ตรงกับรายชื่อนี้เข้าใช้ได้ทันที · ในระบบตอนนี้ {st.total.toLocaleString("th-TH")} รหัส{st.byGen.length ? " · " + st.byGen.slice(0, 12).map((g) => `${g.gen ? `${w.cohort} ${g.gen}` : "ไม่ระบุรุ่น"} ${g.n}`).join(", ") : ""}</p>
         {st.jobs.length > 0 && <ul className="list-plain sm muted">{st.jobs.map((j) => <li key={j.id}>{j.createdAt.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Bangkok" })} · {j.fileKey} · {j.ok}/{j.total} แถว</li>)}</ul>}
       </div>}
+      <div className="card stackv"><h2>ลิงก์ส่วนตัว 1 คน 1 ลิงก์</h2>
+        <p className="sm muted" style={{ marginTop: -6 }}>ส่งทาง LINE หรืออีเมลให้แต่ละคน กดแล้วเข้า community นี้ได้เลยโดยไม่ต้องรู้รหัสองค์กร แต่ยังต้องใส่รหัสของตัวเองให้ตรง ลิงก์ที่ถูกส่งต่อจึงใช้แทนกันไม่ได้ และรหัสหนึ่งสมัครได้บัญชีเดียว</p>
+        <LinkMaker tid={c.tid} />
+      </div>
       {f.excelExport && <form action="/api/export" method="get" className="card stackv"><h2>ส่งออกรายชื่อ</h2>
         <div className="fg">
           <label className="f">{w.cohort}<select className="t" name="gen"><option value="">ทุก{w.cohort}</option>{units.map((u) => <option key={u.id} value={genOf(u.id)!}>{w.cohort} {genOf(u.id)}</option>)}</select></label>

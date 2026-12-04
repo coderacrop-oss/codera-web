@@ -27,7 +27,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <div><h1>เข้าสู่ระบบ</h1><p className="muted" style={{ marginTop: 6 }}>ใช้บัญชี Google แล้วยืนยันว่าเป็น{w.alumni}ครั้งเดียว</p></div>
         {sp.e && <p className="err" role="alert">เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง</p>}
         <div className="stackv">
-          {c.cfg.orgCode && <label className="f">รหัสองค์กร<input className="t" value={c.cfg.orgCode} readOnly aria-readonly="true" style={{ textTransform: "uppercase" }} /></label>}
+          {c.cfg.orgCode && <div className="f"><span className="row between">รหัสองค์กร<Link className="lnk sm" href="/start">เปลี่ยนองค์กร</Link></span><input className="t" value={c.cfg.orgCode} readOnly aria-readonly="true" aria-label="รหัสองค์กร" style={{ textTransform: "uppercase" }} /></div>}
           <GoogleButton url={SUPABASE_URL} anonKey={SUPABASE_KEY} next={next} />
           <p className="gnote">ระบบจะพาไปเลือกบัญชี Google แล้วกลับมาที่หน้านี้</p>
         </div>

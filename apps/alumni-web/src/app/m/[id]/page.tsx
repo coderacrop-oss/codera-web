@@ -56,7 +56,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
               {p.headline && <p style={{ fontSize: 17, marginTop: 4 }}>{p.headline}</p>}
               <p className="sm muted row" style={{ gap: 6, marginTop: 6 }}>{p.city && <><Ic n="pin" size={16} />{p.city}{unit ? " · " : ""}</>}{unit && <span className="pill p-ok">{unit}</span>}</p></div>
             <div className="row acts">{p.self ? <>
-              <Link className="btn pri" href="/profile/edit"><Ic n="edit" size={16} />แก้ไขโปรไฟล์</Link><Link className="btn" href="/settings/privacy">ความเป็นส่วนตัว</Link>
+              <Link className="btn pri" href="/profile/edit"><Ic n="edit" size={16} />แก้ไขโปรไฟล์</Link><Link className="btn" href="/settings/privacy">ความเป็นส่วนตัว</Link><Link className="btn ghost" href="/start" title="สลับ community" aria-label="สลับ community"><Ic n="users" /><span className="m-only">สลับ community</span></Link>
               {(c.owner || c.leads.length > 0) && <Link className="btn ink m-only" href="/admin"><Ic n="shield" />หลังบ้านผู้ดูแล</Link>}
               <form action="/logout" method="post"><button className="btn ghost" title="ออกจากระบบ" aria-label="ออกจากระบบ"><Ic n="out" /><span className="m-only">ออกจากระบบ</span></button></form>
             </> : <>
