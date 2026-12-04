@@ -37,5 +37,6 @@ const snap = {
   roles: [{ m: 1, role: 'OWNER' }, { m: 2, role: 'DATA_ADMIN' }, { m: 4, role: 'FINANCE' }, { m: 3, role: 'UNIT_ADMIN', gen: M[3].cls }],
   promptpay: '', bank: '', taxStatus: 'หน่วยรับบริจาคในระบบ e-Donation · ไม่ได้จด VAT · ตั้งค่าโดยผู้ดูแลการเงิน',
 };
+{ const mb = snap.members[snap.me].biz; if (mb >= 0) { snap.biz[mb].ownerRole = 'ผู้ก่อตั้ง & CEO'; snap.biz[mb].team = [{ id: 't1', m: 1, role: 'CTO', st: 'ok' }, { id: 't2', m: 2, role: 'หุ้นส่วน', st: 'wait' }]; } }
 fs.writeFileSync(__dirname + '/mock-snapshot.json', JSON.stringify(snap));
 console.log('members', members.length, 'biz', biz.length, 'news', snap.news.length);

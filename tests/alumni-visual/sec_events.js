@@ -122,5 +122,12 @@ document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
     if(slip&&slip.size)shrink(slip,1400).then(send);else send(null)}
 });
 $('#gq').addEventListener('keydown',e=>{if(e.key==='Enter'){S.flt={q:e.target.value,cls:'',room:'',co:'',ind:'',exp:''};S.pg=1;go('directory')}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tadd],[data-trm],[data-inv]');if(!t)return;const d=t.dataset;
+  if(d.tadd!==undefined){const q=$('#tmq').value.trim(),o=[...document.querySelectorAll('#tmlist option')].find(x=>x.value===q),role=$('#tmr').value.trim();
+    if(!o){toast('เลือกชื่อจากรายการ');return}if(!role){toast('ใส่ตำแหน่งในธุรกิจ');return}
+    t.disabled=true;act('bizTeamAdd',{bizId:BIZ[ME.biz].id,uid:o.dataset.u,role},'ส่งคำเชิญแล้ว รอเพื่อนยืนยัน').then(render,()=>{t.disabled=false});return}
+  if(d.trm){t.disabled=true;act('bizTeamRemove',{id:d.trm},'นำออกแล้ว').then(render,()=>{t.disabled=false});return}
+  if(d.inv){const[id,ok]=d.inv.split(':');t.disabled=true;act('bizTeamAnswer',{id,ok:ok==='1'},ok==='1'?'ยืนยันแล้ว ธุรกิจขึ้นในโปรไฟล์ของคุณ':'ปฏิเสธคำเชิญแล้ว').then(render,()=>{t.disabled=false})}
+});
 render();initAuth();
 }

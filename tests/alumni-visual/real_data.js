@@ -9,7 +9,7 @@ const q0=new URLSearchParams(location.search);
 const lsg=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(_){return null}};
 let sb=null,user=null,token='',SNAP=null,LOADING=true,ERR='';
 let ORGC=(q0.get('org')||lsg('alumni.org')||'').toUpperCase().trim();
-let M=[],BIZ=[],CO=[],IND=IND0,EXP=EXP0,GENS=[],ROOMS=[],ORG={short:'Alumni Community',yearLabel:'เข้าปี',yearOffset:0,rooms:0},ME={id:-1,name:'',cls:0,room:0,co:'',pos:'',exp:[],biz:-1,vis:{},ct:{},jobs:[],edu:[]},ADMIN=false,OWNER=false;
+let INV=[],M=[],BIZ=[],CO=[],IND=IND0,EXP=EXP0,GENS=[],ROOMS=[],ORG={short:'Alumni Community',yearLabel:'เข้าปี',yearOffset:0,rooms:0},ME={id:-1,name:'',cls:0,room:0,co:'',pos:'',exp:[],biz:-1,vis:{},ct:{},jobs:[],edu:[]},ADMIN=false,OWNER=false;
 let CP=[],PAY=[],SPON=[],BCS=[],NEWS=[],STATS={};
 const yl=c=>`${ORG.yearLabel} ${ORG.yearOffset+c}`;
 const rm=(m,sp)=>ROOMS.length&&m.room?(sp?' ห้อง ':' · ห้อง ')+m.room:'';
@@ -17,7 +17,7 @@ const bimg=(i,k)=>{const u=BIZ[i]&&BIZ[i].imgs[k];return u?`<img src="${esc(u)}"
 function adopt(r){
   SNAP=r;ORG=r.org;ME=null;
   M=r.members.map(m=>Object.assign(m,{exp:m.exp||[],vis:m.vis||{},ct:m.ct||{},jobs:m.jobs||[],edu:m.edu||[]}));
-  BIZ=r.biz.map(b=>Object.assign([b.name,b.cat,b.detail],b,{imgs:b.imgs||[]}));
+  BIZ=r.biz.map(b=>Object.assign([b.name,b.cat,b.detail],b,{imgs:b.imgs||[],team:b.team||[]}));INV=(r.invites||[]).filter(x=>BIZ[x.b]);M.forEach(m=>{m.bizRoles=m.bizRoles||[]});
   ME=M[r.me]||{id:-1,name:'',cls:0,room:0,co:'',pos:'',exp:[],biz:-1,vis:{},ct:{},jobs:[],edu:[]};
   ADMIN=!!ORG.admin;OWNER=!!ORG.owner;
   const mg=[...new Set(M.map(m=>m.cls).filter(Boolean))];GENS=(mg.length?mg:(ORG.gens||[])).slice().sort((a,b)=>a-b);

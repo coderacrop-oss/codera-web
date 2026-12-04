@@ -453,6 +453,11 @@ input.t:hover,select.t:hover{border-color:var(--line2)}
   .auth .frm .sep{margin:4px 0}
 }
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.gbtn svg{width:20px;height:20px}
+.btn.gbtn{background:#fff;color:#1f1f1f;border:1px solid #747775;font-weight:600;min-height:52px;width:100%}
+.btn.gbtn:hover{background:#f6f8fc;border-color:#5f6368}
+.alog{gap:12px}.alog .m{width:44px;height:44px}.alog .m svg{width:26px;height:26px}
+.alog .lt{display:grid!important;line-height:1.2}.alog .lt b{font-size:17px}.alog .lt small{font-weight:500;font-size:13px;line-height:1.3;color:var(--muted);font-family:inherit}
+.logo .m svg{display:block}
 /* ---- ปรับหน้าจริงบนมือถือ ---- */
 .tabs>*{flex:none}
 .auth .logo span:not(.m){display:inline}
@@ -468,13 +473,21 @@ input.t:hover,select.t:hover{border-color:var(--line2)}
   .auth .frm h1{font-size:26px}
   .auth .frm .sep{margin:4px 0}
 }
+.btn.gbtn{background:#fff;color:#1f1f1f;border:1px solid #747775;font-weight:600;min-height:52px;width:100%}
+.btn.gbtn:hover{background:#f6f8fc;border-color:#5f6368}
+.btn.gbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.invc{border-color:var(--leaf-d);background:var(--leaf-t)}
+.bzr{border:0;background:none;text-align:left;cursor:pointer;width:100%;font:inherit;color:inherit;padding:0}
+.alog{gap:12px}.alog .m{width:44px;height:44px}.alog .m svg{width:26px;height:26px}
+.alog .lt{display:grid!important;line-height:1.2}.alog .lt b{font-size:17px}.alog .lt small{font-weight:500;font-size:13px;line-height:1.3;color:var(--muted);font-family:inherit}
+.logo .m svg{display:block}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top" id="top">
   <div class="top-in">
-    <a class="logo" href="#home" aria-label="Alumni Community หน้าแรก"><span class="m"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z" fill="#C8EE8F"/><path d="M7 11.6V16c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5v-4.4" fill="none" stroke="#fff" stroke-width="1.8"/></svg></span><span id="brand">Alumni Community</span></a>
+    <a class="logo" href="#home" aria-label="Alumni Community หน้าแรก"><span class="m"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g transform="translate(0 .7)"><path d="M12 4 2 9l10 5 10-5z" fill="#C8EE8F"/><path d="M6 11.6v4c0 1.6 2.7 3 6 3s6-1.4 6-3v-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M21 9.6v4.2" stroke="#C8EE8F" stroke-width="1.6" stroke-linecap="round"/></g></svg></span><span id="brand">Alumni Community</span></a>
     <label class="gsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">ค้นหาสมาชิก</span><input id="gq" type="search" placeholder="ค้นหาชื่อ บริษัท ธุรกิจ"></label>
     <nav class="nav" id="nav" aria-label="เมนูหลัก"></nav>
   </div>
@@ -524,7 +537,7 @@ const q0=new URLSearchParams(location.search);
 const lsg=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(_){return null}};
 let sb=null,user=null,token='',SNAP=null,LOADING=true,ERR='';
 let ORGC=(q0.get('org')||lsg('alumni.org')||'').toUpperCase().trim();
-let M=[],BIZ=[],CO=[],IND=IND0,EXP=EXP0,GENS=[],ROOMS=[],ORG={short:'Alumni Community',yearLabel:'เข้าปี',yearOffset:0,rooms:0},ME={id:-1,name:'',cls:0,room:0,co:'',pos:'',exp:[],biz:-1,vis:{},ct:{},jobs:[],edu:[]},ADMIN=false,OWNER=false;
+let INV=[],M=[],BIZ=[],CO=[],IND=IND0,EXP=EXP0,GENS=[],ROOMS=[],ORG={short:'Alumni Community',yearLabel:'เข้าปี',yearOffset:0,rooms:0},ME={id:-1,name:'',cls:0,room:0,co:'',pos:'',exp:[],biz:-1,vis:{},ct:{},jobs:[],edu:[]},ADMIN=false,OWNER=false;
 let CP=[],PAY=[],SPON=[],BCS=[],NEWS=[],STATS={};
 const yl=c=>`${ORG.yearLabel} ${ORG.yearOffset+c}`;
 const rm=(m,sp)=>ROOMS.length&&m.room?(sp?' ห้อง ':' · ห้อง ')+m.room:'';
@@ -532,7 +545,7 @@ const bimg=(i,k)=>{const u=BIZ[i]&&BIZ[i].imgs[k];return u?`<img src="${esc(u)}"
 function adopt(r){
   SNAP=r;ORG=r.org;ME=null;
   M=r.members.map(m=>Object.assign(m,{exp:m.exp||[],vis:m.vis||{},ct:m.ct||{},jobs:m.jobs||[],edu:m.edu||[]}));
-  BIZ=r.biz.map(b=>Object.assign([b.name,b.cat,b.detail],b,{imgs:b.imgs||[]}));
+  BIZ=r.biz.map(b=>Object.assign([b.name,b.cat,b.detail],b,{imgs:b.imgs||[],team:b.team||[]}));INV=(r.invites||[]).filter(x=>BIZ[x.b]);M.forEach(m=>{m.bizRoles=m.bizRoles||[]});
   ME=M[r.me]||{id:-1,name:'',cls:0,room:0,co:'',pos:'',exp:[],biz:-1,vis:{},ct:{},jobs:[],edu:[]};
   ADMIN=!!ORG.admin;OWNER=!!ORG.owner;
   const mg=[...new Set(M.map(m=>m.cls).filter(Boolean))];GENS=(mg.length?mg:(ORG.gens||[])).slice().sort((a,b)=>a-b);
@@ -620,7 +633,7 @@ V.login=()=>{
     <div><h1>เข้าสู่ระบบ</h1><p class="muted" style="margin-top:6px">ใช้บัญชี Google แล้วยืนยันว่าเป็นศิษย์เก่าครั้งเดียว</p></div>
     <form class="stackv" id="lf"><label class="f">รหัสองค์กร<input class="t" id="orgc" required autocomplete="organization" placeholder="เช่น CSCU" value="${esc(ORGC)}" style="text-transform:uppercase"></label>
     <div class="row between"><label class="row sm"><input type="checkbox" id="orgkeep" checked> จำองค์กรนี้ไว้</label><button type="button" class="lnk sm" data-orghelp>ไม่รู้รหัสองค์กร</button></div>
-    ${err}<button class="btn pri gbtn" type="submit">${GL}เข้าสู่ระบบด้วย Google</button><p class="gnote">ระบบจะพาไปเลือกบัญชี Google แล้วกลับมาที่หน้านี้</p></form>
+    ${err}<button class="btn gbtn" type="submit">${GL}เข้าสู่ระบบด้วย Google</button><p class="gnote">ระบบจะพาไปเลือกบัญชี Google แล้วกลับมาที่หน้านี้</p></form>
     <div class="sep"></div><p class="sm">ยังไม่มีบัญชี <button class="lnk" data-signup>สมัครสมาชิกศิษย์เก่า</button></p>`
   :step===1?`${steps(1)}
     <h1>สมัครสมาชิก</h1><p class="sm muted">${esc(ORG.name||ORGC)} · ${esc(user.email||'')} · <button type="button" class="lnk" data-out>ใช้บัญชีอื่น</button></p>
@@ -639,7 +652,7 @@ V.login=()=>{
   :`${steps(3)}
     <h1>ส่งคำขอแล้ว</h1><p class="muted">ประธานรุ่นหรือผู้ดูแลจะตรวจว่าตรงกับรายชื่อศิษย์เก่า เมื่ออนุมัติแล้วเข้าใช้ได้ทันที ${ORG.status==='SUSPENDED'?'· บัญชีนี้ถูกระงับ ติดต่อผู้ดูแล':''}</p>
     <div class="row"><button class="btn" data-out>ออกจากระบบ</button><button class="btn pri" data-reload>ตรวจสถานะอีกครั้ง</button></div>`;
-  return `<div class="auth"><section class="art"><div class="logo"><span class="m">${$('.logo .m').innerHTML}</span><span>${esc(SNAP?ORG.short:'Alumni Community')}</span></div>
+  return `<div class="auth"><section class="art"><div class="logo alog"><span class="m">${$('.logo .m').innerHTML}</span><span class="lt"><b>${esc(SNAP?ORG.short:(ORGC||'Alumni Community'))}</b><small>${SNAP&&ORG.name?esc(ORG.name):'ทำเนียบศิษย์เก่า'}</small></span></div>
     <div class="stackv"><h1>หาเพื่อนร่วมรุ่น<br>เจอได้ใน <em>ไม่กี่คลิก</em></h1><p style="color:#3a3a36;max-width:44ch;font-size:18px">ทำเนียบศิษย์เก่าที่ค้นได้ตามรุ่น ห้อง บริษัท และธุรกิจ คุณเลือกเองว่าจะเปิดข้อมูลไหนให้ใคร</p></div>
     <figure class="hph"><img src="/alumni/app/img/cover-2.jpg" alt="เพื่อนร่วมรุ่นมาเจอกัน"></figure><div class="yb" aria-hidden="true">${[1,2,3,4,5,6].map(k=>`<i><img src="/alumni/app/img/avatar-0${k}.jpg" alt=""></i>`).join('')}<span class="sm muted">ศิษย์เก่าที่ยืนยันตัวตนแล้ว</span></div></section>
     <section class="frm">${right}</section></div>`;
@@ -655,7 +668,7 @@ V.home=()=>{
     <div class="inkcard"><p class="sm muted">โปรไฟล์ครบแล้ว</p><div class="row" style="align-items:flex-end;gap:6px;margin:4px 0 10px"><span class="big">${pct}%</span></div><div class="meter"><i style="width:${pct}%"></i></div>
     <ul class="todo">${done.map(([t,d])=>`<li><span class="ck ${d?'on':''}">${d?ic('check','style="width:12px;height:12px"'):''}</span>${t}</li>`).join('')}</ul>
     ${pct<100?`<a class="btn pri sm" href="#edit" data-etab-go="${(done.find(d=>!d[1])||[])[2]||'me'}" style="margin-top:14px;width:100%">เติมข้อมูลที่ขาด</a>`:''}</div></aside>
-  <section class="stackv">
+  <section class="stackv">${INV.map(x=>{const b=BIZ[x.b],o=M[b.owner]||ME;return `<div class="card sec invc"><div class="row" style="flex-wrap:nowrap">${av(o,44)}<p><b>${esc(o.name)}</b> เพิ่มคุณเป็น <b>${esc(x.role)}</b> ใน <b>${esc(b[0])}</b></p></div><p class="sm muted">ยืนยันแล้วธุรกิจนี้จะขึ้นในโปรไฟล์และประวัติการทำงานของคุณ</p><div class="row"><button class="btn pri sm" data-inv="${x.id}:1">ยืนยัน</button><button class="btn sm" data-inv="${x.id}:0">ไม่ใช่ฉัน</button></div></div>`}).join('')}
     <div class="card hero"><span class="eyebrow">HOME</span><h1>สวัสดี <em>${esc(ME.name.split(' ')[0])}</em></h1><p class="muted">วันนี้อยากหาใคร พิมพ์ชื่อ บริษัท หรือความเชี่ยวชาญ</p>
       <form class="sbox" id="hs">${ic('users')}<input id="hq" placeholder="เช่น วิศวกร ปตท. หรือ การตลาดดิจิทัล" aria-label="ค้นหาสมาชิก"><button class="btn pri">ค้นหา</button></form>
       <div class="row chips">${[['cls',ME.cls,'รุ่นเดียวกัน'],...(ROOMS.length?[['room',ME.room,'ห้องเดียวกัน']]:[]),['ind','เทคโนโลยี','สายเทคโนโลยี'],['exp','การเงินการลงทุน','ที่ปรึกษาการเงิน']].map(([k,v,l])=>`<button class="chip" data-q="${k}" data-v="${esc(v)}">${l}</button>`).join('')}</div></div>
@@ -715,8 +728,9 @@ V.profile=()=>{
       <p class="sm muted row" style="gap:6px;margin-top:6px">${m.city?`${ic('pin','style="width:16px;height:16px"')}${esc(m.city)} · `:''}<span class="pill p-ok">รุ่น ${m.cls}${rm(m)}</span>${m.st!=='ok'?` <span class="pill ${m.st==='off'?'p-bad':'p-wait'}">${m.st==='off'?'ระงับ':'รอตรวจ'}</span>`:''}</p></div>
       <div class="row acts">${mine?`<a class="btn pri" href="#edit">${ic('edit','style="width:16px;height:16px"')}แก้ไขโปรไฟล์</a><a class="btn" href="#privacy">ความเป็นส่วนตัว</a>${ADMIN?`<a class="btn ink m-only" href="#admin">${ic('shield')}หลังบ้านผู้ดูแล</a>`:''}`:`<button class="btn pri" data-contact="${m.id}">ติดต่อ</button><button class="btn" data-q="cls" data-v="${m.cls}">ดูเพื่อนรุ่นนี้</button>`}</div></div></div></div>
     <div class="card sec"><h2>เกี่ยวกับ</h2><p class="muted">${m.about?esc(m.about):mine?'ยังไม่ได้เขียน เล่าสั้น ๆ ว่าทำอะไรอยู่และยินดีช่วยเพื่อนเรื่องไหน':'ยังไม่ได้เขียนแนะนำตัว'}</p></div>
-    ${m.jobs.length||mine?`<div class="card sec"><h2>ประสบการณ์ทำงาน</h2><div class="tl">${m.jobs.map(j=>`
-      <div class="it"><span class="lg">${lg(j.co)}</span><div><p class="b">${esc(j.pos)}</p><p class="sm">${esc(j.co)}</p>${j.when?`<p class="sm muted">${esc(j.when)}</p>`:''}</div></div>`).join('')||'<p class="sm muted">ยังไม่ได้ใส่ประวัติการทำงาน</p>'}</div></div>`:''}
+    ${m.jobs.length||m.bizRoles.length||mine?`<div class="card sec"><h2>ประสบการณ์ทำงาน</h2><div class="tl">${m.bizRoles.map(r=>`
+      <button class="it bzr" data-biz="${r.b}"><span class="lg">${lg(BIZ[r.b][0])}</span><div><p class="b">${esc(r.role)}</p><p class="sm">${esc(BIZ[r.b][0])} <span class="pill p-n">${r.own?'ธุรกิจของตัวเอง':'ธุรกิจร่วม'}</span></p><p class="sm muted">${esc(BIZ[r.b][1])} · ปัจจุบัน</p></div></button>`).join('')}${m.jobs.map(j=>`
+      <div class="it"><span class="lg">${lg(j.co)}</span><div><p class="b">${esc(j.pos)}</p><p class="sm">${esc(j.co)}</p>${j.when?`<p class="sm muted">${esc(j.when)}</p>`:''}</div></div>`).join('')||(m.bizRoles.length?'':'<p class="sm muted">ยังไม่ได้ใส่ประวัติการทำงาน</p>')}</div></div>`:''}
     <div class="card sec"><h2>การศึกษา</h2><div class="tl">
       <div class="it"><span class="lg" style="background:var(--leaf);color:#141414">${esc(String(ORG.school||'').slice(0,1))}</span><div><p class="b">${esc(ORG.school)}</p><p class="sm">${ORG.level?esc(ORG.level)+' · ':''}รุ่น ${m.cls}${rm(m,1)}</p><p class="sm muted">${yl(m.cls)}</p></div></div>${m.edu.map(e=>`
       <div class="it"><span class="lg">${lg(e.inst)}</span><div><p class="b">${esc(e.inst)}</p><p class="sm">${esc(e.deg)}</p>${e.end?`<p class="sm muted">จบปี ${esc(e.end)}</p>`:''}</div></div>`).join('')}</div></div>
@@ -731,6 +745,12 @@ V.profile=()=>{
 };
 
 const visSel=(f,l,cur)=>`<label class="f">${l}<select class="t" data-vis="${f}">${Object.entries(VIS).map(([k,v])=>`<option value="${k}" ${(cur||ME.vis[f]||'cls')===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
+const teamBox=b=>{if(!b)return `<div class="lock">${ic('users')}บันทึกข้อมูลธุรกิจก่อน แล้วจึงเพิ่มหุ้นส่วนและทีมได้</div>`;
+  const opts=M.filter(m=>m.st==='ok'&&m.id!==ME.id&&!b.team.some(x=>x.m===m.id));
+  return `<div class="sep"></div><div><p class="b">หุ้นส่วนและทีม</p><p class="sm muted" style="margin-top:2px">เพิ่มศิษย์เก่าที่ทำธุรกิจนี้ร่วมกัน พร้อมตำแหน่ง เขาจะได้รับคำเชิญให้ยืนยันก่อน แล้วธุรกิจจะขึ้นในโปรไฟล์ของเขา</p></div>
+  <div class="tl" style="gap:10px">${b.team.map(x=>{const m=M[x.m];return `<div class="row between" style="flex-wrap:nowrap"><span class="row" style="flex-wrap:nowrap;min-width:0">${av(m,40)}<span style="min-width:0"><b>${esc(m.name)}</b><br><span class="sm muted">${esc(x.role)} · รุ่น ${m.cls}</span></span></span><span class="row" style="flex-wrap:nowrap">${x.st==='ok'?'<span class="pill p-ok">ยืนยันแล้ว</span>':'<span class="pill p-wait">รอยืนยัน</span>'}<button type="button" class="btn ghost sm" data-trm="${x.id}" aria-label="นำ ${esc(m.name)} ออก">${ic('x')}</button></span></div>`}).join('')||'<p class="sm muted">ยังไม่มีหุ้นส่วนหรือทีม</p>'}</div>
+  <div class="fg"><label class="f">ศิษย์เก่า<input class="t" id="tmq" list="tmlist" placeholder="พิมพ์ชื่อเพื่อค้น" autocomplete="off"><datalist id="tmlist">${opts.map(m=>`<option value="${esc(m.name)} · รุ่น ${m.cls}" data-u="${m.uid}"></option>`).join('')}</datalist></label><label class="f">ตำแหน่งในธุรกิจ<input class="t" id="tmr" placeholder="เช่น ผู้ร่วมก่อตั้ง, CTO"></label></div>
+  <button type="button" class="btn" data-tadd style="justify-self:start">${ic('plus')}เพิ่มเข้าทีม</button>`};
 const ETABS=[['me','ข้อมูลส่วนตัว'],['edu','การศึกษา รุ่น ห้อง'],['work','การทำงาน'],['biz','ธุรกิจ'],['ct','ช่องทางติดต่อ'],['pv','ความเป็นส่วนตัว']];
 const drop=(lab,u,attrs,round)=>`<label class="drop" ${round?'style="aspect-ratio:1;border-radius:50%"':''}>${u?`<img src="${esc(u)}" alt="รูปปัจจุบัน" class="th" style="inset:auto 8px 8px auto;width:40px;height:40px;border-radius:8px">`:''}${ic('up')}<span>${lab}</span><input type="file" accept="image/jpeg,image/png,image/webp" ${attrs}></label>`;
 V.edit=()=>{
@@ -747,9 +767,10 @@ V.edit=()=>{
     <label class="f">ความเชี่ยวชาญ<span class="h">เลือกได้สูงสุด 5 ข้อ ใช้ในการค้นหา</span></label><div class="row">${EXP.map(e=>`<button type="button" class="chip" aria-pressed="${ME.exp.includes(e)}" data-tog>${esc(e)}</button>`).join('')}</div>
     <button class="btn sm" type="button" style="justify-self:start" data-addjob>+ เพิ่มประวัติการทำงาน</button>`;
   if(t==='biz')body=`<div class="fg"><label class="f">ชื่อธุรกิจ<input class="t" name="name" value="${esc(b?b[0]:'')}"></label><label class="f">ประเภทธุรกิจ<select class="t" name="cat">${IND.map(i=>`<option ${b&&i===b[1]||!b&&i===ME.ind?'selected':''}>${esc(i)}</option>`).join('')}</select></label></div>
+    <label class="f">ตำแหน่งของคุณในธุรกิจนี้<span class="h">แสดงในโปรไฟล์และประวัติการทำงานของคุณ</span><input class="t" name="ownerRole" placeholder="เช่น ผู้ก่อตั้ง, CEO, หุ้นส่วนผู้จัดการ" value="${esc(b?b.ownerRole:'')}"></label>
     <label class="f">รายละเอียด<textarea class="t" name="detail">${esc(b?b[2]:'')}</textarea></label>
     <div class="fg"><label class="f">โทรศัพท์ธุรกิจ<input class="t" name="phone" value="${esc(b?b.phone:'')}"></label><label class="f">เว็บไซต์หรือ LINE OA<input class="t" name="web" value="${esc(b?(b.line||b.web):'')}"></label></div>
-    <div><p class="b sm" style="margin-bottom:6px">รูปธุรกิจ สูงสุด 3 รูป</p><div class="imgs" style="margin:0">${[0,1,2].map(k=>drop('รูปที่ '+(k+1),b&&b.imgs[k],`data-up="biz${k}"`)).join('')}</div><p class="note" style="margin-top:6px">ไม่เกิน 5 MB ต่อรูป ระบบตรวจชนิดไฟล์และย่อขนาดให้อัตโนมัติ${b?'':' · บันทึกข้อมูลธุรกิจก่อนแล้วจึงเพิ่มรูป'}</p></div>`;
+    <div><p class="b sm" style="margin-bottom:6px">รูปธุรกิจ สูงสุด 3 รูป</p><div class="imgs" style="margin:0">${[0,1,2].map(k=>drop('รูปที่ '+(k+1),b&&b.imgs[k],`data-up="biz${k}"`)).join('')}</div><p class="note" style="margin-top:6px">ไม่เกิน 5 MB ต่อรูป ระบบตรวจชนิดไฟล์และย่อขนาดให้อัตโนมัติ${b?'':' · บันทึกข้อมูลธุรกิจก่อนแล้วจึงเพิ่มรูป'}</p></div>${teamBox(b)}`;
   if(t==='ct')body=`<div class="fg"><label class="f">LINE ID<input class="t" name="line" value="${esc(c.line||'')}"></label><label class="f">เบอร์โทร<input class="t" type="tel" name="phone" value="${esc(c.phone||'')}"></label><label class="f">อีเมลติดต่อ<input class="t" type="email" name="email" value="${esc(c.email||'')}"></label><label class="f">Facebook<input class="t" name="facebook" placeholder="ลิงก์โปรไฟล์" value="${esc(c.facebook||'')}"></label><label class="f">LinkedIn<input class="t" name="linkedin" placeholder="ลิงก์โปรไฟล์" value="${esc(c.linkedin||'')}"></label><label class="f">Instagram<input class="t" name="instagram" placeholder="@ชื่อบัญชี" value="${esc(c.instagram||'')}"></label></div>`;
   if(t==='pv')body=privacyBody();
   return `<div class="g2"><section class="card flush"><div style="padding:18px 20px 0"><span class="eyebrow">EDIT PROFILE</span><h1>แก้ไขโปรไฟล์</h1><p class="muted" style="margin:4px 0 8px">แก้ได้เองทุกส่วน ข้อมูลรุ่นและห้องต้องผ่านผู้ดูแล</p></div>
@@ -774,7 +795,7 @@ function saveEdit(form){const f=new FormData(form),g=k=>(f.get(k)||'').toString(
     const rest=ME.jobs.slice(1).map(j=>({company:j.co,title:j.pos,industry:j.ind,start:j.from,end:j.to,current:j.cur}));
     p=act('profile',profBody({title:j0.title,company:j0.company,jobs:[j0,...(S.newJob?[]:[]),...rest],expertise:exp}),'บันทึกแล้ว')}
   if(t==='biz'){if(!g('name')){toast('ใส่ชื่อธุรกิจ');return}const w=g('web'),isWeb=/^https?:\/\/|\.\w{2,}(\/|$)/.test(w)&&!w.startsWith('@');
-    p=act('bizSave',{id:ME.biz>=0?BIZ[ME.biz].id:undefined,name:g('name'),category:g('cat'),detail:g('detail'),phone:g('phone'),website:isWeb?w:'',lineOa:isWeb?'':w,visibility:V2API[ME.vis.biz||'pub']},'บันทึกธุรกิจแล้ว')}
+    p=act('bizSave',{id:ME.biz>=0?BIZ[ME.biz].id:undefined,ownerRole:g('ownerRole'),name:g('name'),category:g('cat'),detail:g('detail'),phone:g('phone'),website:isWeb?w:'',lineOa:isWeb?'':w,visibility:V2API[ME.vis.biz||'pub']},'บันทึกธุรกิจแล้ว')}
   if(t==='ct'){const ct={};Object.keys(CTL).forEach(k=>{if(g(k))ct[k]=g(k)});const o=ME.ct;ME.ct=ct;const body=profBody();ME.ct=o;p=act('profile',body,'บันทึกแล้ว')}
   if(t==='pv'){const v={},ct={};form.querySelectorAll('[data-vis]').forEach(s=>{const k=s.dataset.vis;if(k==='listed')return;if(['jobs','biz'].includes(k))v[k]=V2API[s.value];else ct[k]=V2API[s.value]});
     p=act('vis',{v,ct,listed:form.querySelector('[data-vis=listed]').value==='1'},'บันทึกการตั้งค่าแล้ว')}
@@ -792,7 +813,7 @@ V.business=()=>{
 };
 const bizModal=i=>{const b=BIZ[i],o=M[b.owner]||ME;openModal(`<div class="row between"><span class="pill p-n">${esc(b[1])}</span><button class="btn ghost sm" data-close aria-label="ปิด">${ic('x')}</button></div>
   <h2 style="font-size:24px;margin-top:8px">${esc(b[0])}</h2><p class="muted">${esc(b[2])}</p><div class="imgs">${b.imgs.map((u,k)=>`<img src="${esc(u)}" alt="ภาพ ${k+1}">`).join('')}</div>
-  <div class="sep"></div><a href="#profile" data-prof="${o.id}" class="row" style="text-decoration:none">${av(o,48)}<span><b>${esc(o.name)}</b><br><span class="sm muted">รุ่น ${o.cls}${rm(o,1)} · ${esc(o.pos)}</span></span></a>
+  <div class="sep"></div><p class="b sm" style="margin-bottom:8px">${b.team.some(x=>x.st==='ok')?'ทีมและหุ้นส่วน':'เจ้าของ'}</p><div class="stackv" style="gap:10px"><a href="#profile" data-prof="${o.id}" class="row" style="text-decoration:none">${av(o,48)}<span><b>${esc(o.name)}</b><br><span class="sm muted">${esc(b.ownerRole||'เจ้าของ')} · รุ่น ${o.cls}${rm(o,1)}</span></span></a>${b.team.filter(x=>x.st==='ok').map(x=>{const m=M[x.m];return `<a href="#profile" data-prof="${m.id}" class="row" style="text-decoration:none">${av(m,48)}<span><b>${esc(m.name)}</b><br><span class="sm muted">${esc(x.role)} · รุ่น ${m.cls}${rm(m,1)}</span></span></a>`}).join('')}</div>
   <div class="ct" style="margin-top:14px">${b.phone?`<div class="r">${ic('phone')}<span>${esc(b.phone)}</span><span></span></div>`:''}${b.line?`<div class="r">${ic('chat')}<span>LINE OA ${esc(b.line)}</span><span></span></div>`:''}${b.web?`<div class="r">${ic('globe')}<span>${esc(b.web)}</span><span></span></div>`:''}</div>`)};
 
 const lead=c=>M.find(m=>m.cls===c&&m.lead&&m.st==='ok');
@@ -1050,6 +1071,13 @@ document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
     if(slip&&slip.size)shrink(slip,1400).then(send);else send(null)}
 });
 $('#gq').addEventListener('keydown',e=>{if(e.key==='Enter'){S.flt={q:e.target.value,cls:'',room:'',co:'',ind:'',exp:''};S.pg=1;go('directory')}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tadd],[data-trm],[data-inv]');if(!t)return;const d=t.dataset;
+  if(d.tadd!==undefined){const q=$('#tmq').value.trim(),o=[...document.querySelectorAll('#tmlist option')].find(x=>x.value===q),role=$('#tmr').value.trim();
+    if(!o){toast('เลือกชื่อจากรายการ');return}if(!role){toast('ใส่ตำแหน่งในธุรกิจ');return}
+    t.disabled=true;act('bizTeamAdd',{bizId:BIZ[ME.biz].id,uid:o.dataset.u,role},'ส่งคำเชิญแล้ว รอเพื่อนยืนยัน').then(render,()=>{t.disabled=false});return}
+  if(d.trm){t.disabled=true;act('bizTeamRemove',{id:d.trm},'นำออกแล้ว').then(render,()=>{t.disabled=false});return}
+  if(d.inv){const[id,ok]=d.inv.split(':');t.disabled=true;act('bizTeamAnswer',{id,ok:ok==='1'},ok==='1'?'ยืนยันแล้ว ธุรกิจขึ้นในโปรไฟล์ของคุณ':'ปฏิเสธคำเชิญแล้ว').then(render,()=>{t.disabled=false})}
+});
 render();initAuth();
 }
 </script>
