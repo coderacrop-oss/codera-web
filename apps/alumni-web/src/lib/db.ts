@@ -48,6 +48,15 @@ export function withTenant<T>(tenantId: string, fn: (tx: Tx) => Promise<T>): Pro
   return scoped("app.tenant_id", tenantId, fn);
 }
 
+/** Run fn as app_user with no tenant set: used only for the platform_* console functions. */
+export async function asApp<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+  const c = await db();
+  return c.$transaction(async (tx) => {
+    if (LOCAL()) await tx.$executeRawUnsafe("set local role app_user");
+    return fn(tx);
+  });
+}
+
 /** Find the tenant row by its id (= slug for every tenant the platform creates). */
 export function tenantIdForSlug(slug: string): Promise<string | null> {
   if (!ID.test(slug)) return Promise.resolve(null);

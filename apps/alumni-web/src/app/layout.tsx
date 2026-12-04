@@ -9,6 +9,7 @@ import { getCtx } from "@/server/context";
 import { NavLinks, TabBar, type NavItem } from "@/components/nav";
 import { Ic, Logo } from "@/components/icons";
 import { avatarOf } from "@/server/members";
+import { headers } from "next/headers";
 
 const Fonts = () => <>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,13 +18,15 @@ const Fonts = () => <>
 </>;
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (((await headers()).get("x-path") || "").startsWith("/console")) return { title: { default: "Platform Console", template: "%s · Platform Console" }, robots: { index: false } };
   const t = await tenantOrNull();
   if (!t) return { title: "Alumni Community", robots: { index: false } };
   return { title: { default: t.brand.short, template: `%s · ${t.brand.short}` }, robots: { index: false } };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const t = await tenantOrNull();
+  const console_ = ((await headers()).get("x-path") || "").startsWith("/console");
+  const t = console_ ? null : await tenantOrNull();
   if (!t) return <html lang="th"><head><Fonts /></head><body><main>{children}</main><footer className="foot"><Link href="/terms">เงื่อนไขการใช้งาน</Link> · <Link href="/privacy">นโยบายความเป็นส่วนตัว</Link></footer></body></html>;
   const w = allTerms(t);
   const c = process.env.DATABASE_URL ? await getCtx().catch(() => null) : null;

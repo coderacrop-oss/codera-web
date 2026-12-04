@@ -7,7 +7,9 @@ const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://hegvgpqqtbzzgoiqur
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ifwCZHnnt79VZxE1T6YuiA_T0ucgwRt";
 
 export async function proxy(request: NextRequest) {
-  if (process.env.ALUMNI_TEST_AUTH === "1") return NextResponse.next();
+  // The root layout reads this to give /console its own frame (no community top bar).
+  request.headers.set("x-path", request.nextUrl.pathname);
+  if (process.env.ALUMNI_TEST_AUTH === "1") return NextResponse.next({ request });
   let res = NextResponse.next({ request });
   const sb = createServerClient(URL_, KEY, {
     cookies: {
