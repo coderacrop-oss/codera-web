@@ -334,6 +334,8 @@ button{font:inherit;color:inherit}
 .rsum .all{border:0;background:#3f6b0a;color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:700}
 .rsum .all:disabled{opacity:.6;cursor:wait}
 .rsum .am{font-size:13px;color:var(--ink-2,#555)}
+.allfab{display:none}
+@media (max-width:760px){.allfab{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;justify-content:center;border:0;background:#3f6b0a;color:#fff;border-radius:14px;padding:14px;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer}.allfab[hidden],body.mopen .allfab{display:none}.rsum .all{display:none}}
 /* review panel in modal */
 .rv{border-top:1px solid var(--line);padding:12px 24px 14px;background:#fff}
 .rv .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
@@ -715,6 +717,9 @@ function decorate(){
     (SHEET?'<a class="sh" href="'+esc(SHEET)+'" target="_blank" rel="noopener">เปิดชีตฟีดแบ็ค ↗</a>':'');
   $('#rsum').hidden=false;
   var ab=$('#rv-all');if(ab)ab.onclick=approveAll;
+  var fab=document.getElementById('rv-fab');if(!fab){fab=document.createElement('button');fab.type='button';fab.id='rv-fab';fab.className='allfab';document.body.appendChild(fab);fab.onclick=approveAll}
+  var nP=c.pending+c.fixed;fab.textContent='อนุมัติทั้งหมด '+nP+' ชิ้น';fab.hidden=!((ROLE==='approver'||ROLE==='admin')&&nP);
+  document.body.classList.toggle('mopen',$('#modal').classList.contains('open'));
   $('#rsum').querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){RFILTER=b.dataset.f;decorate();if(RFILTER!=='all'&&innerWidth>760){$('#cal-wrap').classList.add('view-list');document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v==='list')})}}});
   if($('#modal').classList.contains('open')&&cur)drawRv();
 }
@@ -752,7 +757,7 @@ function approveAll(){
   if(!L.length)return;
   var ch=revCount(PLAN).changes;
   if(!confirm('อนุมัติ '+L.length+' ชิ้นที่รอตรวจของ '+mLabel(m)+' ทั้งหมด?'+(ch?'\n'+ch+' ชิ้นที่ขอแก้ไขไว้จะยังไม่ถูกอนุมัติ':'')))return;
-  var b=$('#rv-all'),i=0,fail=0;if(b)b.disabled=true;
+  var b=$('#rv-all'),i=0,fail=0;if(b)b.disabled=true;var fb=document.getElementById('rv-fab');if(fb){fb.disabled=true;fb.textContent='กำลังอนุมัติ…'}
   var step=function(){
     var am=$('#rv-am');
     if(i>=L.length){drawMbar();decorate();am=$('#rv-am');if(am)am.textContent=fail?'อนุมัติไม่สำเร็จ '+fail+' ชิ้น ลองกดอีกครั้ง':'อนุมัติครบแล้ว ขอบคุณครับ';return}
@@ -799,10 +804,10 @@ function open(i){
   });
   $('#copy').hidden=!cur.caption&&!cur.clip;
   drawGal();drawPv();drawRv();
-  $('#modal').classList.add('open');document.body.style.overflow='hidden';
+  $('#modal').classList.add('open');document.body.style.overflow='hidden';document.body.classList.add('mopen');
   $('.x').focus();
 }
-function close(){ $('#modal').classList.remove('open');document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+function close(){ $('#modal').classList.remove('open');document.body.classList.remove('mopen');document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
 function imgs(){return (cur.images||[]).map(function(i){return URLS[i]}).filter(Boolean)}
 function scriptHtml(){return '<div class="script"><h4>บทคลิป</h4>'+cur.script.map(function(s){return '<div class="sl">'+esc(s)+'</div>'}).join('')+'<div class="tag">คลิป 9:16 · 60–90 วินาที · ซับทุกคำ · ถ่ายจริงตามบท</div></div>'}
 function clipText(){var c=cur.clip;if(!c)return cur.caption||'';var t=[(cur.id?cur.id+' · ':'')+cur.title,'ประเภท: '+c.type,'คนออกกล้อง: '+c.oncam,'funnel: '+(c.funnel||''),'ความยาว: '+c.len,'hook: '+c.hooks[c.pick||0],''];
