@@ -3,7 +3,7 @@
   "slug": "cscu",
   "name": { "th": "สมาคมศิษย์เก่าวิทยาการคอมพิวเตอร์ จุฬาฯ", "en": "CSCU Alumni" },
   "orgCode": "CSCU",
-  "domains": ["cscu.alumni.codera.app"],
+  "domains": ["cscu.alumni.codera.app", "alumni-web-self.vercel.app"],
   "brand": { "short": "CSCU Alumni", "primary": "#0B3D91" },
   "terms": { "cohort": "รุ่น", "alumni": "นิสิตเก่า", "cohortLead": "ประธานรุ่น" },
   "orgLevels": [{ "key": "gen", "label": "รุ่น", "fromEntryYear": { "base": 2535 } }],
