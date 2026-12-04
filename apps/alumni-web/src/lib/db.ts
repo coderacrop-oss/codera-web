@@ -48,6 +48,12 @@ export function withTenant<T>(tenantId: string, fn: (tx: Tx) => Promise<T>): Pro
   return scoped("app.tenant_id", tenantId, fn);
 }
 
+/** Find the tenant row by its id (= slug for every tenant the platform creates). */
+export function tenantIdForSlug(slug: string): Promise<string | null> {
+  if (!ID.test(slug)) return Promise.resolve(null);
+  return withTenant(slug, async (tx) => (await tx.tenant.findUnique({ where: { id: slug }, select: { id: true } }))?.id ?? null);
+}
+
 /** Find the tenant row for a host. RLS only shows the Tenant row whose Domain matches app.host. */
 export function tenantIdForHost(host: string): Promise<string | null> {
   return scoped("app.host", host, async (tx) => {

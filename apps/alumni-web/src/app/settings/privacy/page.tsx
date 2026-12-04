@@ -6,12 +6,16 @@ import { newsConsent } from "@/server/members";
 import { CONTACT_LABEL, TERMS_VER, VIS, VIS_LABEL } from "@/server/rules";
 import { savePrivacyAction } from "./actions";
 import { DeleteAccount } from "./delete";
+import { avatarOf } from "@/server/members";
+import { hasRooms, roomOf, unitLabel } from "@/server/shell";
+import { EditShell, TabLinks, editTabs } from "@/components/edit-shell";
+import { Ic } from "@/components/icons";
 
 export const metadata: Metadata = { title: "ความเป็นส่วนตัว" };
 export const dynamic = "force-dynamic";
 
 function VisSelect({ name, value, label }: { name: string; value: string; label: string }) {
-  return <label htmlFor={name}>{label}<select id={name} name={name} defaultValue={value}>{VIS.map((v) => <option key={v} value={v}>{VIS_LABEL[v]}</option>)}</select></label>;
+  return <label className="f" htmlFor={name}>{label}<select className="t" id={name} name={name} defaultValue={value}>{VIS.map((v) => <option key={v} value={v}>{VIS_LABEL[v]}</option>)}</select></label>;
 }
 
 export default async function Privacy({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
@@ -25,34 +29,31 @@ export default async function Privacy({ searchParams }: { searchParams: Promise<
   ]));
   const v = c.member.visibility;
   return (
-    <div className="stack">
-      <h1>ความเป็นส่วนตัว</h1>
-      {sp.saved && <p className="ok" role="status">บันทึกแล้ว</p>}
-      <form action={savePrivacyAction} className="stack">
-        <section className="card stack"><h2>ใครเห็นข้อมูลของคุณ</h2>
-          <p className="muted sm">ชื่อ {w.cohort} และรูปเห็นได้ทุกคนที่เป็นสมาชิก ส่วนอื่นเลือกได้</p>
-          <label className="check"><input type="checkbox" name="listed" defaultChecked={c.member.listed} /> แสดงฉันในผลค้นหาทำเนียบ</label>
-          <div className="grid2">
-            <VisSelect name="v_about" value={v.about || "PUBLIC_MEMBERS"} label="เกี่ยวกับฉัน" />
-            <VisSelect name="v_jobs" value={v.jobs || "PUBLIC_MEMBERS"} label="การทำงาน" />
-            {c.cfg.features.businessProfile && <VisSelect name="v_biz" value={v.biz || "PUBLIC_MEMBERS"} label={w.business} />}
-            {contacts.map((ct) => <VisSelect key={ct.kind} name={"cv_" + ct.kind} value={ct.visibility} label={CONTACT_LABEL[ct.kind] || ct.kind} />)}
-          </div>
-          {!contacts.length && <p className="muted sm">ยังไม่มีช่องทางติดต่อ เพิ่มได้ที่หน้าแก้ไขโปรไฟล์</p>}
-        </section>
-        <section className="card stack"><h2>การรับข่าวสาร</h2>
-          <label className="check"><input type="checkbox" name="news" defaultChecked={news.news} /> รับข่าวทางอีเมล</label>
-          <label className="check"><input type="checkbox" name="newsLine" defaultChecked={news.newsLine} /> รับข่าวทาง LINE</label>
-          <p className="muted sm">ถอนความยินยอมได้ทุกเมื่อ ระบบบันทึกเวลาที่คุณเปลี่ยนไว้เป็นหลักฐาน</p>
-        </section>
-        <div className="row"><button className="btn pri">บันทึก</button></div>
-      </form>
-      <section className="card stack" id="pdpa"><h2>ข้อมูลของคุณตาม PDPA</h2>
+    <EditShell title="แก้ไขโปรไฟล์" sub={`เลือกว่าข้อมูลแต่ละอย่างให้ใครเห็นได้ ชื่อ ${w.cohort} และรูปแสดงให้สมาชิกที่ยืนยันตัวตนแล้วเห็นเสมอ`}
+      tabs={<TabLinks tabs={editTabs(hasRooms(c.cfg), c.cfg.features.businessProfile, w.cohort, w.room)} active="pv" />}
+      preview={{ id: c.member.id, name: `${c.member.firstName} ${c.member.lastName}`, avatar: avatarOf(c.member), headline: c.member.headline, unit: unitLabel(c.cfg, c.gen, roomOf(c.member.extra)) }}
+      aside={<div className="card stackv" id="pdpa"><h3>ข้อมูลของฉัน</h3>
+        <p className="sm muted" style={{ margin: "-4px 0 4px" }}>ตามสิทธิ์ใน PDPA ดาวน์โหลดสำเนาข้อมูลทั้งหมดที่ระบบเก็บ หรือลบบัญชีได้เอง ประวัติบริจาคและใบเสร็จเก็บต่อตามกฎหมายภาษี</p>
         <p className="sm">คุณยอมรับ <a href="/terms" target="_blank">เงื่อนไขการใช้งาน</a> และ <a href="/privacy" target="_blank">นโยบายความเป็นส่วนตัว</a> ฉบับ {TERMS_VER}
           {consent ? ` เมื่อ ${consent.at.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" })}` : ""}</p>
-        <div className="row"><a className="btn" href="/api/my-data" download>ดาวน์โหลดข้อมูลของฉัน (JSON)</a></div>
-        <DeleteAccount />
-      </section>
-    </div>
+        <div className="row"><a className="btn sm" href="/api/my-data" download><Ic n="down" />ดาวน์โหลดข้อมูลของฉัน</a></div>
+        <DeleteAccount /></div>}>
+      {sp.saved && <p className="ok" role="status" style={{ marginBottom: 14 }}>บันทึกแล้ว</p>}
+      <form action={savePrivacyAction} className="stackv">
+        <div className="fg">
+          {contacts.map((ct) => <VisSelect key={ct.kind} name={"cv_" + ct.kind} value={ct.visibility} label={CONTACT_LABEL[ct.kind] || ct.kind} />)}
+          <VisSelect name="v_about" value={v.about || "PUBLIC_MEMBERS"} label="เกี่ยวกับฉัน" />
+          <VisSelect name="v_jobs" value={v.jobs || "PUBLIC_MEMBERS"} label="ประวัติการทำงาน" />
+          {c.cfg.features.businessProfile && <VisSelect name="v_biz" value={v.biz || "PUBLIC_MEMBERS"} label={`ข้อมูล${w.business}`} />}
+        </div>
+        {!contacts.length && <p className="note">ยังไม่มีช่องทางติดต่อ เพิ่มได้ที่แท็บช่องทางติดต่อ</p>}
+        <label className="row sm" style={{ flexWrap: "nowrap", color: "var(--ink)" }}><input type="checkbox" name="listed" defaultChecked={c.member.listed} /> แสดงฉันในผลค้นหาทำเนียบ</label>
+        <div className="lock"><Ic n="shield" />คนที่ไม่ได้เข้าสู่ระบบจะไม่เห็นข้อมูลสมาชิกใด ๆ</div>
+        <div className="sep" style={{ margin: 0 }} /><h3>รับข่าวสารจากสมาคม</h3><p className="sm muted" style={{ marginTop: -8 }}>เปลี่ยนใจได้ทุกเมื่อ อีเมลทุกฉบับมีลิงก์เลิกรับ</p>
+        <label className="row sm" style={{ flexWrap: "nowrap", color: "var(--ink)" }}><input type="checkbox" name="news" defaultChecked={news.news} /> รับข่าวทางอีเมล</label>
+        <label className="row sm" style={{ flexWrap: "nowrap", color: "var(--ink)" }}><input type="checkbox" name="newsLine" defaultChecked={news.newsLine} /> รับข่าวทาง LINE (เมื่อสมาคมเชื่อม LINE OA แล้ว)</label>
+        <div className="row savebar"><a className="btn" href={`/m/${c.member.id}`}>ยกเลิก</a><button className="btn pri">บันทึก</button></div>
+      </form>
+    </EditShell>
   );
 }

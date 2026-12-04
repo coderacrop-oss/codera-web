@@ -85,14 +85,14 @@ try {
   await p.context().close();
 
   p = await as("lead31");
-  await step(p, "ประธานรุ่นเห็นคำขอของรุ่นตัวเอง", (p) => p.goto(`${BASE}/admin/approvals`), all(sees("รอ อนุมัติ"), sees("ไม่พบในรายชื่อ")));
+  await step(p, "ประธานรุ่นเห็นคำขอของรุ่นตัวเอง", (p) => p.goto(`${BASE}/admin/approvals`), all(sees("รออนุมัติ"), sees("ไม่พบในรายชื่อ")));
   await step(p, "ประธานรุ่นอนุมัติ", (p) => Promise.all([p.waitForURL(/done=approved/), p.click("button[name=approve][value='1']")]), sees("ไม่มีคำขอค้าง"));
   await p.context().close();
 
   p = await as("mem31");
-  await step(p, "แก้โปรไฟล์ อีเมลผิดรูปแบบถูกกัน", async (p) => { await p.goto(`${BASE}/profile/edit`); await p.fill("[name=headline]", "อายุรแพทย์ · รพ.รามาธิบดี"); await p.fill("[name=ct_email]", "ไม่ใช่อีเมล"); await p.click(".savebar button"); await p.waitForSelector("#ct_email-e"); },
+  await step(p, "แก้โปรไฟล์ อีเมลผิดรูปแบบถูกกัน", async (p) => { await p.goto(`${BASE}/profile/edit`); await p.fill("[name=headline]", "อายุรแพทย์ · รพ.รามาธิบดี"); await p.click("[role=tab]:has-text('ช่องทางติดต่อ')"); await p.fill("[name=ct_email]", "ไม่ใช่อีเมล"); await p.click(".savebar button"); await p.waitForSelector("#ct_email-e"); },
     all(at("/profile/edit"), sees("อีเมลไม่ถูกต้อง")));
-  await step(p, "แก้โปรไฟล์ บันทึกสำเร็จ", async (p) => { await p.fill("[name=ct_email]", "kamala@example.com"); await p.selectOption("[name=x_house]", "ฟ้า"); await p.fill("[name=job_title_0]", "อายุรแพทย์"); await p.fill("[name=job_company_0]", "รพ.รามาธิบดี");
+  await step(p, "แก้โปรไฟล์ บันทึกสำเร็จ", async (p) => { await p.fill("[name=ct_email]", "kamala@example.com"); await p.click("[role=tab]:has-text('ข้อมูลส่วนตัว')"); await p.selectOption("[name=x_house]", "ฟ้า"); await p.click("[role=tab]:has-text('การทำงาน')"); await p.fill("[name=job_title_0]", "อายุรแพทย์"); await p.fill("[name=job_company_0]", "รพ.รามาธิบดี");
     await Promise.all([p.waitForURL(/\/m\//), p.click(".savebar button")]); }, all(sees("อายุรแพทย์ · รพ.รามาธิบดี"), sees("kamala@example.com"), sees("ฟ้า")));
   await step(p, "ตั้งเบอร์ให้สมาชิกทุกคนเห็น และเปิดรับข่าวทางอีเมล", async (p) => { await p.goto(`${BASE}/settings/privacy`); await p.selectOption("[name=cv_phone]", "PUBLIC_MEMBERS"); await p.check("[name=news]");
     await Promise.all([p.waitForURL(/saved=1/), p.click("form button.pri")]); }, async (p) => (await p.isChecked("[name=news]")) && (await p.inputValue("[name=cv_phone]")) === "PUBLIC_MEMBERS" || "ค่าไม่ถูกบันทึก");
@@ -104,7 +104,7 @@ try {
   await p.context().close();
 
   p = await as("mem30");
-  await step(p, "ต่างรุ่นเห็นเบอร์หลังเจ้าของเปิดให้ทุกคน แต่ไม่เห็น LINE ที่ซ่อน", (p) => profileOf(p, "กมลา"), all(sees("0811111111"), notSees("kamala\n"), notSees("LINE")));
+  await step(p, "ต่างรุ่นเห็นเบอร์หลังเจ้าของเปิดให้ทุกคน แต่ไม่เห็น LINE ที่ซ่อน", (p) => profileOf(p, "กมลา"), all(sees("0811111111"), notSees("kamala\n"), sees("LINE ซ่อน")));
   await p.context().close();
 
   p = await as("owner");
@@ -127,8 +127,8 @@ try {
   await step(p, "อัปโหลดไฟล์ที่ไม่ใช่รูปถูกกัน", async (p) => { await p.goto(`${BASE}/profile/edit`); await p.setInputFiles("#photo", { name: "x.png", mimeType: "image/png", buffer: Buffer.from("not an image at all, just text pretending to be a png file............................................................") }); await p.click('button:has-text("อัปโหลดรูป")'); await p.waitForSelector("#photo-e"); },
     sees("รองรับเฉพาะรูป JPG PNG หรือ WebP"));
   await step(p, "อัปโหลดรูปโปรไฟล์", async (p) => { await p.setInputFiles("#photo", { name: "me.png", mimeType: "image/png", buffer: png }); await Promise.all([p.waitForURL(/photo=1/), p.click('button:has-text("อัปโหลดรูป")')]); },
-    async (p) => { const src = await p.getAttribute(".me img.av", "src"); if (!src) return "ไม่เห็นรูป"; const ok = await p.evaluate(async (u) => { const x = await fetch(u); await x.arrayBuffer(); return x.headers.get("content-type"); }, src); return ok === "image/png" || `รูปโหลดไม่ได้ ${ok}`; });
-  await step(p, "ปีที่จบการศึกษาผิดรูปแบบถูกกัน", async (p) => { await p.fill("[name=edu_inst_0]", "จุฬาลงกรณ์มหาวิทยาลัย"); await p.fill("[name=edu_deg_0]", "แพทยศาสตรบัณฑิต"); await p.fill("[name=edu_end_0]", "ปี"); await p.click(".savebar button"); await p.waitForSelector("#edu_end_0-e"); }, sees("ตัวเลข 4 หลัก"));
+    async (p) => { const src = await p.getAttribute(".nav .av img", "src"); if (!src) return "ไม่เห็นรูป"; const ok = await p.evaluate(async (u) => { const x = await fetch(u); await x.arrayBuffer(); return x.headers.get("content-type"); }, src); return ok === "image/png" || `รูปโหลดไม่ได้ ${ok}`; });
+  await step(p, "ปีที่จบการศึกษาผิดรูปแบบถูกกัน", async (p) => { await p.click("[role=tab]:has-text('การศึกษา')"); await p.fill("[name=edu_inst_0]", "จุฬาลงกรณ์มหาวิทยาลัย"); await p.fill("[name=edu_deg_0]", "แพทยศาสตรบัณฑิต"); await p.fill("[name=edu_end_0]", "ปี"); await p.click(".savebar button"); await p.waitForSelector("#edu_end_0-e"); }, sees("ตัวเลข 4 หลัก"));
   await step(p, "บันทึกประวัติการศึกษา", async (p) => { await p.fill("[name=edu_end_0]", "2560"); await Promise.all([p.waitForURL(/\/m\//), p.click(".savebar button")]); }, all(sees("จุฬาลงกรณ์มหาวิทยาลัย"), sees("2560")));
   await step(p, "หน้าธุรกิจ เห็นธุรกิจที่เปิดให้ทุกคน", (p) => p.goto(`${BASE}/business`), all(sees("ร้านกาแฟรักเรียน"), sees("คลินิกหมอกมลา")));
   await step(p, "ค้นหาธุรกิจตามหมวด", (p) => p.goto(`${BASE}/business?cat=${encodeURIComponent("สุขภาพ")}`), all(sees("คลินิกหมอกมลา"), notSees("ร้านกาแฟรักเรียน")));
@@ -155,7 +155,7 @@ try {
 
   // ---------- owner: org chart, leaders, members, import/export, broadcast, donations ----------
   p = await as("owner");
-  await step(p, "แผนผังรุ่นเห็นประธานรุ่น", (p) => p.goto(`${BASE}/org`), all(sees("วิภา สายสุข"), sees("ยังไม่มีตัวแทนรุ่น")));
+  await step(p, "แผนผังรุ่นเห็นประธานรุ่น", (p) => p.goto(`${BASE}/org`), all(sees("วิภา"), sees("ตัวแทนรุ่น วิภา")));
   await step(p, "ตั้งประธานรุ่น", async (p) => { await p.goto(`${BASE}/org/30`); const row = p.locator(".person-row", { hasText: "อนันต์" }); await Promise.all([posted(p), row.locator("button").click()]); },
     async (p) => (await p.locator(".person-row", { hasText: "อนันต์" }).textContent()).includes("ถอน") || "ปุ่มไม่เปลี่ยน");
   await step(p, "สร้างรหัสเชิญเข้ารุ่น", (p) => Promise.all([p.waitForURL(/code=/), p.click('button:has-text("สร้างรหัสเชิญ")')]), async (p) => /DE30-[A-Z0-9]{4}/.test(await p.textContent(".code")) || "ไม่เห็นรหัส");
@@ -166,7 +166,7 @@ try {
     async (p) => (await p.textContent("p.ok")).includes("เพิ่มใหม่ 2") && !p.sentRoster.some((b) => b.includes("DEMO40")) || "ไม่ได้นำเข้าหรือส่งรหัสจริงออกไป");
   await step(p, "ส่งออกรายชื่อเป็น CSV", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/export?gen=30"); const u = new Uint8Array(await x.clone().arrayBuffer()); return { t: x.headers.get("content-type"), bom: u[0] === 0xef && u[1] === 0xbb && u[2] === 0xbf, b: await x.text() }; });
     return (r.t.startsWith("text/csv") && r.bom && r.b.includes("อนันต์") && !r.b.includes("วิภา")) || "ไฟล์ไม่ถูก " + r.b.slice(0, 80); });
-  await step(p, "บรอดแคสต์ ไม่ใส่หัวข้อถูกกัน", async (p) => { await p.goto(`${BASE}/admin/broadcast`); await p.evaluate(() => document.querySelectorAll("[required]").forEach((e) => e.removeAttribute("required"))); await p.click("form .btn.pri"); await p.waitForSelector("p.err"); }, sees("ใส่หัวข้อและข้อความ"));
+  await step(p, "บรอดแคสต์ ไม่ใส่หัวข้อถูกกัน", async (p) => { await p.goto(`${BASE}/admin/broadcast?new=1`); await p.evaluate(() => document.querySelectorAll("[required]").forEach((e) => e.removeAttribute("required"))); await p.click("form .btn.pri"); await p.waitForSelector("p.err"); }, sees("ใส่หัวข้อและข้อความ"));
   await step(p, "ส่งบรอดแคสต์ถึงรุ่น 30", async (p) => { await p.fill("#subject", "งานคืนสู่เหย้า 2570"); await p.fill("#body", "เชิญ{ชื่อ}ร่วมงานคืนสู่เหย้า"); await p.click(".gens label:has(input[value='30'])"); await p.check("[name=ch][value='อีเมล']");
     await Promise.all([posted(p), p.click("form .btn.pri")]); }, all(sees("ส่งถึง"), sees("งานคืนสู่เหย้า 2570")));
   await step(p, "ยืนยันยอดบริจาคและออกใบเสร็จ", async (p) => { await p.goto(`${BASE}/admin/donations`); const row = p.locator(".pay", { hasText: "1,500" });
@@ -176,7 +176,7 @@ try {
     const r = await p.evaluate(async (u) => { const x = await fetch(u); const b = new Uint8Array(await x.arrayBuffer()); return { t: x.headers.get("content-type"), n: b.length, h: String.fromCharCode(...b.slice(0, 5)) }; }, href);
     return (r.t === "application/pdf" && r.h === "%PDF-" && r.n > 2000) || "ไม่ใช่ PDF " + JSON.stringify(r); });
   await step(p, "บันทึกส่ง e-Donation", (p) => Promise.all([posted(p), p.click('button:has-text("บันทึกว่าส่ง e-Donation แล้ว")')]), sees("ส่ง e-Donation แล้ว"));
-  await step(p, "สร้างแคมเปญใหม่", async (p) => { await p.fill("#cp-name", "ปรับปรุงห้องสมุด"); await p.fill("#cp-goal", "200000"); await p.fill("#cp-end", "2027-06-30"); await Promise.all([posted(p), p.click('button:has-text("สร้างแคมเปญ")')]); }, sees("ปรับปรุงห้องสมุด"));
+  await step(p, "สร้างแคมเปญใหม่", async (p) => { await p.goto(`${BASE}/admin/donations?new=1`); await p.fill("#cp-name", "ปรับปรุงห้องสมุด"); await p.fill("#cp-goal", "200000"); await p.fill("#cp-end", "2027-06-30"); await Promise.all([posted(p), p.click('button:has-text("สร้างแคมเปญ")')]); }, sees("ปรับปรุงห้องสมุด"));
   await p.context().close();
 
   p = await as("mem30");
@@ -191,6 +191,35 @@ try {
   await step(p, "สมาชิกทั่วไปเข้าหน้าผู้ดูแลไม่ได้", (p) => p.goto(`${BASE}/admin/members`), at("/"));
   await step(p, "สมาชิกทั่วไปส่งออกรายชื่อไม่ได้", async () => {}, async (p) => (await p.evaluate(async () => { const x = await fetch("/api/export"); await x.arrayBuffer(); return x.status; })) === 403 || "ส่งออกได้");
   await step(p, "สมาชิกทั่วไปเปิดใบเสร็จของคนอื่นไม่ได้", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/slip/x"); await x.arrayBuffer(); return x.status; }); return r === 403 || "เปิดสลิปได้"; });
+  await p.context().close();
+
+  // Personal links (one per member ID) and picking a community by org code.
+  let links = [];
+  const logo = (name) => async (p) => (await p.textContent(".logo, .alog")).includes(name) || `โลโก้ไม่ใช่ ${name}`;
+  const testLogin = async (p, sub) => { await p.fill(".test-login [name=email]", `${sub}@example.com`); await p.fill(".test-login [name=sub]", sub); await p.fill(".test-login [name=name]", "ทดสอบ " + sub); await Promise.all([p.waitForURL((u) => !u.pathname.startsWith("/login")), p.click(".test-login button")]); };
+  const joinWith = async (p, sid) => { await p.fill("[name=fn]", "ลิงก์"); await p.fill("[name=ln]", "ทดสอบ"); await p.fill("[name=sid]", sid); await p.check("[name=accept]"); await p.click("form button.pri"); };
+  p = await as("owner");
+  await step(p, "ผู้ดูแลสร้างลิงก์ส่วนตัวจากไฟล์รายชื่อ", async (p) => { await p.goto(`${BASE}/admin/io`); await p.setInputFiles("#linkfile", { name: "roster.csv", mimeType: "text/csv", buffer: Buffer.from("ชื่อ,รหัส,รุ่น\nลิงก์ ทดสอบ,LINK77,30\nอีกคน,LINK78,31\n") }); await p.waitForSelector("a[download]");
+    const csv = await p.evaluate(async () => (await fetch(document.querySelector("a[download]").href)).text()); links = csv.match(/http\S+\/i\/[^,\s"]+/g) || []; },
+    async () => (links.length === 2 && links.every((l) => l.startsWith(`${BASE}/i/`))) || `ได้ลิงก์ ${links.length} ลิงก์`);
+  await p.context().close();
+  p = await as(null);
+  await step(p, "เปิดลิงก์ส่วนตัว ล็อกอินแล้วกลับมาหน้าสมัคร", async (p) => { await p.goto(links[0]); await testLogin(p, "link77"); }, all(at("/join"), sees("ลิงก์ส่วนตัว"), async (p) => (await p.locator("select[name=gen]").count()) === 0 || "ยังให้เลือกรุ่น"));
+  await step(p, "ลิงก์ส่วนตัว ใส่รหัสของคนอื่นถูกกัน", async (p) => { await joinWith(p, "LINK78"); await p.waitForSelector("p.err"); }, sees("รหัสไม่ตรงกับลิงก์นี้"));
+  await step(p, "ลิงก์ส่วนตัว ใส่รหัสตัวเองเข้าใช้ได้ทันที", async (p) => { await Promise.all([p.waitForURL((u) => u.pathname === "/"), joinWith(p, "LINK77")]); }, all(at("/"), async (p) => (await p.locator(".nav").count()) === 1 || "ยังไม่ได้เป็นสมาชิก"));
+  await p.context().close();
+  p = await as(null);
+  await step(p, "ลิงก์ที่ใช้แล้ว คนอื่นใช้ซ้ำไม่ได้", async (p) => { await p.goto(links[0]); await testLogin(p, "link99"); await joinWith(p, "LINK77"); await p.waitForSelector("p.err"); }, sees("มีคนใช้สมัครแล้ว"));
+  await step(p, "ลิงก์ที่ถูกแก้ไขใช้ไม่ได้", (p) => p.goto(links[1].replace(".31.", ".32.")), all(at("/start"), sees("ลิงก์นี้หมดอายุ")));
+  await p.context().close();
+  p = await as(null);
+  await step(p, "รหัสองค์กรผิดถูกกัน", async (p) => { await p.goto(`${BASE}/start`); await p.fill("#org-code", "NOPE"); await p.click("form button.pri"); await p.waitForSelector("p.err"); }, sees("ไม่พบรหัสองค์กร"));
+  await step(p, "ใส่รหัสองค์กรแล้วไปหน้าเข้าสู่ระบบของ community นั้น", async (p) => { await p.fill("#org-code", "cscu"); await Promise.all([p.waitForURL((u) => u.pathname !== "/start"), p.click("form button.pri")]); await p.goto(`${BASE}/login`); }, all(logo("CSCU Alumni"), sees("CSCU")));
+  await p.context().close();
+  p = await as("mem30");
+  await step(p, "คนเดียวอยู่หลาย community เห็นครบในรายการ", (p) => p.goto(`${BASE}/start`), all(sees("Demo Alumni"), sees("CSCU Alumni")));
+  await step(p, "สลับไป community อื่นจากรายการ", (p) => Promise.all([p.waitForURL((u) => u.pathname === "/"), p.locator("form", { hasText: "CSCU Alumni" }).locator("button").click()]), logo("CSCU Alumni"));
+  await step(p, "สลับกลับมา", async (p) => { await p.goto(`${BASE}/start`); await Promise.all([p.waitForURL((u) => u.pathname === "/"), p.locator("form", { hasText: "Demo Alumni" }).locator("button").click()]); }, logo("Demo Alumni"));
   await p.context().close();
 
   p = await as("mem31", { width: 390, height: 844 });

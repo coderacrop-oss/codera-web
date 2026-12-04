@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Ic } from "@/components/icons";
 import { importRosterAction } from "./actions";
 
 const BATCH = 2000;
@@ -41,11 +42,11 @@ export function RosterImport({ tid }: { tid: string }) {
     setBusy(false);
   }
   return (
-    <div className="stack">
-      <label htmlFor="roster">เลือกไฟล์ .csv<span className="hint">แต่ละแถวมีรหัสสมาชิก และใส่รุ่นในอีกคอลัมน์ได้ ระบบแปลงรหัสเป็นค่าแฮชในเครื่องของคุณก่อนส่ง ไม่เก็บชื่อหรือรหัสจริง</span>
+    <>
+      <label className="drop" htmlFor="roster" style={{ aspectRatio: "auto", minHeight: 140 }}><Ic n="up" /><b>ลากไฟล์มาวาง หรือกดเลือก</b>
+        <span>ไฟล์ .csv แต่ละแถวมีรหัส{" "}และใส่รุ่นในอีกคอลัมน์ได้ ระบบแปลงรหัสเป็นค่าแฮชในเครื่องของคุณก่อนส่ง ไม่เก็บชื่อหรือรหัสจริง</span>
         <input id="roster" type="file" accept=".csv,text/csv" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} /></label>
-      {msg.ok && <p className="ok" role="status">{msg.ok}</p>}
-      {msg.err && <p className="err" role="alert">{msg.err}</p>}
-    </div>
+      {msg.ok ? <p className="ok" role="status">{msg.ok}</p> : msg.err ? <p className="err" role="alert">{msg.err}</p> : <p className="note">ยังไม่ได้เลือกไฟล์</p>}
+    </>
   );
 }

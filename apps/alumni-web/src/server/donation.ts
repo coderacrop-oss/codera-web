@@ -10,7 +10,7 @@ import type { Tx } from "../lib/db";
 import { newId } from "../lib/db";
 import { esc, sendMail } from "./mail";
 import { clean } from "./rules";
-import { put } from "./storage";
+import { publicUrl, put } from "./storage";
 
 // ---------- tax ID: AES-GCM, same key and layout (iv | ciphertext | tag) as the edge function ----------
 const taxKey = () => createHash("sha256").update("tax:" + (process.env.TAX_KEY || "local-dev-only")).digest();
@@ -31,6 +31,9 @@ export function decTax(b: Uint8Array | null | undefined): string {
 const MON = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 export const thDate = (d: Date) => { const x = new Date(d.getTime() + 7 * 36e5); return `${x.getUTCDate()} ${MON[x.getUTCMonth()]} ${x.getUTCFullYear() + 543}`; };
 
+/** Stock covers are stored as "cover-1".."cover-3"; anything else is an uploaded key. */
+export const coverUrl = (k: string | null) => (!k ? "/img/cover-1.jpg" : /^cover-[1-3]$/.test(k) ? `/img/${k}.jpg` : publicUrl(k) || "/img/cover-1.jpg");
+
 export async function campaigns(tx: Tx, tid: string) {
   const [cps, pls] = await Promise.all([
     tx.campaign.findMany({ where: { tenantId: tid }, orderBy: { createdAt: "desc" } }),
@@ -40,7 +43,7 @@ export async function campaigns(tx: Tx, tid: string) {
     const ps = pls.filter((p) => p.campaignId === cp.id);
     const got = ps.reduce((s, p) => s + p.payments.reduce((a, x) => a + Number(x.amount), 0), 0);
     const open = cp.status === "open" && cp.endsAt > new Date();
-    return { id: cp.id, name: cp.name, kind: cp.kind, goal: Number(cp.goal), got, people: ps.filter((p) => p.payments.length).length, endsAt: cp.endsAt, detail: cp.detail || "", open };
+    return { id: cp.id, name: cp.name, kind: cp.kind, goal: Number(cp.goal), got, people: ps.filter((p) => p.payments.length).length, endsAt: cp.endsAt, detail: cp.detail || "", open, cover: coverUrl(cp.coverKey) };
   });
 }
 
@@ -83,9 +86,9 @@ export async function myPledges(tx: Tx, tid: string, memberId: string) {
 
 export async function pledgesForOwner(tx: Tx, tid: string) {
   const ps = await tx.pledge.findMany({ where: { tenantId: tid }, orderBy: { createdAt: "desc" }, take: 300,
-    select: { id: true, kind: true, payerName: true, payerType: true, amount: true, wantsTaxDeduction: true, createdAt: true, campaign: { select: { name: true } },
+    select: { id: true, kind: true, payerName: true, payerType: true, amount: true, wantsTaxDeduction: true, createdAt: true, campaignId: true, campaign: { select: { name: true } },
       payments: { select: { method: true, status: true, slipKey: true } }, docs: { select: { number: true, eDonation: true, pdfKey: true }, orderBy: { issuedAt: "desc" }, take: 1 } } });
-  return ps.map((p) => ({ id: p.id, kind: p.kind, who: p.payerName, company: p.payerType === "company", amount: Number(p.amount), at: p.createdAt, campaign: p.campaign.name, wantsTax: p.wantsTaxDeduction,
+  return ps.map((p) => ({ id: p.id, kind: p.kind, who: p.payerName, company: p.payerType === "company", amount: Number(p.amount), at: p.createdAt, campaign: p.campaign.name, campaignId: p.campaignId, wantsTax: p.wantsTaxDeduction,
     method: p.payments[0]?.method || "", confirmed: p.payments.some((x) => x.status === "confirmed"), slipKey: p.payments.find((x) => x.slipKey)?.slipKey || null,
     doc: p.docs[0]?.number || "", eDonation: p.docs[0]?.eDonation || "", pdf: !!p.docs[0]?.pdfKey }));
 }

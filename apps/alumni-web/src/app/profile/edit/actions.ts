@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkExtra } from "@/config/fields";
 import { newId, withTenant } from "@/lib/db";
@@ -26,14 +27,20 @@ export async function saveProfileAction(_prev: SaveState, form: FormData): Promi
   const email = s("ct_email").trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.ct_email = "อีเมลไม่ถูกต้อง";
   if (Object.keys(errors).length) return { errors, values };
-  const jobs = Array.from({ length: JOB_ROWS }, (_, i) => ({ company: s(`job_company_${i}`), title: s(`job_title_${i}`), current: form.get(`job_current_${i}`) === "on" }));
+  const mon = /^\d{4}-(0[1-9]|1[0-2])$/;
+  for (let i = 0; i < JOB_ROWS; i++) for (const k of ["start", "end"]) { const x = s(`job_${k}_${i}`); if (x && !mon.test(x)) errors[`job_${k}_${i}`] = "เลือกเดือนและปี"; }
+  const jobs = Array.from({ length: JOB_ROWS }, (_, i) => ({ company: s(`job_company_${i}`), title: s(`job_title_${i}`), current: !s(`job_end_${i}`),
+    industry: s(`job_ind_${i}`), start: s(`job_start_${i}`), end: s(`job_end_${i}`) }));
   const education = Array.from({ length: EDU_ROWS }, (_, i) => ({ inst: s(`edu_inst_${i}`), deg: s(`edu_deg_${i}`), end: s(`edu_end_${i}`) }));
   for (let i = 0; i < EDU_ROWS; i++) if (education[i].end.trim() && !/^\d{4}$/.test(education[i].end.trim())) errors[`edu_end_${i}`] = "ใส่ปีเป็นตัวเลข 4 หลัก เช่น 2565";
   if (Object.keys(errors).length) return { errors, values };
   await withTenant(c.tid, (tx) => saveProfile(tx, c.tid, c.member, c.user.id, {
     fn: s("fn"), ln: s("ln"), nick: s("nick"), headline: s("headline"), city: s("city"), about: s("about"), jobs,
     contacts: Object.fromEntries(CONTACT_KINDS.map((k) => [k, s("ct_" + k)])), extra: ext.ok ? ext.values : {}, education,
+    room: c.cfg.orgLevels.some((l) => l.key === "room") ? Math.min(99, Math.max(0, Number(s("room")) || 0)) || null : undefined,
+    expertise: form.getAll("exp").map(String).slice(0, 5),
   }));
+  revalidatePath("/", "layout");
   redirect(`/m/${c.member.id}?saved=1`);
 }
 
@@ -52,5 +59,6 @@ export async function avatarAction(_p: SaveState, form: FormData): Promise<SaveS
   }
   await withTenant(c.tid, (tx) => tx.member.update({ where: { id: c.member.id }, data: { avatarKey: key } }));
   if (prev) await remove("avatars", [prev]);
+  revalidatePath("/", "layout"); // the top bar shows the photo too
   redirect("/profile/edit?photo=1");
 }

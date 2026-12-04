@@ -6,8 +6,9 @@ import { newId, withTenant } from "../lib/db";
 import type { AuthUser } from "./auth";
 import { clean, genOf, memberIdOk } from "./rules";
 import { recordTerms } from "./terms";
+import { linkMatches, readLink } from "./invite-link";
 
-export type JoinInput = { fn: string; ln: string; method: "memberId" | "leaderCode"; gen?: number; sid?: string; code?: string; accept: boolean };
+export type JoinInput = { fn: string; ln: string; method: "memberId" | "leaderCode"; gen?: number; sid?: string; code?: string; link?: string; accept: boolean };
 export type JoinResult = { ok: true; status: "ACTIVE" | "PENDING" } | { ok: false; error: string };
 
 export const baseYear = (cfg: TenantConfig) => cfg.orgLevels[0]?.fromEntryYear?.base ?? 2535;
@@ -17,8 +18,11 @@ export async function join(cfg: TenantConfig, tid: string, auth: AuthUser, input
   const fn = clean(input.fn, 60), ln = clean(input.ln, 60);
   if (!fn || !ln) return { ok: false, error: "ใส่ชื่อและนามสกุล" };
   if (!input.accept) return { ok: false, error: "ต้องยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัวก่อนสมัคร" };
+  // A personal link from an admin is its own permission to sign up with a member ID.
+  const link = input.link ? readLink(input.link) : null;
+  if (input.link && (!link || link.tid !== tid)) return { ok: false, error: "ลิงก์นี้หมดอายุหรือไม่ถูกต้อง ขอลิงก์ใหม่จากผู้ดูแล" };
   const allowed = input.method === "leaderCode" ? ["leaderCode", "invite"] : ["memberId", "rosterMatch"];
-  if (!cfg.signup.methods.some((m) => allowed.includes(m))) return { ok: false, error: "องค์กรนี้ไม่ได้เปิดวิธีสมัครนี้" };
+  if (!link && !cfg.signup.methods.some((m) => allowed.includes(m))) return { ok: false, error: "องค์กรนี้ไม่ได้เปิดวิธีสมัครนี้" };
   const base = baseYear(cfg);
 
   return withTenant(tid, async (tx) => {
@@ -28,7 +32,15 @@ export async function join(cfg: TenantConfig, tid: string, auth: AuthUser, input
 
     let gen = 0, status: "ACTIVE" | "PENDING" = "PENDING", method = "", match: "EXACT" | "NONE" = "NONE", sid = "";
     let invite: { code: string; createdBy: string } | null = null;
-    if (input.method === "leaderCode") {
+    if (link) {
+      gen = link.gen || Number(input.gen);
+      sid = clean(input.sid, 30);
+      if (!(gen >= 1 && base + gen <= 2700)) return { ok: false as const, error: "เลือกรุ่น" };
+      if (!linkMatches(link, sha(`${tid}:${sid}`))) return { ok: false as const, error: "รหัสไม่ตรงกับลิงก์นี้ ลิงก์ส่วนตัวใช้ได้เฉพาะเจ้าของรหัส" };
+      const dup = await tx.member.findFirst({ where: { tenantId: tid, rosterKey: sid, NOT: { id: prevMember?.id ?? "-" } }, select: { id: true } });
+      if (dup) return { ok: false as const, error: "รหัสนี้มีคนใช้สมัครแล้ว ติดต่อผู้ดูแล" };
+      status = "ACTIVE"; match = "EXACT"; method = "ลิงก์ส่วนตัว";
+    } else if (input.method === "leaderCode") {
       const code = clean(input.code, 20).toUpperCase();
       const ic = await tx.inviteCode.findUnique({ where: { tenantId_code: { tenantId: tid, code } } });
       if (!ic || ic.usedBy || ic.expiresAt < new Date()) return { ok: false as const, error: "รหัสนี้ใช้ไม่ได้ หมดอายุ หรือถูกใช้แล้ว" };
@@ -62,13 +74,13 @@ export async function join(cfg: TenantConfig, tid: string, auth: AuthUser, input
     else await tx.member.create({ data: { id: mId, tenantId: tid, userId: uid, status, rosterKey: sid || null, firstName: fn, lastName: ln, extra } });
     await tx.memberUnit.deleteMany({ where: { memberId: mId } });
     await tx.memberUnit.create({ data: { memberId: mId, unitId, tenantId: tid, primary: true, verified: status === "ACTIVE" } });
-    const sr = { tenantId: tid, unitId, match, submitted: { fn, ln, gen, sid, method: input.method }, decision: status === "ACTIVE" ? "approved" : null,
+    const sr = { tenantId: tid, unitId, match, submitted: { fn, ln, gen, sid, method: link ? "link" : input.method }, decision: status === "ACTIVE" ? "approved" : null,
       decidedAt: status === "ACTIVE" ? now : null, decidedBy: status === "ACTIVE" ? (invite?.createdBy || "system") : null, reason: null };
     await tx.signupRequest.upsert({ where: { userId: uid }, create: { id: newId(), userId: uid, ...sr }, update: sr });
     if (invite) await tx.inviteCode.update({ where: { tenantId_code: { tenantId: tid, code: invite.code } }, data: { usedBy: uid, usedAt: now } });
     if (first) await tx.adminRole.create({ data: { id: newId(), tenantId: tid, userId: uid, role: "OWNER", grantedBy: "bootstrap" } });
     await recordTerms(tx, tid, uid, ip, false);
-    await tx.auditLog.create({ data: { id: newId(), tenantId: tid, actorId: uid, action: "signup", target: "user:" + uid, diff: { method: input.method, gen, status } } });
+    await tx.auditLog.create({ data: { id: newId(), tenantId: tid, actorId: uid, action: "signup", target: "user:" + uid, diff: { method: link ? "link" : input.method, gen, status } } });
     return { ok: true as const, status };
   });
 }

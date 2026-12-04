@@ -1,0 +1,29 @@
+/* App additions on top of proto.css */
+.pager a,.pager span{min-width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:inline-grid;place-items:center;text-decoration:none;color:var(--ink)}
+.pager a[aria-current=true]{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+.pager span[aria-disabled]{opacity:.4}
+a.chip{text-decoration:none}
+.biz .ph>span{font:600 40px var(--fh);color:var(--muted)}
+.biz{font:inherit;color:inherit}
+.gsearch input,.sbox input,.msearch input{min-height:0;padding:0;border:0;box-shadow:none!important;background:transparent}
+.sbox input,.msearch input{min-height:0;border:0;padding:0;box-shadow:none!important}
+.p-wait{background:var(--soft)}
+.tabs a,.tabs button{border:0;background:none;padding:12px 14px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;flex:none}
+.tabs a[aria-current=page],.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.drop.round{aspect-ratio:1;border-radius:50%;width:100%;max-width:180px}
+.drop.round input{position:absolute;inset:0;opacity:0;cursor:pointer}
+a.node,a.room{text-decoration:none;color:inherit}
+.cls>.clsb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:600;min-height:48px;text-decoration:none;color:var(--ink)}
+.cls>.clsb[aria-expanded=true]{background:var(--warm)}
+@media (max-width:860px){.cls>.clsb{min-height:56px;font-size:16px}}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;min-height:42px;font-size:15px;color:var(--body);text-decoration:none;white-space:nowrap}
+.side a svg{color:var(--muted);width:19px;height:19px}
+.side a:hover{background:var(--soft)}
+.side a[aria-current=true]{background:var(--soft);color:var(--ink);font-weight:600}.side a[aria-current=true] svg{color:var(--ink)}
+@media (max-width:860px){.side a[aria-current=true]{background:var(--ink);color:#fff}.side a[aria-current=true] svg{color:#fff}}
+details.more{position:relative}details.more>summary{width:auto}details.more[open]>summary{margin:0}
+details.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:240px;padding:12px;gap:8px;box-shadow:var(--shadow-lg)}
+td[data-l] form{margin:0}
+.gens .chip:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+[hidden]{display:none!important}
+.side{position:relative}

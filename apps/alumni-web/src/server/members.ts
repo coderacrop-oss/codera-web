@@ -16,32 +16,66 @@ export const memberGen = (m: { extra: unknown }) => Number(ex(m).gen) || null;
 /** Uploaded photo first, then the Google profile picture. */
 export const avatarOf = (m: { extra: unknown; avatarKey?: string | null }) => publicUrl(m.avatarKey) || (ex(m).avatar as string) || null;
 
-export type Card = { id: string; name: string; nick: string | null; headline: string | null; city: string | null; gen: number | null; avatar: string | null };
+export type Card = { id: string; name: string; nick: string | null; headline: string | null; city: string | null; gen: number | null; room: number | null; avatar: string | null;
+  ind: string | null; exp: string[]; contacts: { kind: string; value: string }[] };
+export type DirFilter = { q: string; gen: number | null; room?: number | null; co?: string; ind?: string; exp?: string };
+export const PER_PAGE = 10;
 
-/** Active, listed members matching a name search and an optional cohort. */
-export async function searchMembers(tx: Tx, tid: string, q: string, gen: number | null, page = 0): Promise<{ items: Card[]; total: number }> {
-  const words = clean(q, 60).split(/\s+/).filter(Boolean).slice(0, 4);
+/** Active, listed members matching the directory filters. Contacts are only those the viewer may see. */
+export async function searchMembers(tx: Tx, tid: string, f: DirFilter, page = 0, viewer?: Viewer, per = PER_PAGE): Promise<{ items: Card[]; total: number }> {
+  const words = clean(f.q, 60).split(/\s+/).filter(Boolean).slice(0, 4);
+  const co = clean(f.co, 80), ind = clean(f.ind, 80), exp = clean(f.exp, 80);
   const where = {
     tenantId: tid, status: "ACTIVE" as const, listed: true, deletedAt: null,
-    ...(gen ? { extra: { path: ["gen"], equals: gen } } : {}),
-    AND: words.map((w) => ({ OR: ["firstName", "lastName", "nickname", "headline", "city"].map((k) => ({ [k]: { contains: w, mode: "insensitive" as const } })) })),
+    AND: [
+      ...(f.gen ? [{ extra: { path: ["gen"], equals: f.gen } }] : []),
+      ...(f.room ? [{ extra: { path: ["room"], equals: f.room } }] : []),
+      ...(co ? [{ jobs: { some: { company: co } } }] : []),
+      ...(ind ? [{ jobs: { some: { industry: ind } } }] : []),
+      ...(exp ? [{ expertise: { some: { expertise: { label: exp } } } }] : []),
+      ...words.map((w) => ({ OR: [
+        ...["firstName", "lastName", "nickname", "headline", "city"].map((k) => ({ [k]: { contains: w, mode: "insensitive" as const } })),
+        { jobs: { some: { OR: [{ company: { contains: w, mode: "insensitive" as const } }, { title: { contains: w, mode: "insensitive" as const } }] } } },
+        { expertise: { some: { expertise: { label: { contains: w, mode: "insensitive" as const } } } } },
+        { businesses: { some: { name: { contains: w, mode: "insensitive" as const } } } },
+      ] })),
+    ],
   };
   const [rows, total] = await Promise.all([
-    tx.member.findMany({ where, select: { id: true, firstName: true, lastName: true, nickname: true, headline: true, city: true, extra: true, avatarKey: true }, orderBy: [{ firstName: "asc" }, { lastName: "asc" }], take: 48, skip: page * 48 }),
+    tx.member.findMany({ where, select: { id: true, firstName: true, lastName: true, nickname: true, headline: true, city: true, extra: true, avatarKey: true,
+      jobs: { orderBy: { sort: "asc" }, take: 1, select: { industry: true } }, expertise: { select: { expertise: { select: { label: true } } } },
+      contacts: { select: { kind: true, value: true, visibility: true } } },
+      orderBy: [{ firstName: "asc" }, { lastName: "asc" }], take: per, skip: page * per }),
     tx.member.count({ where }),
   ]);
-  return { total, items: rows.map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}`, nick: m.nickname, headline: m.headline, city: m.city, gen: memberGen(m), avatar: avatarOf(m) })) };
+  return { total, items: rows.map((m) => {
+    const g = memberGen(m), self = !!viewer && m.id === viewer.memberId;
+    return { id: m.id, name: `${m.firstName} ${m.lastName}`, nick: m.nickname, headline: m.headline, city: m.city, gen: g, room: Number(ex(m).room) || null, avatar: avatarOf(m),
+      ind: m.jobs[0]?.industry || null, exp: m.expertise.map((e) => e.expertise.label),
+      contacts: viewer ? m.contacts.filter((c) => canSee(c.visibility, viewer, g, self)).map((c) => ({ kind: c.kind, value: c.value })) : [] };
+  }) };
+}
+
+/** Choices for the directory's company, industry and expertise filters. */
+export async function dirOptions(tx: Tx, tid: string) {
+  const [cos, inds, exps] = await Promise.all([
+    tx.job.findMany({ where: { tenantId: tid, member: { status: "ACTIVE", listed: true, deletedAt: null } }, select: { company: true }, distinct: ["company"], orderBy: { company: "asc" }, take: 80 }),
+    tx.job.findMany({ where: { tenantId: tid, industry: { not: null }, member: { status: "ACTIVE", listed: true, deletedAt: null } }, select: { industry: true }, distinct: ["industry"], orderBy: { industry: "asc" }, take: 40 }),
+    tx.expertise.findMany({ where: { tenantId: tid }, select: { label: true }, orderBy: { label: "asc" }, take: 80 }),
+  ]);
+  return { companies: cos.map((c) => c.company), industries: inds.map((i) => i.industry!).filter(Boolean), expertise: exps.map((e) => e.label) };
 }
 
 export type Profile = {
   id: string; self: boolean; name: string; nick: string | null; headline: string | null; city: string | null; gen: number | null; avatar: string | null;
-  about: string | null; jobs: { company: string; title: string; current: boolean }[]; education: { institution: string; degree: string | null; endYear: number | null }[];
-  contacts: { kind: string; value: string }[]; extra: Json; hidden: number;
+  about: string | null; jobs: { company: string; title: string; current: boolean; industry: string | null; start: Date | null; end: Date | null }[];
+  education: { institution: string; degree: string | null; field: string | null; startYear: number | null; endYear: number | null }[];
+  contacts: { kind: string; value: string; vis: Visibility }[]; extra: Json; hidden: number; room: number | null; exp: string[];
 };
 
 /** One member as the viewer is allowed to see them. Null when not visible at all. */
 export async function loadProfile(tx: Tx, tid: string, id: string, viewer: Viewer): Promise<Profile | null> {
-  const m = await tx.member.findFirst({ where: { tenantId: tid, id, deletedAt: null }, include: { jobs: { orderBy: { sort: "asc" } }, educations: { orderBy: { sort: "asc" } }, contacts: true } });
+  const m = await tx.member.findFirst({ where: { tenantId: tid, id, deletedAt: null }, include: { jobs: { orderBy: { sort: "asc" } }, educations: { orderBy: { sort: "asc" } }, contacts: true, expertise: { select: { expertise: { select: { label: true } } } } } });
   if (!m) return null;
   const self = m.id === viewer.memberId;
   if (!self && m.status !== "ACTIVE") return null;
@@ -51,32 +85,35 @@ export async function loadProfile(tx: Tx, tid: string, id: string, viewer: Viewe
   if (!self && !m.listed && !isOwner(viewer.roles) && !(g && viewer.roles.some((r) => r.role === "UNIT_ADMIN" && genOf(r.unitId) === g))) return null;
   let hidden = 0;
   const gate = <T,>(v: string | undefined, val: T, empty: T): T => (see(v) ? val : (hidden++, empty));
-  const contacts = m.contacts.filter((c) => (see(c.visibility) ? true : (hidden++, false))).map((c) => ({ kind: c.kind, value: c.value }));
+  const contacts = m.contacts.filter((c) => (see(c.visibility) ? true : (hidden++, false))).map((c) => ({ kind: c.kind, value: c.value, vis: asVis(c.visibility) }));
   const x = ex(m);
   return {
     id: m.id, self, name: `${m.firstName} ${m.lastName}`, nick: m.nickname, headline: m.headline, city: m.city, gen: g, avatar: avatarOf(m),
     about: gate(vis.about ?? "PUBLIC_MEMBERS", m.about, null),
-    jobs: gate(vis.jobs ?? "PUBLIC_MEMBERS", m.jobs.map((j) => ({ company: j.company, title: j.title, current: j.current })), []),
-    education: m.educations.map((e) => ({ institution: e.institution, degree: e.degree, endYear: e.endYear })),
-    contacts, extra: x, hidden,
+    jobs: gate(vis.jobs ?? "PUBLIC_MEMBERS", m.jobs.map((j) => ({ company: j.company, title: j.title, current: j.current, industry: j.industry, start: j.start, end: j.end })), []),
+    education: m.educations.map((e) => ({ institution: e.institution, degree: e.degree, field: e.field, startYear: e.startYear, endYear: e.endYear })),
+    contacts, extra: x, hidden, room: Number(x.room) || null, exp: m.expertise.map((e) => e.expertise.label),
   };
 }
 
 export type ProfileInput = {
   fn: string; ln: string; nick: string; headline: string; city: string; about: string;
-  jobs: { company: string; title: string; current: boolean }[]; contacts: Record<string, string>; extra: Json;
-  education: { inst: string; deg: string; end: string }[];
+  jobs: { company: string; title: string; current: boolean; industry?: string; start?: string; end?: string }[]; contacts: Record<string, string>; extra: Json;
+  education: { inst: string; deg: string; end: string }[]; room?: number | null; expertise?: string[];
 };
 
 /** Save your own profile. Custom fields are already validated against the tenant config. */
+const monthDate = (v?: string) => (v && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? new Date(v + "-01T00:00:00Z") : null);
+
 export async function saveProfile(tx: Tx, tid: string, member: { id: string; extra: unknown }, userId: string, p: ProfileInput) {
   const keep = ex(member);
-  const extra = { ...keep, ...p.extra, gen: keep.gen, sid: keep.sid, method: keep.method, avatar: keep.avatar };
+  const extra = { ...keep, ...p.extra, gen: keep.gen, sid: keep.sid, method: keep.method, avatar: keep.avatar, ...(p.room !== undefined ? { room: p.room || undefined } : {}) };
   await tx.member.update({ where: { id: member.id }, data: {
     firstName: clean(p.fn, 60), lastName: clean(p.ln, 60), nickname: clean(p.nick, 40) || null, headline: clean(p.headline, 120) || null,
     city: clean(p.city, 60) || null, about: clean(p.about, 1000) || null, extra: extra as object } });
   await tx.job.deleteMany({ where: { tenantId: tid, memberId: member.id } });
-  const jobs = p.jobs.slice(0, 15).map((j, i) => ({ id: newId(), tenantId: tid, memberId: member.id, company: clean(j.company, 80), title: clean(j.title, 80), current: j.current, sort: i })).filter((j) => j.company && j.title);
+  const jobs = p.jobs.slice(0, 15).map((j, i) => ({ id: newId(), tenantId: tid, memberId: member.id, company: clean(j.company, 80), title: clean(j.title, 80), current: j.current,
+    industry: clean(j.industry, 60) || null, start: monthDate(j.start), end: monthDate(j.end), sort: i })).filter((j) => j.company && j.title);
   if (jobs.length) await tx.job.createMany({ data: jobs });
   await tx.education.deleteMany({ where: { tenantId: tid, memberId: member.id } });
   const edu = p.education.slice(0, 8).map((e, i) => ({ id: newId(), tenantId: tid, memberId: member.id, institution: clean(e.inst, 120), degree: clean(e.deg, 120) || null,
@@ -86,6 +123,14 @@ export async function saveProfile(tx: Tx, tid: string, member: { id: string; ext
     const v = clean(p.contacts[k], 120);
     if (v) await tx.contact.upsert({ where: { memberId_kind: { memberId: member.id, kind: k } }, create: { id: newId(), tenantId: tid, memberId: member.id, kind: k, value: v }, update: { value: v } });
     else await tx.contact.deleteMany({ where: { tenantId: tid, memberId: member.id, kind: k } });
+  }
+  if (p.expertise) {
+    const labels = [...new Set(p.expertise.map((e) => clean(e, 40)).filter(Boolean))].slice(0, 5);
+    await tx.memberExpertise.deleteMany({ where: { tenantId: tid, memberId: member.id } });
+    for (const label of labels) {
+      const e = await tx.expertise.upsert({ where: { tenantId_label: { tenantId: tid, label } }, create: { id: newId(), tenantId: tid, label }, update: {} });
+      await tx.memberExpertise.create({ data: { memberId: member.id, expertiseId: e.id, tenantId: tid } });
+    }
   }
   await tx.auditLog.create({ data: { id: newId(), tenantId: tid, actorId: userId, action: "profile.update", target: "member:" + member.id } });
 }
