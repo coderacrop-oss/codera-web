@@ -193,6 +193,35 @@ try {
   await step(p, "สมาชิกทั่วไปเปิดใบเสร็จของคนอื่นไม่ได้", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/slip/x"); await x.arrayBuffer(); return x.status; }); return r === 403 || "เปิดสลิปได้"; });
   await p.context().close();
 
+  // Personal links (one per member ID) and picking a community by org code.
+  let links = [];
+  const logo = (name) => async (p) => (await p.textContent(".logo, .alog")).includes(name) || `โลโก้ไม่ใช่ ${name}`;
+  const testLogin = async (p, sub) => { await p.fill(".test-login [name=email]", `${sub}@example.com`); await p.fill(".test-login [name=sub]", sub); await p.fill(".test-login [name=name]", "ทดสอบ " + sub); await Promise.all([p.waitForURL((u) => !u.pathname.startsWith("/login")), p.click(".test-login button")]); };
+  const joinWith = async (p, sid) => { await p.fill("[name=fn]", "ลิงก์"); await p.fill("[name=ln]", "ทดสอบ"); await p.fill("[name=sid]", sid); await p.check("[name=accept]"); await p.click("form button.pri"); };
+  p = await as("owner");
+  await step(p, "ผู้ดูแลสร้างลิงก์ส่วนตัวจากไฟล์รายชื่อ", async (p) => { await p.goto(`${BASE}/admin/io`); await p.setInputFiles("#linkfile", { name: "roster.csv", mimeType: "text/csv", buffer: Buffer.from("ชื่อ,รหัส,รุ่น\nลิงก์ ทดสอบ,LINK77,30\nอีกคน,LINK78,31\n") }); await p.waitForSelector("a[download]");
+    const csv = await p.evaluate(async () => (await fetch(document.querySelector("a[download]").href)).text()); links = csv.match(/http\S+\/i\/[^,\s"]+/g) || []; },
+    async () => (links.length === 2 && links.every((l) => l.startsWith(`${BASE}/i/`))) || `ได้ลิงก์ ${links.length} ลิงก์`);
+  await p.context().close();
+  p = await as(null);
+  await step(p, "เปิดลิงก์ส่วนตัว ล็อกอินแล้วกลับมาหน้าสมัคร", async (p) => { await p.goto(links[0]); await testLogin(p, "link77"); }, all(at("/join"), sees("ลิงก์ส่วนตัว"), async (p) => (await p.locator("select[name=gen]").count()) === 0 || "ยังให้เลือกรุ่น"));
+  await step(p, "ลิงก์ส่วนตัว ใส่รหัสของคนอื่นถูกกัน", async (p) => { await joinWith(p, "LINK78"); await p.waitForSelector("p.err"); }, sees("รหัสไม่ตรงกับลิงก์นี้"));
+  await step(p, "ลิงก์ส่วนตัว ใส่รหัสตัวเองเข้าใช้ได้ทันที", async (p) => { await Promise.all([p.waitForURL((u) => u.pathname === "/"), joinWith(p, "LINK77")]); }, all(at("/"), async (p) => (await p.locator(".nav").count()) === 1 || "ยังไม่ได้เป็นสมาชิก"));
+  await p.context().close();
+  p = await as(null);
+  await step(p, "ลิงก์ที่ใช้แล้ว คนอื่นใช้ซ้ำไม่ได้", async (p) => { await p.goto(links[0]); await testLogin(p, "link99"); await joinWith(p, "LINK77"); await p.waitForSelector("p.err"); }, sees("มีคนใช้สมัครแล้ว"));
+  await step(p, "ลิงก์ที่ถูกแก้ไขใช้ไม่ได้", (p) => p.goto(links[1].replace(".31.", ".32.")), all(at("/start"), sees("ลิงก์นี้หมดอายุ")));
+  await p.context().close();
+  p = await as(null);
+  await step(p, "รหัสองค์กรผิดถูกกัน", async (p) => { await p.goto(`${BASE}/start`); await p.fill("#org-code", "NOPE"); await p.click("form button.pri"); await p.waitForSelector("p.err"); }, sees("ไม่พบรหัสองค์กร"));
+  await step(p, "ใส่รหัสองค์กรแล้วไปหน้าเข้าสู่ระบบของ community นั้น", async (p) => { await p.fill("#org-code", "cscu"); await Promise.all([p.waitForURL((u) => u.pathname !== "/start"), p.click("form button.pri")]); await p.goto(`${BASE}/login`); }, all(logo("CSCU Alumni"), sees("CSCU")));
+  await p.context().close();
+  p = await as("mem30");
+  await step(p, "คนเดียวอยู่หลาย community เห็นครบในรายการ", (p) => p.goto(`${BASE}/start`), all(sees("Demo Alumni"), sees("CSCU Alumni")));
+  await step(p, "สลับไป community อื่นจากรายการ", (p) => Promise.all([p.waitForURL((u) => u.pathname === "/"), p.locator("form", { hasText: "CSCU Alumni" }).locator("button").click()]), logo("CSCU Alumni"));
+  await step(p, "สลับกลับมา", async (p) => { await p.goto(`${BASE}/start`); await Promise.all([p.waitForURL((u) => u.pathname === "/"), p.locator("form", { hasText: "Demo Alumni" }).locator("button").click()]); }, logo("Demo Alumni"));
+  await p.context().close();
+
   p = await as("mem31", { width: 390, height: 844 });
   await step(p, "มือถือ ทำเนียบ", (p) => p.goto(`${BASE}/directory`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
   await step(p, "มือถือ โปรไฟล์ของฉัน", (p) => p.goto(`${BASE}/`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");

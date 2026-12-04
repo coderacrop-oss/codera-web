@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { TenantConfig } from "../config/schema";
 import { currentTenant, requestHost } from "../lib/tenant";
-import { tenantIdForHost, withTenant } from "../lib/db";
+import { tenantIdForHost, tenantIdForSlug, withTenant } from "../lib/db";
+import { tenantForHost } from "../config/registry";
 import { currentUser, type AuthUser } from "./auth";
 import { genOf, isOwner, leadGens, TERMS_VER, type Role } from "./rules";
 
@@ -19,8 +20,10 @@ export type Ctx = {
 };
 
 export const tenantDbId = cache(async (): Promise<string> => {
+  const cfg = await currentTenant();
   const host = await requestHost();
-  const tid = await tenantIdForHost(host);
+  // The host's own tenant when it matches the one picked; otherwise the picked one by slug.
+  const tid = tenantForHost(host)?.slug === cfg.slug ? await tenantIdForHost(host) : await tenantIdForSlug(cfg.slug);
   if (!tid) notFound();
   return tid;
 });

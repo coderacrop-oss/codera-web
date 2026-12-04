@@ -10,15 +10,21 @@ import { NavLinks, TabBar, type NavItem } from "@/components/nav";
 import { Ic, Logo } from "@/components/icons";
 import { avatarOf } from "@/server/members";
 
+const Fonts = () => <>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Anuphan:wght@400;500;600&family=IBM+Plex+Mono:wght@500;700&display=swap" />
+</>;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tenantOrNull();
-  if (!t) return { title: "ไม่พบระบบ", robots: { index: false } };
+  if (!t) return { title: "Alumni Community", robots: { index: false } };
   return { title: { default: t.brand.short, template: `%s · ${t.brand.short}` }, robots: { index: false } };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const t = await tenantOrNull();
-  if (!t) return <html lang="th"><body><main>{children}</main></body></html>;
+  if (!t) return <html lang="th"><head><Fonts /></head><body><main>{children}</main><footer className="foot"><Link href="/terms">เงื่อนไขการใช้งาน</Link> · <Link href="/privacy">นโยบายความเป็นส่วนตัว</Link></footer></body></html>;
   const w = allTerms(t);
   const c = process.env.DATABASE_URL ? await getCtx().catch(() => null) : null;
   const member = !!(c?.member && c.user?.status === "ACTIVE" && c.termsOk);
@@ -32,11 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   ] : null;
   return (
     <html lang="th">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Anuphan:wght@400;500;600&family=IBM+Plex+Mono:wght@500;700&display=swap" />
-      </head>
+      <head><Fonts /></head>
       <body>
         {member ? <>
           <header className="top">
