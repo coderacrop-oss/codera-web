@@ -29,9 +29,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Link href="/" className="brand">{t.brand.short}</Link>
           {member && <>
             <Link href="/directory">{w.members}</Link>
+            {t.features.businessProfile && <Link href="/business">{w.business}</Link>}
+            {t.features.orgChart && <Link href="/org">แผนผัง{w.cohort}</Link>}
+            {t.features.donation && <Link href="/donate">{w.donate}</Link>}
             <Link href={`/m/${c!.member!.id}`}>โปรไฟล์ของฉัน</Link>
             <Link href="/settings/privacy">ความเป็นส่วนตัว</Link>
-            {(c!.owner || c!.leads.length > 0) && <Link href="/admin/approvals">ผู้ดูแล</Link>}
+            {(c!.owner || c!.leads.length > 0) && <Link href="/admin">ผู้ดูแล</Link>}
           </>}
           {c?.auth
             ? <form action="/logout" method="post"><button className="btn ghost sm">ออกจากระบบ</button></form>

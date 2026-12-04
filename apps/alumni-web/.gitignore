@@ -7,3 +7,5 @@ src/generated
 .local-db
 .e2e-db
 e2e-shots
+.local-files
+.e2e-files

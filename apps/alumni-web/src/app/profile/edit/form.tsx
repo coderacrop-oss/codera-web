@@ -1,12 +1,13 @@
 "use client";
 import { useActionState } from "react";
 import type { Field } from "@/config/schema";
-import { saveProfileAction, type SaveState } from "./actions";
+import { avatarAction, saveProfileAction, type SaveState } from "./actions";
+import { Avatar } from "@/components/avatar";
 
 const INPUT: Record<string, string> = { number: "number", date: "date", url: "url", phone: "tel" };
-type Props = { init: Record<string, string>; fields: Field[]; contacts: [string, string][]; jobRows: number };
+type Props = { init: Record<string, string>; fields: Field[]; contacts: [string, string][]; jobRows: number; eduRows: number };
 
-export function ProfileForm({ init, fields, contacts, jobRows }: Props) {
+export function ProfileForm({ init, fields, contacts, jobRows, eduRows }: Props) {
   const [s, act, pending] = useActionState<SaveState, FormData>(saveProfileAction, {});
   const v = (k: string) => s.values?.[k] ?? init[k] ?? "";
   const err = (k: string) => s.errors?.[k] && <span className="err" id={k + "-e"}>{s.errors[k]}</span>;
@@ -28,6 +29,11 @@ export function ProfileForm({ init, fields, contacts, jobRows }: Props) {
             <label className="check"><input type="checkbox" name={`job_current_${i}`} defaultChecked={v(`job_current_${i}`) === "on"} /> ปัจจุบัน</label></div>
         ))}
       </section>
+      <section className="card stack"><h2>การศึกษา</h2>
+        {Array.from({ length: eduRows }, (_, i) => (
+          <div className="grid3" key={i}>{inp(`edu_inst_${i}`, `สถาบัน ${i + 1}`, { maxLength: 120 })}{inp(`edu_deg_${i}`, "วุฒิและสาขา", { maxLength: 120 })}{inp(`edu_end_${i}`, "ปีที่จบ (พ.ศ.)", { inputMode: "numeric", maxLength: 4, size: 6 })}</div>
+        ))}
+      </section>
       <section className="card stack"><h2>ช่องทางติดต่อ</h2><p className="muted sm">เลือกว่าใครเห็นแต่ละช่องได้ที่หน้า ความเป็นส่วนตัว ค่าเริ่มต้นคือเห็นเฉพาะรุ่นเดียวกัน</p>
         <div className="grid2">{contacts.map(([k, label]) => <div key={k}>{inp("ct_" + k, label, { maxLength: 120, type: k === "email" ? "email" : k === "phone" ? "tel" : "text" })}</div>)}</div>
       </section>
@@ -43,6 +49,22 @@ export function ProfileForm({ init, fields, contacts, jobRows }: Props) {
         })}
       </section>}
       <div className="row savebar"><button className="btn pri" disabled={pending}>{pending ? "กำลังบันทึก…" : "บันทึก"}</button></div>
+    </form>
+  );
+}
+
+export function PhotoForm({ name, src, hasUpload }: { name: string; src: string | null; hasUpload: boolean }) {
+  const [s, act, pending] = useActionState<SaveState, FormData>(avatarAction, {});
+  return (
+    <form action={act} className="card me" encType="multipart/form-data">
+      <Avatar name={name} src={src} size={72} />
+      <div className="stack">
+        <label htmlFor="photo">รูปโปรไฟล์<span className="hint">JPG PNG หรือ WebP ไม่เกิน 5 MB</span>
+          <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby={s.errors?.photo ? "photo-e" : undefined} /></label>
+        {s.errors?.photo && <span className="err" id="photo-e" role="alert">{s.errors.photo}</span>}
+        <div className="row"><button className="btn pri sm" disabled={pending}>{pending ? "กำลังอัปโหลด…" : "อัปโหลดรูป"}</button>
+          {hasUpload && <button className="btn ghost sm" name="remove" value="1" disabled={pending}>ลบรูป</button>}</div>
+      </div>
     </form>
   );
 }

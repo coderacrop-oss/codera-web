@@ -10,9 +10,10 @@ const { chromium } = require("playwright");
 
 const OUT = process.argv[2] || "e2e-shots";
 const PORT = 3190, BASE = `http://demo-school.localhost:${PORT}`;
-const env = { ...process.env, DATABASE_URL: "pglite:.e2e-db", ALUMNI_TEST_AUTH: "1", NODE_ENV: "production" };
+const env = { ...process.env, DATABASE_URL: "pglite:.e2e-db", STORAGE_DIR: ".e2e-files", STORAGE_URL: "", RESEND_API_KEY: "", ALUMNI_TEST_AUTH: "1", NODE_ENV: "production" };
 mkdirSync(OUT, { recursive: true });
 rmSync(".e2e-db", { recursive: true, force: true });
+rmSync(".e2e-files", { recursive: true, force: true });
 execFileSync("npx", ["tsx", "scripts/local-seed.ts"], { env, stdio: "inherit" });
 const srv = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { env, stdio: ["ignore", "pipe", "pipe"], detached: true });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
@@ -41,7 +42,7 @@ async function as(sub, vp = { width: 1280, height: 900 }) {
 async function step(p, name, act, check) {
   n++;
   let ok = true, note = "";
-  try { await act(p); await p.waitForLoadState("networkidle"); const c = await check(p); if (c !== true) { ok = false; note = String(c); } }
+  try { await act(p); await p.waitForLoadState("networkidle"); await p.waitForTimeout(300); const c = await check(p); if (c !== true) { ok = false; note = String(c); } }
   catch (e) { ok = false; note = e.message.split("\n")[0]; }
   if (p.errs.length) { ok = false; note += " JS: " + p.errs.join("; "); p.errs = []; }
   const file = `${String(n).padStart(2, "0")}-${name.replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")}.png`;
@@ -53,6 +54,7 @@ const at = (path) => (p) => new URL(p.url()).pathname === path || `อยู่�
 const sees = (s) => async (p) => (await p.textContent("main")).includes(s) || `ไม่เห็น "${s}"`;
 const notSees = (s) => async (p) => !(await p.textContent("main")).includes(s) || `เห็น "${s}" ทั้งที่ไม่ควร`;
 const all = (...fs) => async (p) => { for (const f of fs) { const r = await f(p); if (r !== true) return r; } return true; };
+const posted = (p) => p.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(BASE));
 const profileOf = async (p, name) => { await p.goto(`${BASE}/directory?q=${encodeURIComponent(name)}`); await Promise.all([p.waitForURL(/\/m\//), p.click(".person")]); };
 
 try {
@@ -119,9 +121,83 @@ try {
   await step(p, "คนที่ลบบัญชีแล้วไม่อยู่ในทำเนียบ", (p) => p.goto(`${BASE}/directory?gen=32`), sees("พบ 0 คน"));
   await p.context().close();
 
+  // ---------- photos, education, businesses ----------
+  p = await as("mem31");
+  const png = await p.screenshot({ type: "png", clip: { x: 0, y: 0, width: 80, height: 80 } });
+  await step(p, "อัปโหลดไฟล์ที่ไม่ใช่รูปถูกกัน", async (p) => { await p.goto(`${BASE}/profile/edit`); await p.setInputFiles("#photo", { name: "x.png", mimeType: "image/png", buffer: Buffer.from("not an image at all, just text pretending to be a png file............................................................") }); await p.click('button:has-text("อัปโหลดรูป")'); await p.waitForSelector("#photo-e"); },
+    sees("รองรับเฉพาะรูป JPG PNG หรือ WebP"));
+  await step(p, "อัปโหลดรูปโปรไฟล์", async (p) => { await p.setInputFiles("#photo", { name: "me.png", mimeType: "image/png", buffer: png }); await Promise.all([p.waitForURL(/photo=1/), p.click('button:has-text("อัปโหลดรูป")')]); },
+    async (p) => { const src = await p.getAttribute(".me img.av", "src"); if (!src) return "ไม่เห็นรูป"; const ok = await p.evaluate(async (u) => { const x = await fetch(u); await x.arrayBuffer(); return x.headers.get("content-type"); }, src); return ok === "image/png" || `รูปโหลดไม่ได้ ${ok}`; });
+  await step(p, "ปีที่จบการศึกษาผิดรูปแบบถูกกัน", async (p) => { await p.fill("[name=edu_inst_0]", "จุฬาลงกรณ์มหาวิทยาลัย"); await p.fill("[name=edu_deg_0]", "แพทยศาสตรบัณฑิต"); await p.fill("[name=edu_end_0]", "ปี"); await p.click(".savebar button"); await p.waitForSelector("#edu_end_0-e"); }, sees("ตัวเลข 4 หลัก"));
+  await step(p, "บันทึกประวัติการศึกษา", async (p) => { await p.fill("[name=edu_end_0]", "2560"); await Promise.all([p.waitForURL(/\/m\//), p.click(".savebar button")]); }, all(sees("จุฬาลงกรณ์มหาวิทยาลัย"), sees("2560")));
+  await step(p, "หน้าธุรกิจ เห็นธุรกิจที่เปิดให้ทุกคน", (p) => p.goto(`${BASE}/business`), all(sees("ร้านกาแฟรักเรียน"), sees("คลินิกหมอกมลา")));
+  await step(p, "ค้นหาธุรกิจตามหมวด", (p) => p.goto(`${BASE}/business?cat=${encodeURIComponent("สุขภาพ")}`), all(sees("คลินิกหมอกมลา"), notSees("ร้านกาแฟรักเรียน")));
+  await step(p, "เพิ่มธุรกิจ ไม่ใส่หมวดถูกกัน", async (p) => { await p.goto(`${BASE}/business/mine`); await p.fill("#new-name", "ร้านดอกไม้กมลา"); await p.evaluate(() => document.querySelector("#new-cat").removeAttribute("required")); await p.click('button:has-text("เพิ่มธุรกิจ")'); await p.waitForSelector("p.err"); }, sees("ใส่ชื่อธุรกิจและหมวด"));
+  await step(p, "เพิ่มธุรกิจใหม่", async (p) => { await p.fill("#new-name", "ร้านดอกไม้กมลา"); await p.fill("#new-cat", "ของขวัญ"); await p.fill("#new-web", "https://flowers.example.com"); await Promise.all([posted(p), p.click('button:has-text("เพิ่มธุรกิจ")')]); }, sees("บันทึกธุรกิจแล้ว"));
+  await step(p, "อัปโหลดรูปธุรกิจ", async (p) => { const sec = p.locator("section", { hasText: "ร้านดอกไม้กมลา" }).first(); await sec.locator("input[name=photo]").first().setInputFiles({ name: "shop.png", mimeType: "image/png", buffer: png }); await Promise.all([posted(p), sec.locator(".slot button").first().click()]); await p.waitForSelector("p.ok:has-text('อัปโหลดรูปแล้ว')"); },
+    async (p) => (await p.locator("section", { hasText: "ร้านดอกไม้กมลา" }).first().locator(".slot img").count()) === 1 || "ไม่เห็นรูป");
+  await step(p, "ตั้งธุรกิจให้เห็นเฉพาะรุ่นเดียวกัน", async (p) => { const sec = p.locator("section", { hasText: "คลินิกหมอกมลา" }).first(); await sec.locator("select[name=visibility]").selectOption("SAME_UNIT"); await Promise.all([posted(p), sec.locator("button:has-text('บันทึก')").click()]); },
+    async (p) => (await p.locator("section", { hasText: "คลินิกหมอกมลา" }).first().locator("select[name=visibility]").inputValue()) === "SAME_UNIT" || "ไม่ถูกบันทึก");
+  await step(p, "ค้นหาสมาชิกแล้วเชิญเข้าทีม", async (p) => { const sec = p.locator("section", { hasText: "ร้านดอกไม้กมลา" }).first(); await sec.locator("input[name=q]").fill("อนันต์"); await Promise.all([p.waitForURL(/team=/), sec.locator("text=ค้นหา").click()]);
+    const s2 = p.locator("section", { hasText: "ร้านดอกไม้กมลา" }).first(); await s2.locator("input[name=role]").first().fill("หุ้นส่วน"); await Promise.all([posted(p), s2.locator("text=เพิ่มในทีม").first().click()]); }, sees("รอยืนยัน"));
+  await p.context().close();
+
+  p = await as("mem30");
+  await step(p, "ต่างรุ่นไม่เห็นธุรกิจที่ตั้งเฉพาะรุ่น", (p) => p.goto(`${BASE}/business`), all(notSees("คลินิกหมอกมลา"), sees("ร้านดอกไม้กมลา"), sees("หุ้นส่วน")));
+  await step(p, "ยืนยันคำเชิญเข้าทีมธุรกิจ", (p) => Promise.all([posted(p), p.click(".invite button[value='1']")]), sees("ยืนยันแล้ว"));
+  await step(p, "ธุรกิจที่อยู่ในทีมขึ้นในโปรไฟล์", (p) => profileOf(p, "อนันต์"), all(sees("ร้านกาแฟรักเรียน"), sees("ร้านดอกไม้กมลา"), sees("เป็นหุ้นส่วน")));
+
+  // ---------- donation by a member ----------
+  await step(p, "บริจาค เลขผู้เสียภาษีไม่ครบถูกกัน", async (p) => { await p.goto(`${BASE}/donate`); await p.click("summary"); await p.fill("[name=amount]", "1500"); await p.check("[name=wantsTax]"); await p.fill("[name=taxId]", "123"); await p.click(".pledge button.pri"); await p.waitForSelector("p.err"); }, sees("13 หลัก"));
+  await step(p, "บริจาคพร้อมสลิป", async (p) => { await p.click("summary"); await p.fill("[name=amount]", "1500"); await p.check("[name=wantsTax]"); await p.fill("[name=taxId]", "1234567890123"); await p.check("[name=method][value=transfer]");
+    await p.setInputFiles("[name=slip]", { name: "slip.png", mimeType: "image/png", buffer: png }); await Promise.all([posted(p), p.click(".pledge button.pri")]); }, all(sees("ขอบคุณที่ร่วมสนับสนุน"), sees("รอตรวจยอด")));
+  await p.context().close();
+
+  // ---------- owner: org chart, leaders, members, import/export, broadcast, donations ----------
+  p = await as("owner");
+  await step(p, "แผนผังรุ่นเห็นประธานรุ่น", (p) => p.goto(`${BASE}/org`), all(sees("วิภา สายสุข"), sees("ยังไม่มีตัวแทนรุ่น")));
+  await step(p, "ตั้งประธานรุ่น", async (p) => { await p.goto(`${BASE}/org/30`); const row = p.locator(".person-row", { hasText: "อนันต์" }); await Promise.all([posted(p), row.locator("button").click()]); },
+    async (p) => (await p.locator(".person-row", { hasText: "อนันต์" }).textContent()).includes("ถอน") || "ปุ่มไม่เปลี่ยน");
+  await step(p, "สร้างรหัสเชิญเข้ารุ่น", (p) => Promise.all([p.waitForURL(/code=/), p.click('button:has-text("สร้างรหัสเชิญ")')]), async (p) => /DE30-[A-Z0-9]{4}/.test(await p.textContent(".code")) || "ไม่เห็นรหัส");
+  await step(p, "ระงับสมาชิก", async (p) => { await p.goto(`${BASE}/admin/members?q=${encodeURIComponent("ธนา")}`); await Promise.all([posted(p), p.click(".admin-row button[value=suspend]")]); }, sees("ระงับ"));
+  await step(p, "เปิดใช้สมาชิกอีกครั้ง", (p) => Promise.all([posted(p), p.click(".admin-row button[value=activate]")]), async (p) => (await p.locator(".admin-row button[value=suspend]").count()) === 1 || "ยังถูกระงับ");
+  await step(p, "นำเข้ารายชื่อ ส่งเฉพาะค่าแฮช", async (p) => { await p.goto(`${BASE}/admin/io`); const sent = []; p.on("request", (r) => { if (r.method() === "POST") sent.push(r.postData() || ""); });
+    await p.setInputFiles("#roster", { name: "roster.csv", mimeType: "text/csv", buffer: Buffer.from("รหัส,รุ่น\nDEMO40,40\nDEMO41,40\n") }); await p.waitForSelector("p.ok:has-text('เพิ่มใหม่')"); p.sentRoster = sent; },
+    async (p) => (await p.textContent("p.ok")).includes("เพิ่มใหม่ 2") && !p.sentRoster.some((b) => b.includes("DEMO40")) || "ไม่ได้นำเข้าหรือส่งรหัสจริงออกไป");
+  await step(p, "ส่งออกรายชื่อเป็น CSV", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/export?gen=30"); const u = new Uint8Array(await x.clone().arrayBuffer()); return { t: x.headers.get("content-type"), bom: u[0] === 0xef && u[1] === 0xbb && u[2] === 0xbf, b: await x.text() }; });
+    return (r.t.startsWith("text/csv") && r.bom && r.b.includes("อนันต์") && !r.b.includes("วิภา")) || "ไฟล์ไม่ถูก " + r.b.slice(0, 80); });
+  await step(p, "บรอดแคสต์ ไม่ใส่หัวข้อถูกกัน", async (p) => { await p.goto(`${BASE}/admin/broadcast`); await p.evaluate(() => document.querySelectorAll("[required]").forEach((e) => e.removeAttribute("required"))); await p.click("form .btn.pri"); await p.waitForSelector("p.err"); }, sees("ใส่หัวข้อและข้อความ"));
+  await step(p, "ส่งบรอดแคสต์ถึงรุ่น 30", async (p) => { await p.fill("#subject", "งานคืนสู่เหย้า 2570"); await p.fill("#body", "เชิญ{ชื่อ}ร่วมงานคืนสู่เหย้า"); await p.click(".gens label:has(input[value='30'])"); await p.check("[name=ch][value='อีเมล']");
+    await Promise.all([posted(p), p.click("form .btn.pri")]); }, all(sees("ส่งถึง"), sees("งานคืนสู่เหย้า 2570")));
+  await step(p, "ยืนยันยอดบริจาคและออกใบเสร็จ", async (p) => { await p.goto(`${BASE}/admin/donations`); const row = p.locator(".pay", { hasText: "1,500" });
+    const slip = await row.locator("a", { hasText: "ดูสลิป" }).getAttribute("href"); p.slipType = await p.evaluate(async (u) => { const x = await fetch(u); await x.arrayBuffer(); return x.headers.get("content-type"); }, slip);
+    await Promise.all([posted(p), row.locator("button").click()]); }, all(sees("DN-"), async (p) => p.slipType === "image/png" || "เปิดสลิปไม่ได้"));
+  await step(p, "ใบเสร็จเป็น PDF", async () => {}, async (p) => { const href = await p.locator(".pay", { hasText: "1,500" }).locator("a", { hasText: "PDF" }).getAttribute("href");
+    const r = await p.evaluate(async (u) => { const x = await fetch(u); const b = new Uint8Array(await x.arrayBuffer()); return { t: x.headers.get("content-type"), n: b.length, h: String.fromCharCode(...b.slice(0, 5)) }; }, href);
+    return (r.t === "application/pdf" && r.h === "%PDF-" && r.n > 2000) || "ไม่ใช่ PDF " + JSON.stringify(r); });
+  await step(p, "บันทึกส่ง e-Donation", (p) => Promise.all([posted(p), p.click('button:has-text("บันทึกว่าส่ง e-Donation แล้ว")')]), sees("ส่ง e-Donation แล้ว"));
+  await step(p, "สร้างแคมเปญใหม่", async (p) => { await p.fill("#cp-name", "ปรับปรุงห้องสมุด"); await p.fill("#cp-goal", "200000"); await p.fill("#cp-end", "2027-06-30"); await Promise.all([posted(p), p.click('button:has-text("สร้างแคมเปญ")')]); }, sees("ปรับปรุงห้องสมุด"));
+  await p.context().close();
+
+  p = await as("mem30");
+  await step(p, "สมาชิกรุ่น 30 เห็นข่าวในหน้าแรก", (p) => p.goto(`${BASE}/`), sees("งานคืนสู่เหย้า 2570"));
+  await step(p, "ผู้บริจาคดาวน์โหลดใบเสร็จของตัวเองได้", (p) => p.goto(`${BASE}/donate`), async (p) => { const a = p.locator("a", { hasText: "ใบเสร็จ DN-" }); if (!(await a.count())) return "ไม่เห็นใบเสร็จ";
+    const t = await p.evaluate(async (u) => { const x = await fetch(u); await x.arrayBuffer(); return x.headers.get("content-type"); }, await a.getAttribute("href")); return t === "application/pdf" || "เปิดไม่ได้ " + t; });
+  await step(p, "ประธานรุ่นที่เพิ่งตั้งเห็นเมนูผู้ดูแล", (p) => p.goto(`${BASE}/admin`), all(at("/admin"), sees("อนุมัติสมาชิก"), notSees("นำเข้าและส่งออก")));
+  await p.context().close();
+
+  p = await as("mem31");
+  await step(p, "สมาชิกต่างรุ่นไม่เห็นข่าวที่ส่งถึงรุ่น 30", (p) => p.goto(`${BASE}/`), notSees("งานคืนสู่เหย้า 2570"));
+  await step(p, "สมาชิกทั่วไปเข้าหน้าผู้ดูแลไม่ได้", (p) => p.goto(`${BASE}/admin/members`), at("/"));
+  await step(p, "สมาชิกทั่วไปส่งออกรายชื่อไม่ได้", async () => {}, async (p) => (await p.evaluate(async () => { const x = await fetch("/api/export"); await x.arrayBuffer(); return x.status; })) === 403 || "ส่งออกได้");
+  await step(p, "สมาชิกทั่วไปเปิดใบเสร็จของคนอื่นไม่ได้", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/slip/x"); await x.arrayBuffer(); return x.status; }); return r === 403 || "เปิดสลิปได้"; });
+  await p.context().close();
+
   p = await as("mem31", { width: 390, height: 844 });
   await step(p, "มือถือ ทำเนียบ", (p) => p.goto(`${BASE}/directory`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
   await step(p, "มือถือ โปรไฟล์ของฉัน", (p) => p.goto(`${BASE}/`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
+  await step(p, "มือถือ ธุรกิจ", (p) => p.goto(`${BASE}/business`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
+  await step(p, "มือถือ บริจาค", (p) => p.goto(`${BASE}/donate`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
   await step(p, "มือถือ ความเป็นส่วนตัว", (p) => p.goto(`${BASE}/settings/privacy`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
   await p.context().close();
 } finally {
@@ -130,6 +206,7 @@ try {
   writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 1));
   if (results.some((r) => !r.ok)) writeFileSync(`${OUT}/server.log`, log);
   rmSync(".e2e-db", { recursive: true, force: true });
+  rmSync(".e2e-files", { recursive: true, force: true });
   const ok = results.filter((r) => r.ok).length;
   console.log(`\n${ok}/${results.length} ผ่าน`);
   process.exit(ok === results.length ? 0 : 1);

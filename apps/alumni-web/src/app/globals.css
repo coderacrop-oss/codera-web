@@ -62,3 +62,28 @@ ul.cards,.list-plain{list-style:none;margin:0;padding:0}
 .danger-box{border:1px solid var(--bad);border-radius:12px;padding:16px}
 .savebar{position:sticky;bottom:0;padding:12px 0;background:var(--canvas)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+h3{font:600 16px/1.3 Kanit,sans-serif;margin:0}
+.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.stack-sm{display:grid;gap:8px}.stack-sm>*{margin:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:14px;color:var(--muted);padding:0;margin-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bizgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.biz{display:grid;gap:12px;margin:0;align-content:start}
+.biz-imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.biz-imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.slots{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.slot{display:grid;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:10px;align-content:start}
+.slot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.slot input[type=file]{font-size:13px;min-height:auto;padding:6px;width:100%;min-width:0}
+.invite{margin:0;border-color:var(--pri)}
+.gen{display:grid;gap:4px;margin:0;height:100%;text-decoration:none;color:var(--ink)}.gen.mine{border-color:var(--pri)}
+.gen-n{font:600 32px/1 Kanit,sans-serif;color:var(--pri)}.leads{display:grid;gap:4px;margin-top:6px}
+.person-row{margin:0;justify-content:space-between}.person-row>a{text-decoration:none;color:var(--ink)}
+.tile{display:grid;gap:4px;margin:0;height:100%;text-decoration:none;color:var(--ink)}.tile:hover,.gen:hover{border-color:var(--pri)}
+.admin-row{margin:0}.admin-row select{min-height:36px;padding:4px 8px}
+.gens{display:flex;flex-wrap:wrap;gap:6px}.gens .chip{padding:6px 12px}
+.gens .chip:has(input:checked){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,transparent)}
+.progress{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.progress span{display:block;height:100%;background:var(--pri)}
+details>summary{list-style:none;width:max-content}details>summary::-webkit-details-marker{display:none}
+details[open]>summary{margin-bottom:14px}
+.pay{margin:0;flex-wrap:wrap}.news{margin:0}
+.code b{font:600 22px ui-monospace,monospace;letter-spacing:.04em}
+code{font-family:ui-monospace,monospace}

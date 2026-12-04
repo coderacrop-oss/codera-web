@@ -4,13 +4,17 @@
 import type { Tx } from "../lib/db";
 import { newId } from "../lib/db";
 import type { Ctx } from "./context";
+import { publicUrl } from "./storage";
 import { asVis, canSee, clean, CONTACT_KINDS, genOf, isOwner, type Visibility } from "./rules";
 
 export const JOB_ROWS = 3;
+export const EDU_ROWS = 3;
 type Viewer = Pick<Ctx, "roles" | "gen"> & { memberId: string };
 type Json = Record<string, unknown>;
 const ex = (m: { extra: unknown }) => (m.extra || {}) as Json;
 export const memberGen = (m: { extra: unknown }) => Number(ex(m).gen) || null;
+/** Uploaded photo first, then the Google profile picture. */
+export const avatarOf = (m: { extra: unknown; avatarKey?: string | null }) => publicUrl(m.avatarKey) || (ex(m).avatar as string) || null;
 
 export type Card = { id: string; name: string; nick: string | null; headline: string | null; city: string | null; gen: number | null; avatar: string | null };
 
@@ -23,10 +27,10 @@ export async function searchMembers(tx: Tx, tid: string, q: string, gen: number 
     AND: words.map((w) => ({ OR: ["firstName", "lastName", "nickname", "headline", "city"].map((k) => ({ [k]: { contains: w, mode: "insensitive" as const } })) })),
   };
   const [rows, total] = await Promise.all([
-    tx.member.findMany({ where, select: { id: true, firstName: true, lastName: true, nickname: true, headline: true, city: true, extra: true }, orderBy: [{ firstName: "asc" }, { lastName: "asc" }], take: 48, skip: page * 48 }),
+    tx.member.findMany({ where, select: { id: true, firstName: true, lastName: true, nickname: true, headline: true, city: true, extra: true, avatarKey: true }, orderBy: [{ firstName: "asc" }, { lastName: "asc" }], take: 48, skip: page * 48 }),
     tx.member.count({ where }),
   ]);
-  return { total, items: rows.map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}`, nick: m.nickname, headline: m.headline, city: m.city, gen: memberGen(m), avatar: (ex(m).avatar as string) || null })) };
+  return { total, items: rows.map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}`, nick: m.nickname, headline: m.headline, city: m.city, gen: memberGen(m), avatar: avatarOf(m) })) };
 }
 
 export type Profile = {
@@ -50,7 +54,7 @@ export async function loadProfile(tx: Tx, tid: string, id: string, viewer: Viewe
   const contacts = m.contacts.filter((c) => (see(c.visibility) ? true : (hidden++, false))).map((c) => ({ kind: c.kind, value: c.value }));
   const x = ex(m);
   return {
-    id: m.id, self, name: `${m.firstName} ${m.lastName}`, nick: m.nickname, headline: m.headline, city: m.city, gen: g, avatar: (x.avatar as string) || null,
+    id: m.id, self, name: `${m.firstName} ${m.lastName}`, nick: m.nickname, headline: m.headline, city: m.city, gen: g, avatar: avatarOf(m),
     about: gate(vis.about ?? "PUBLIC_MEMBERS", m.about, null),
     jobs: gate(vis.jobs ?? "PUBLIC_MEMBERS", m.jobs.map((j) => ({ company: j.company, title: j.title, current: j.current })), []),
     education: m.educations.map((e) => ({ institution: e.institution, degree: e.degree, endYear: e.endYear })),
@@ -61,6 +65,7 @@ export async function loadProfile(tx: Tx, tid: string, id: string, viewer: Viewe
 export type ProfileInput = {
   fn: string; ln: string; nick: string; headline: string; city: string; about: string;
   jobs: { company: string; title: string; current: boolean }[]; contacts: Record<string, string>; extra: Json;
+  education: { inst: string; deg: string; end: string }[];
 };
 
 /** Save your own profile. Custom fields are already validated against the tenant config. */
@@ -73,6 +78,10 @@ export async function saveProfile(tx: Tx, tid: string, member: { id: string; ext
   await tx.job.deleteMany({ where: { tenantId: tid, memberId: member.id } });
   const jobs = p.jobs.slice(0, 15).map((j, i) => ({ id: newId(), tenantId: tid, memberId: member.id, company: clean(j.company, 80), title: clean(j.title, 80), current: j.current, sort: i })).filter((j) => j.company && j.title);
   if (jobs.length) await tx.job.createMany({ data: jobs });
+  await tx.education.deleteMany({ where: { tenantId: tid, memberId: member.id } });
+  const edu = p.education.slice(0, 8).map((e, i) => ({ id: newId(), tenantId: tid, memberId: member.id, institution: clean(e.inst, 120), degree: clean(e.deg, 120) || null,
+    endYear: /^\d{4}$/.test(e.end.trim()) ? Number(e.end.trim()) : null, sort: i })).filter((e) => e.institution);
+  if (edu.length) await tx.education.createMany({ data: edu });
   for (const k of CONTACT_KINDS) {
     const v = clean(p.contacts[k], 120);
     if (v) await tx.contact.upsert({ where: { memberId_kind: { memberId: member.id, kind: k } }, create: { id: newId(), tenantId: tid, memberId: member.id, kind: k, value: v }, update: { value: v } });
@@ -121,13 +130,16 @@ export async function myData(tx: Tx, tid: string, orgName: string, userId: strin
 }
 
 /** Delete your account: wipe profile data, keep donation records the law requires. Same as the edge deleteMe. */
-export async function deleteAccount(tx: Tx, tid: string, userId: string, member: { id: string; extra: unknown } | null, roles: Ctx["roles"]): Promise<string | null> {
+export async function deleteAccount(tx: Tx, tid: string, userId: string, member: { id: string; extra: unknown; avatarKey?: string | null } | null, roles: Ctx["roles"]): Promise<{ error: string } | { files: string[] }> {
   if (roles.some((r) => r.role === "OWNER") && (await tx.adminRole.count({ where: { tenantId: tid, role: "OWNER" } })) <= 1)
-    return "คุณเป็นผู้ดูแลสูงสุดคนเดียว ตั้งคนอื่นก่อนลบบัญชี";
+    return { error: "คุณเป็นผู้ดูแลสูงสุดคนเดียว ตั้งคนอื่นก่อนลบบัญชี" };
+  const files: string[] = [];
   if (member) {
     const mid = member.id;
+    if (member.avatarKey) files.push(member.avatarKey);
     const biz = (await tx.business.findMany({ where: { tenantId: tid, memberId: mid }, select: { id: true } })).map((b) => b.id);
     if (biz.length) {
+      files.push(...(await tx.businessImage.findMany({ where: { businessId: { in: biz } }, select: { key: true } })).map((i) => i.key));
       await tx.businessImage.deleteMany({ where: { businessId: { in: biz } } });
       await tx.businessMember.deleteMany({ where: { businessId: { in: biz } } });
       await tx.business.deleteMany({ where: { id: { in: biz } } });
@@ -144,5 +156,5 @@ export async function deleteAccount(tx: Tx, tid: string, userId: string, member:
   await tx.user.update({ where: { id: userId }, data: { status: "DELETED", email: `deleted+${userId}@invalid.local`, authSub: null } });
   await tx.consentRecord.create({ data: { id: newId(), tenantId: tid, userId, kind: "news", version: "account-deleted", granted: false } });
   await tx.auditLog.create({ data: { id: newId(), tenantId: tid, actorId: userId, action: "pdpa.delete", target: "user:" + userId, diff: { keptFinancialRecords: true } } });
-  return null;
+  return { files };
 }

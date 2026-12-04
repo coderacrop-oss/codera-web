@@ -48,8 +48,18 @@ for (const cfg of allTenants()) {
     if (p.role) await db.adminRole.create({ data: { id: id(), tenantId: tid, userId: uid, role: p.role, unitId: p.role === "UNIT_ADMIN" ? unitId : null, grantedBy: "seed" } });
     if (p.terms !== false) await db.consentRecord.createMany({ data: ["terms", "privacy"].map((kind) => ({ id: id(), tenantId: tid, userId: uid, kind, version: TERMS_VER, granted: true })) });
     for (const [kind, value, visibility] of p.contacts ?? []) await db.contact.create({ data: { id: id(), tenantId: tid, memberId: mid, kind, value, visibility: visibility as "SAME_UNIT" } });
-    if (p.sub === "mem30") await db.job.create({ data: { id: id(), tenantId: tid, memberId: mid, company: "SCG", title: "วิศวกรกระบวนการ", current: true } });
+    if (p.sub === "mem30") {
+      await db.job.create({ data: { id: id(), tenantId: tid, memberId: mid, company: "SCG", title: "วิศวกรกระบวนการ", current: true } });
+      await db.business.create({ data: { id: id(), tenantId: tid, memberId: mid, name: "ร้านกาแฟรักเรียน", category: "ร้านอาหาร", detail: "กาแฟคั่วเองจากดอยช้าง ส่วนลด 10% สำหรับศิษย์เก่า", phone: "021234567", visibility: "PUBLIC_MEMBERS", ownerRole: "เจ้าของ" } });
+    }
+    if (p.sub === "mem31") await db.business.create({ data: { id: id(), tenantId: tid, memberId: mid, name: "คลินิกหมอกมลา", category: "สุขภาพ", detail: "ตรวจสุขภาพประจำปี", visibility: "SAME_UNIT" } });
   }
+  const cp = id();
+  await db.campaign.create({ data: { id: cp, tenantId: tid, name: "กองทุนทุนการศึกษา 2570", kind: "donation", goal: 500000, endsAt: new Date(Date.now() + 60 * 864e5), detail: "ทุนการศึกษาสำหรับนักเรียนที่ขาดแคลน", status: "open" } });
+  const m30 = await db.member.findFirst({ where: { tenantId: tid, user: { authSub: "test:mem30" } }, select: { id: true } });
+  const pl = id();
+  await db.pledge.create({ data: { id: pl, tenantId: tid, campaignId: cp, memberId: m30!.id, kind: "donation", payerType: "person", payerName: "อนันต์ รักเรียน", amount: 2000 } });
+  await db.payment.create({ data: { id: id(), tenantId: tid, pledgeId: pl, method: "promptpay", amount: 2000, status: "pending" } });
   console.log(`seeded ${tid}: ${cfg.domains.join(", ")} · ${PEOPLE.length} people`);
 }
 await db.$disconnect();

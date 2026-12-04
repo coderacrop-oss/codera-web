@@ -5,6 +5,7 @@ import { withTenant } from "@/lib/db";
 import { getCtx, requireMember } from "@/server/context";
 import { deleteAccount, savePrivacy } from "@/server/members";
 import { clean, CONTACT_KINDS } from "@/server/rules";
+import { remove } from "@/server/storage";
 import { supabaseServer, TEST_COOKIE, testAuthOn } from "@/server/auth";
 
 const ipOf = async () => ((await headers()).get("x-forwarded-for") || "").split(",")[0].trim() || null;
@@ -30,8 +31,9 @@ export async function deleteAccountAction(_p: DeleteState, form: FormData): Prom
   if (clean(form.get("confirm"), 20) !== "ลบบัญชี") return { error: "พิมพ์คำว่า ลบบัญชี เพื่อยืนยัน" };
   if ((await withTenant(c.tid, (tx) => tx.tenant.findUnique({ where: { id: c.tid }, select: { status: true } })))?.status === "SUSPENDED_READONLY")
     return { error: "องค์กรนี้ถูกระงับชั่วคราว ดูได้อย่างเดียว" };
-  const err = await withTenant(c.tid, (tx) => deleteAccount(tx, c.tid, c.user!.id, c.member, c.roles));
-  if (err) return { error: err };
+  const r = await withTenant(c.tid, (tx) => deleteAccount(tx, c.tid, c.user!.id, c.member, c.roles));
+  if ("error" in r) return { error: r.error };
+  await remove("avatars", r.files);
   if (testAuthOn()) (await cookies()).delete(TEST_COOKIE);
   else await (await supabaseServer()).auth.signOut();
   redirect("/?deleted=1");
