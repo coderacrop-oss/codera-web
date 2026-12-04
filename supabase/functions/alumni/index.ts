@@ -288,12 +288,11 @@ async function handle(body: any, a: any) {
       const { data: p } = await db.from("Payment").select("id,pledgeId,status,Pledge!inner(kind,tenantId)").eq("tenantId", t.id).eq("pledgeId", String(body.id)).maybeSingle();
       if (!p) throw new E(404, "ไม่พบรายการ");
       if (p.status === "confirmed") return { ok: true };
-      await must(db.from("Payment").update({ status: "confirmed", confirmedBy: c.u.id, confirmedAt: now() }).eq("id", p.id));
+      // เปลี่ยนสถานะแบบมีเงื่อนไข: กดยืนยันซ้ำพร้อมกันได้ใบเสร็จใบเดียว
+      const won = await must(db.from("Payment").update({ status: "confirmed", confirmedBy: c.u.id, confirmedAt: now() }).eq("id", p.id).neq("status", "confirmed").select("id"));
+      if (!won?.length) return { ok: true };
       const type = (p as any).Pledge.kind === "sponsor" ? "INV" : "DN", year = new Date().getUTCFullYear() + 543;
-      const { data: seq } = await db.from("DocSequence").select("next").eq("tenantId", t.id).eq("type", type).eq("year", year).maybeSingle();
-      const n = seq?.next || 1;
-      if (seq) await must(db.from("DocSequence").update({ next: n + 1 }).eq("tenantId", t.id).eq("type", type).eq("year", year).eq("next", n), "เลขเอกสารชนกัน ลองใหม่");
-      else await must(db.from("DocSequence").insert({ tenantId: t.id, type, year, next: 2 }), "เลขเอกสารชนกัน ลองใหม่");
+      const n = await must(db.rpc("next_doc_no", { p_tenant: t.id, p_type: type, p_year: year }), "ออกเลขเอกสารไม่สำเร็จ");
       const number = `${type}-${year}-${String(n).padStart(4, "0")}`;
       await must(db.from("TaxDocument").insert({ id: id(), tenantId: t.id, pledgeId: p.pledgeId, type, number, eDonation: "pending", issuedAt: now() }));
       await audit(t, c, "payment.confirm", p.pledgeId, { number });
