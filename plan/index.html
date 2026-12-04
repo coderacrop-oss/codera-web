@@ -331,6 +331,9 @@ button{font:inherit;color:inherit}
 .rsum .f b{font-family:var(--mono)}
 .rsum .f[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .rsum .sh{margin-left:auto;font-size:13px;color:var(--ink)}
+.rsum .all{border:0;background:#3f6b0a;color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:700}
+.rsum .all:disabled{opacity:.6;cursor:wait}
+.rsum .am{font-size:13px;color:var(--ink-2,#555)}
 /* review panel in modal */
 .rv{border-top:1px solid var(--line);padding:12px 24px 14px;background:#fff}
 .rv .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
@@ -450,7 +453,7 @@ button{font:inherit;color:inherit}
     </section>
     <section class="sec" id="members" hidden style="padding-top:0"><div class="wrap"><div class="mem">
       <h3>สิทธิ์ของแผนนี้ (เห็นเฉพาะทีม Codera)</h3>
-      <p>ผู้อนุมัติ = กดอนุมัติหรือขอแก้ได้ทีละชิ้น · ผู้ดู = ดูและส่งความเห็นได้ · ต้องล็อกอินด้วยอีเมลนี้เท่านั้น</p>
+      <p>ผู้อนุมัติ = กดอนุมัติหรือขอแก้ได้ทีละชิ้น หรือกดอนุมัติทั้งหมดของเดือน · ผู้ดู = ดูและส่งความเห็นได้ · ต้องล็อกอินด้วยอีเมลนี้เท่านั้น</p>
       <ul id="mem-list"></ul>
       <form id="mem-form"><input id="mem-mail" type="email" placeholder="อีเมลลูกค้า" required autocomplete="off"><select id="mem-role"><option value="approver">ผู้อนุมัติ</option><option value="viewer">ผู้ดู</option></select><button class="btn btn-ink" type="submit">เพิ่ม</button></form>
       <div class="rv"><div class="msg" id="mem-msg" style="padding:0"></div></div>
@@ -708,8 +711,10 @@ function decorate(){
   });
   var f=function(k,l,n){return '<button class="f" type="button" data-f="'+k+'" aria-pressed="'+(RFILTER===k)+'">'+l+' <b>'+n+'</b></button>'};
   $('#rsum').innerHTML=f('all','ทั้งหมด',c.total)+f('todo','รอตรวจ',c.pending+c.fixed)+f('changes','ขอแก้ไข',c.changes)+f('approved','อนุมัติแล้ว',c.approved)+
+    ((ROLE==='approver'||ROLE==='admin')&&(c.pending+c.fixed)?'<button class="all" type="button" id="rv-all">อนุมัติทั้งหมด '+(c.pending+c.fixed)+' ชิ้น</button>':'')+'<span class="am" id="rv-am" role="status"></span>'+
     (SHEET?'<a class="sh" href="'+esc(SHEET)+'" target="_blank" rel="noopener">เปิดชีตฟีดแบ็ค ↗</a>':'');
   $('#rsum').hidden=false;
+  var ab=$('#rv-all');if(ab)ab.onclick=approveAll;
   $('#rsum').querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){RFILTER=b.dataset.f;decorate();if(RFILTER!=='all'&&innerWidth>760){$('#cal-wrap').classList.add('view-list');document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v==='list')})}}});
   if($('#modal').classList.contains('open')&&cur)drawRv();
 }
@@ -740,6 +745,24 @@ function submitRv(a,btn){
     drawMbar();decorate();
     var m=$('#rv-m');if(m){m.className='msg';m.textContent=a==='approved'?'อนุมัติแล้ว ขอบคุณครับ':a==='changes'?'ส่งให้ทีมแก้แล้ว':'บันทึกแล้ว'}
   });
+}
+/* อนุมัติทุกชิ้นที่รอตรวจในเดือนที่เปิดอยู่ ชิ้นที่ขอแก้ไขไว้จะไม่ถูกแตะ */
+function approveAll(){
+  var m=PLAN.month,L=(PLAN.posts||[]).filter(function(p){var s=p.id&&statusOf(m,p.id);return s==='pending'||s==='fixed'});
+  if(!L.length)return;
+  var ch=revCount(PLAN).changes;
+  if(!confirm('อนุมัติ '+L.length+' ชิ้นที่รอตรวจของ '+mLabel(m)+' ทั้งหมด?'+(ch?'\n'+ch+' ชิ้นที่ขอแก้ไขไว้จะยังไม่ถูกอนุมัติ':'')))return;
+  var b=$('#rv-all'),i=0,fail=0;if(b)b.disabled=true;
+  var step=function(){
+    var am=$('#rv-am');
+    if(i>=L.length){drawMbar();decorate();am=$('#rv-am');if(am)am.textContent=fail?'อนุมัติไม่สำเร็จ '+fail+' ชิ้น ลองกดอีกครั้ง':'อนุมัติครบแล้ว ขอบคุณครับ';return}
+    var p=L[i++];if(am)am.textContent='กำลังอนุมัติ '+i+'/'+L.length+'…';
+    sb.rpc('submit_media_plan_review',{p_plan:SLUG,p_month:m,p_post:p.id,p_title:p.title,p_action:'approved',p_feedback:'อนุมัติทั้งหมด'}).then(function(r){
+      if(r.error)fail++;else REV.push({id:r.data,month:m,post_id:p.id,action:'approved',feedback:'อนุมัติทั้งหมด',author_email:ME,created_at:new Date().toISOString()});
+      step();
+    },function(){fail++;step()});
+  };
+  step();
 }
 function loadMembers(){
   $('#members').hidden=false;
