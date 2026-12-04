@@ -33,6 +33,7 @@ export async function put(bucket: Bucket, key: string, bytes: Uint8Array, type: 
 }
 
 export async function remove(bucket: Bucket, keys: string[]) {
+  keys = keys.filter((k) => !k.startsWith(STOCK));
   if (!keys.length) return;
   if (remote()) {
     await fetch(`${REMOTE}/storage/v1/object/${bucket}`, { method: "DELETE", headers: { authorization: `Bearer ${KEY}`, "content-type": "application/json" }, body: JSON.stringify({ prefixes: keys }) }).catch(() => {});
@@ -41,8 +42,10 @@ export async function remove(bucket: Bucket, keys: string[]) {
   for (const k of keys) await rm(localPath(bucket, k), { force: true });
 }
 
+/** Keys under "stock/" are images shipped with the app (public/img), used by demo data. */
+const STOCK = "stock/";
 export const publicUrl = (key: string | null | undefined) =>
-  !key ? null : remote() ? `${REMOTE}/storage/v1/object/public/avatars/${key}` : `/api/files/avatars/${key}`;
+  !key ? null : key.startsWith(STOCK) ? `/img/${key.slice(STOCK.length).replace(/[^a-z0-9/._-]/gi, "")}` : remote() ? `${REMOTE}/storage/v1/object/public/avatars/${key}` : `/api/files/avatars/${key}`;
 
 const sig = (bucket: string, key: string, exp: number) => createHmac("sha256", SIGN()).update(`${bucket}/${key}:${exp}`).digest("hex").slice(0, 32);
 

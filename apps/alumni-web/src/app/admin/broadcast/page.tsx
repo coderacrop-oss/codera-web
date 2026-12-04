@@ -84,7 +84,7 @@ export default async function Broadcast({ searchParams }: { searchParams: Promis
           <label className="f" htmlFor="body">ข้อความ<span className="h">ใส่ {"{ชื่อ}"} หรือ {"{รุ่น}"} ระบบจะแทนด้วยข้อมูลของผู้รับแต่ละคน</span><textarea className="t" id="body" name="body" maxLength={3000} required placeholder="สวัสดี {ชื่อ} รุ่น {รุ่น} ..." /></label>
           <div className="fg"><label className="f" htmlFor="btn">ปุ่มในข้อความ (ไม่ใส่ก็ได้)<input className="t" id="btn" name="btn" maxLength={40} placeholder="เช่น ลงทะเบียน" /></label>
             <label className="f" htmlFor="link">ลิงก์ของปุ่ม<input className="t" id="link" name="link" maxLength={300} placeholder="https://" /></label></div>
-          <div><p className="b sm" style={{ marginBottom: 6 }}>ตัวอย่างที่ {c.member.firstName} จะเห็น</p><BcPreview first={c.member.firstName} gen={String(c.gen ?? "")} img="/img/cover-2.jpg" /></div>
+          <div><p className="b sm" style={{ marginBottom: 6 }}>ตัวอย่างที่ {c.member.firstName} จะเห็น</p><BcPreview first={c.member.firstName} gen={String(c.gen ?? "")} img="/img/hero.jpg" /></div>
         </div>
         <div className="card stackv"><h2>3. ส่งเมื่อไร</h2>
           <div className="row"><label className="chip" style={{ cursor: "pointer" }}><input type="radio" name="when" value="now" defaultChecked /> ส่งทันที</label>

@@ -10,7 +10,7 @@ export function Hero({ brand, alumni, cohort, rooms, count }: { brand: string; a
         <p style={{ color: "#3a3a36", maxWidth: "44ch", fontSize: 18 }}>ทำเนียบ{alumni}ที่ค้นได้ตาม{cohort}{rooms ? " ห้อง" : ""} บริษัท และธุรกิจ คุณเลือกเองว่าจะเปิดข้อมูลไหนให้ใคร</p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <figure className="hph"><img src="/img/cover-2.jpg" alt={`เพื่อนร่วม${cohort}มาเจอกัน`} /></figure>
+      <figure className="hph"><img src="/img/hero.jpg" alt={`เพื่อนร่วม${cohort}มาเจอกัน`} /></figure>
       <div className="yb" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {[1, 2, 3, 4, 5, 6].map((k) => <i key={k}><img src={`/img/avatar-0${k}.jpg`} alt="" /></i>)}
