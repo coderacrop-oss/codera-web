@@ -860,7 +860,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-prof],[data-q],[data-pg],[data-contact],[data-biz],[data-bt],[data-cl],[data-room],[data-adm],[data-st],[data-etab],[data-etab-go],[data-reg],[data-close],[data-tog],[data-gv],[data-exp],[data-go-groups],#clr');
   if(!t)return;
   const d=t.dataset;
-  if(d.prof!==undefined){S.prof=+d.prof;if(t.closest('.modal'))closeModal();if(location.hash==='#profile'){e.preventDefault();render();scrollTo(0,0)}return}
+  if(d.prof!==undefined){S.prof=+d.prof;if(t.closest('.modal'))closeModal();if(location.hash==='#profile'){e.preventDefault();render();scrollTo(0,0)}else if(t.tagName!=='A')location.hash='profile';return}
   if(d.etabGo){S.editTab=d.etabGo;return}
   if(d.q){S.flt={q:'',cls:'',room:'',co:'',ind:'',exp:''};S.flt[d.q]=d.q==='cls'||d.q==='room'?+d.v:d.v;if(d.q==='room')S.flt.cls=ME.cls;S.pg=1;go('directory');return}
   if(d.pg){S.pg=+d.pg;render();scrollTo(0,0);return}
