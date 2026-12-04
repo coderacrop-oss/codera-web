@@ -70,6 +70,16 @@ async function tenantByCode(code: string) {
   if (!data || !["ACTIVE", "SUSPENDED_READONLY"].includes(data.status)) throw new E(404, "ไม่พบองค์กรนี้");
   return data;
 }
+// เงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว: เปลี่ยนฉบับเมื่อไหร่ สมาชิกทุกคนต้องกดยอมรับใหม่
+const TERMS_VER = "2026-12-04";
+async function termsAccepted(tid: string, uid: string) {
+  const { data } = await db.from("ConsentRecord").select("kind,granted").eq("tenantId", tid).eq("userId", uid).eq("version", TERMS_VER).in("kind", ["terms", "privacy"]).eq("granted", true);
+  return new Set((data || []).map((r: any) => r.kind)).size === 2;
+}
+async function recordTerms(tid: string, uid: string, ip: string | null) {
+  const at = now();
+  await must(db.from("ConsentRecord").insert(["terms", "privacy"].map((kind) => ({ id: id(), tenantId: tid, userId: uid, kind, version: TERMS_VER, granted: true, at, ip }))));
+}
 async function ctx(t: any, a: any) {
   const { data: u } = await db.from("User").select("id,status,email").eq("tenantId", t.id).eq("authSub", a.sub).maybeSingle();
   if (!u) return { u: null, m: null, roles: [] as any[] };
@@ -110,7 +120,7 @@ async function sendMail(to: string, subject: string, html: string, headers?: Rec
 }
 
 // ---------- สมาชิก ----------
-async function handle(body: any, a: any) {
+async function handle(body: any, a: any, ip: string | null = null) {
   const t = await tenantByCode(body.org);
   const cfg = t.config || {};
   if (a.test && !cfg.test) throw new E(403, "บัญชีทดสอบใช้ได้เฉพาะองค์กรทดสอบ");
@@ -122,10 +132,20 @@ async function handle(body: any, a: any) {
     otp: !!(RESEND && mid.recentVerify), otpDomain: (String(mid.recentVerify || "").split("@")[1] || ""), readonly: t.status === "SUSPENDED_READONLY" };
   const c = await ctx(t, a);
   const myGen = c.m?.extra?.gen ?? null;
+  // ยังไม่ยอมรับเงื่อนไขฉบับปัจจุบัน: ใช้ได้แค่ดูสถานะ กดยอมรับ ดาวน์โหลดหรือลบข้อมูลตัวเอง
+  const terms = c.u ? await termsAccepted(t.id, c.u.id) : false;
+  if (c.u && !terms && !["snapshot", "me", "acceptTerms", "join", "myData", "deleteMe", "consent"].includes(body.action))
+    throw new E(428, "กรุณายอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัวก่อนใช้งาน");
   const W = () => { if (org.readonly) throw new E(423, "องค์กรนี้ถูกระงับชั่วคราว ดูได้อย่างเดียว"); };
 
   switch (body.action) {
-    case "snapshot": return await snapshot(t, org, cfg, c, a);
+    case "snapshot": return { ...(await snapshot(t, org, cfg, c, a)), terms: { version: TERMS_VER, accepted: terms } };
+    case "acceptTerms": {
+      if (!c.u) throw new E(404, "ยังไม่ได้สมัคร");
+      if (body.version !== TERMS_VER) throw new E(409, "เงื่อนไขมีฉบับใหม่ โหลดหน้าใหม่แล้วอ่านอีกครั้ง");
+      if (!terms) { await recordTerms(t.id, c.u.id, ip); await audit(t, c, "terms.accept", "user:" + c.u.id, { version: TERMS_VER }); }
+      return { ok: true, version: TERMS_VER };
+    }
     case "edu": {
       W(); requireActive(c);
       await db.from("Education").delete().eq("tenantId", t.id).eq("memberId", c.m.id);
@@ -334,6 +354,7 @@ async function handle(body: any, a: any) {
       if (c.u && c.u.status !== "REJECTED") throw new E(409, "บัญชีนี้สมัครแล้ว");
       const fn = clean(body.fn, 60), ln = clean(body.ln, 60);
       if (!fn || !ln) throw new E(400, "ใส่ชื่อและนามสกุล");
+      if (body.accept !== true || (body.version && body.version !== TERMS_VER)) throw new E(400, "ต้องยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัวก่อนสมัคร");
       let gen = 0, status = "PENDING", method = "", match = "NONE", invite: any = null;
       const sid = clean(body.sid, 30);
       if (body.method === "code") {
@@ -383,7 +404,7 @@ async function handle(body: any, a: any) {
         decision: status === "ACTIVE" ? "approved" : null, decidedAt: status === "ACTIVE" ? now() : null, decidedBy: status === "ACTIVE" ? (invite?.createdBy || "system") : null, reason: null }, { onConflict: "userId" }));
       if (invite) await db.from("InviteCode").update({ usedBy: uid, usedAt: now() }).eq("tenantId", t.id).eq("code", invite.code);
       if (first) await must(db.from("AdminRole").insert({ id: id(), tenantId: t.id, userId: uid, role: "OWNER", grantedBy: "bootstrap" }));
-      await db.from("ConsentRecord").insert({ id: id(), tenantId: t.id, userId: uid, kind: "pdpa", version: "2026-12", granted: true });
+      if (!(await termsAccepted(t.id, uid))) await recordTerms(t.id, uid, ip);
       await db.from("AuditLog").insert({ id: id(), tenantId: t.id, actorId: uid, action: "signup", target: "user:" + uid, diff: { method: body.method, gen, status } });
       return { ok: true, status };
     }
@@ -1161,7 +1182,7 @@ Deno.serve(async (req) => {
         a = { sub: "test:" + clean(req.headers.get("x-test-sub"), 60), email: clean(req.headers.get("x-test-email"), 120).toLowerCase(), name: "", avatar: "", test: true };
       } else a = await authUser(req);
       if (a.test && String(body.action || "").startsWith("c.")) throw new E(403, "บัญชีทดสอบใช้ Console ไม่ได้");
-      out = String(body.action || "").startsWith("c.") ? await consoleHandle(body, a) : await handle(body, a);
+      out = String(body.action || "").startsWith("c.") ? await consoleHandle(body, a) : await handle(body, a, clean((req.headers.get("x-forwarded-for") || "").split(",")[0], 60) || null);
     }
     return new Response(JSON.stringify(out), { headers: { ...h, "Content-Type": "application/json" } });
   } catch (e) {

@@ -13,6 +13,7 @@ const me = SNAP.me, other = SNAP.members.findIndex((m, i) => i !== me && m.st ==
 const otherBiz = SNAP.members[other].biz;
 SNAP.invites = [{ id: 'inv1', b: otherBiz, role: 'ที่ปรึกษา' }];
 const snap = () => phase === 'new' ? { org: { ...SNAP.org, status: null, admin: false, owner: false, rooms: 0 }, members: [], me: -1, biz: [], news: [], campaigns: [] }
+  : phase === 'terms' ? { ...SNAP, terms: { version: '2026-12-04', accepted: false } }
   : phase === 'pending' ? { org: { ...SNAP.org, status: 'PENDING', admin: false, owner: false }, members: [{ ...SNAP.members[me], st: 'wait' }], me: 0, biz: [], news: [], campaigns: [] } : SNAP;
 const reply = b => ({
   snapshot: snap(),  bcSave: { ok: true, status: 'sent', n: 120 }, bcTest: { ok: true, mail: true },
@@ -20,7 +21,7 @@ const reply = b => ({
   export: { rows: SNAP.members.slice(0, 5).map(m => ({ fn: m.fn, ln: m.ln, gen: m.cls, status: m.st === 'ok' ? 'ACTIVE' : 'PENDING' })) },
   importRoster: { ok: 3, skipped: 0, total: 3 },
   receiptUrl: { url: 'about:blank' }, myData: { exportedAt: '2026-12-04', consents: [] },
-}[b.action] || (b.action === 'join' ? (phase = 'pending', { status: 'PENDING' }) : { ok: true }));
+}[b.action] || (b.action === 'acceptTerms' ? (phase = 'full', { ok: true }) : b.action === 'join' ? (phase = 'pending', { status: 'PENDING' }) : { ok: true }));
 
 (async () => {
   const br = await chromium.launch();
@@ -62,10 +63,14 @@ const reply = b => ({
   await step(p, 'สมัครสมาชิก', 'ใส่รหัสนิสิตผิดรูปแบบ', async p => { await p.fill('#rfn', 'ทดสอบ'); await p.fill('#rln', 'ระบบ'); await p.fill('#rsid', '12'); }, async p => (await p.$$eval('#sidchk li.no', l => l.length)) > 0 || 'ไม่แสดงว่ารหัสผิด');
   await step(p, 'สมัครสมาชิก', 'ใส่รหัสนิสิตถูกต้อง', async p => { await p.selectOption('#rgen', '29'); await p.fill('#rsid', '6431234523'); }, async p => (await p.$$eval('#sidchk li', l => l.length > 0 && l.every(x => x.className === 'ok'))) || 'เช็กรหัสยังมีข้อไม่ผ่าน');
   await step(p, 'สมัครสมาชิก', 'สลับไปใช้รหัสจากผู้นำรุ่น', p => p.click('[data-how=code]'), vis('#rcode'));
-  await step(p, 'สมัครสมาชิก', 'ส่งคำขอสมัครด้วยรหัสนิสิต', async p => { await p.click('[data-how=sid]'); await p.selectOption('#rgen', '29'); await p.fill('#rsid', '6431234523'); await p.check('#rf input[type=checkbox][required]'); await p.click('#rf button[type=submit]'); }, has('join', c => c.method === 'sid' && c.sid === '6431234523'));
+  await step(p, 'สมัครสมาชิก', 'ส่งคำขอสมัครด้วยรหัสนิสิต', async p => { await p.click('[data-how=sid]'); await p.selectOption('#rgen', '29'); await p.fill('#rsid', '6431234523'); await p.check('#rf input[type=checkbox][required]'); await p.click('#rf button[type=submit]'); }, has('join', c => c.method === 'sid' && c.sid === '6431234523' && c.accept === true));
   await step(p, 'สมัครสมาชิก', 'หน้ารอผู้ดูแลตรวจ', async () => {}, txt('ส่งคำขอแล้ว'));
   phase = 'full';
   await step(p, 'สมัครสมาชิก', 'ตรวจสถานะอีกครั้งหลังอนุมัติ', p => p.click('[data-reload]'), txt('สวัสดี'));
+  phase = 'terms';
+  await step(p, 'เงื่อนไขการใช้งาน', 'เงื่อนไขฉบับใหม่ต้องยอมรับก่อนใช้งาน', p => p.evaluate(() => load()), vis('#tagree'));
+  await step(p, 'เงื่อนไขการใช้งาน', 'กดโดยไม่ติ๊กยอมรับไม่ได้', p => p.click('[data-terms]'), async () => !calls.some(x => x.action === 'acceptTerms') || 'เรียก acceptTerms ทั้งที่ไม่ได้ติ๊ก');
+  await step(p, 'เงื่อนไขการใช้งาน', 'ติ๊กแล้วยอมรับ กลับเข้าใช้งานได้', async p => { await p.check('#tagree'); await p.click('[data-terms]'); await p.waitForSelector('#tagree', { state: 'detached' }); }, has('acceptTerms', c => c.version === '2026-12-04'));
 
   // ===== 2) หน้าสมาชิก =====
   await step(p, 'หน้าสมาชิก', 'หน้าแรก + คำเชิญธุรกิจร่วม', go('home'), vis('.invc'));

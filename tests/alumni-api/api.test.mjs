@@ -30,7 +30,7 @@ const fresh = (tag) => user(`${tag}-${RUN}`);
 
 const ownerA = user("owner-a", "owner-a@test.local"), ownerB = user("owner-b", "owner-b@test.local");
 const a1 = fresh("a1"), a2 = fresh("a2"), a3 = fresh("a3"), lead = fresh("lead"), strangerB = fresh("strangerb"), coder = fresh("coder"), rost = fresh("rost");
-const joinAs = (u, org, gen, extra = {}) => call(u, org, "join", { fn: "ทดสอบ", ln: u.sub, gen, sid: extra.sid || ("S" + sha(u.sub).slice(0, 8)), method: extra.method || "sid", ...extra });
+const joinAs = (u, org, gen, extra = {}) => call(u, org, "join", { fn: "ทดสอบ", ln: u.sub, gen, sid: extra.sid || ("S" + sha(u.sub).slice(0, 8)), method: extra.method || "sid", accept: true, ...extra });
 const meOf = async (u, org) => (await call(u, org, "me")).member;
 
 // ---------- 1) แยกข้อมูลระหว่างองค์กร ----------
@@ -52,6 +52,32 @@ await test("ผู้ดูแลคนแรก", "อีเมลตรง own
     const me = await call(u, org, "me");
     ok(me.owner && me.user.status === "ACTIVE", "ควรเป็นผู้ดูแลสูงสุด " + org, me);
   }
+});
+await test("เงื่อนไขการใช้งาน", "สมัครโดยไม่กดยอมรับเงื่อนไขไม่ได้", async () => {
+  const r = await joinAs(fresh("noaccept"), "ZTA", 1, { accept: false });
+  ok(r.status === 400, "ควรได้ 400", r);
+});
+await test("เงื่อนไขการใช้งาน", "ยังไม่ยอมรับฉบับปัจจุบันใช้งานไม่ได้ จนกว่าจะกดยอมรับ", async () => {
+  for (const [u, org] of [[ownerA, "ZTA"], [ownerB, "ZTB"]]) {
+    const s0 = await call(u, org, "snapshot");
+    ok(s0.terms?.version, "snapshot ไม่มีฉบับเงื่อนไข", s0.terms);
+    if (!s0.terms.accepted) {
+      const blocked = await call(u, org, "members");
+      ok(blocked.status === 428, "ควรได้ 428 ก่อนยอมรับ", blocked);
+    }
+    const bad = await call(u, org, "acceptTerms", { version: "1999-01-01" });
+    ok(bad.status === 409, "ฉบับเก่าควรได้ 409", bad);
+    ok((await call(u, org, "acceptTerms", { version: s0.terms.version })).ok, "ยอมรับไม่ผ่าน");
+    const s1 = await call(u, org, "snapshot");
+    ok(s1.terms.accepted === true, "ยอมรับแล้วแต่ snapshot ยังไม่บอก", s1.terms);
+  }
+});
+await test("เงื่อนไขการใช้งาน", "สมัครพร้อมยอมรับ บันทึกหลักฐานความยินยอมทั้งสองฉบับ", async () => {
+  const u = fresh("terms");
+  await joinAs(u, "ZTA", 1);
+  const d = await call(u, "ZTA", "myData");
+  const kinds = new Set(d.consents.filter((c) => c.granted).map((c) => c.kind));
+  ok(kinds.has("terms") && kinds.has("privacy"), "ไม่มีบันทึก terms/privacy", d.consents);
 });
 await test("แยกองค์กร", "สมาชิก A ไม่เห็นข้อมูลองค์กร B และกลับกัน", async () => {
   await joinAs(a1, "ZTA", 1);
@@ -121,9 +147,9 @@ await test("สิทธิ์", "ผู้นำรุ่น 1 ออกรห�
   ok(c1.code, "ออกรหัสรุ่น 1 ไม่ได้", c1);
   const c2 = await call(lead, "ZTA", "newCode", { gen: 2 });
   ok(c2.status === 403, "ออกรหัสรุ่น 2 ได้", c2);
-  const j = await call(coder, "ZTA", "join", { fn: "รหัส", ln: coder.sub, method: "code", code: c1.code });
+  const j = await call(coder, "ZTA", "join", { fn: "รหัส", ln: coder.sub, method: "code", code: c1.code, accept: true });
   ok(j.status === "ACTIVE", "สมัครด้วยรหัสเชิญไม่ผ่าน", j);
-  const again = await call(fresh("reuse"), "ZTA", "join", { fn: "ซ้ำ", ln: "x", method: "code", code: c1.code });
+  const again = await call(fresh("reuse"), "ZTA", "join", { fn: "ซ้ำ", ln: "x", method: "code", code: c1.code, accept: true });
   ok(again.status === 400, "รหัสเชิญใช้ซ้ำได้", again);
 });
 await test("สิทธิ์", "ผู้นำรุ่น 1 อนุมัติคำขอรุ่น 2 ไม่ได้", async () => {
