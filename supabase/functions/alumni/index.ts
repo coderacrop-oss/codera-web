@@ -288,13 +288,10 @@ async function handle(body: any, a: any) {
       const { data: p } = await db.from("Payment").select("id,pledgeId,status,Pledge!inner(kind,tenantId)").eq("tenantId", t.id).eq("pledgeId", String(body.id)).maybeSingle();
       if (!p) throw new E(404, "ไม่พบรายการ");
       if (p.status === "confirmed") return { ok: true };
-      // เปลี่ยนสถานะแบบมีเงื่อนไข: กดยืนยันซ้ำพร้อมกันได้ใบเสร็จใบเดียว
-      const won = await must(db.from("Payment").update({ status: "confirmed", confirmedBy: c.u.id, confirmedAt: now() }).eq("id", p.id).neq("status", "confirmed").select("id"));
-      if (!won?.length) return { ok: true };
+      // ยืนยันเงิน ออกเลข และสร้างเอกสารใน transaction เดียว (confirm_payment) กดซ้ำพร้อมกันได้ใบเดียว ไม่มีเลขเว้น
       const type = (p as any).Pledge.kind === "sponsor" ? "INV" : "DN", year = new Date().getUTCFullYear() + 543;
-      const n = await must(db.rpc("next_doc_no", { p_tenant: t.id, p_type: type, p_year: year }), "ออกเลขเอกสารไม่สำเร็จ");
-      const number = `${type}-${year}-${String(n).padStart(4, "0")}`;
-      await must(db.from("TaxDocument").insert({ id: id(), tenantId: t.id, pledgeId: p.pledgeId, type, number, eDonation: "pending", issuedAt: now() }));
+      const number = await must(db.rpc("confirm_payment", { p_tenant: t.id, p_pledge: p.pledgeId, p_actor: c.u.id, p_type: type, p_year: year, p_docid: id() }), "ยืนยันไม่สำเร็จ ลองใหม่");
+      if (!number) return { ok: true };
       await audit(t, c, "payment.confirm", p.pledgeId, { number });
       const pdf = await issueReceipt(t, cfg, p.pledgeId, type, number).catch((e) => { console.error(e); return null; });
       return { ok: true, number, pdf: !!pdf };
