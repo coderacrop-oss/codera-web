@@ -7,6 +7,10 @@ import { requireMember } from "@/server/context";
 import { MAX_BIZ, MAX_IMG, myBusinesses } from "@/server/business";
 import { searchMembers } from "@/server/members";
 import { VIS, VIS_LABEL } from "@/server/rules";
+import { avatarOf } from "@/server/members";
+import { hasRooms, roomOf, unitLabel } from "@/server/shell";
+import { EditShell, TabLinks, editTabs } from "@/components/edit-shell";
+import { Ic } from "@/components/icons";
 import { businessImageAction, deleteBusinessAction, saveBusinessAction, teamAddAction, teamRemoveAction } from "../actions";
 
 export const metadata: Metadata = { title: "ธุรกิจของฉัน" };
@@ -16,9 +20,9 @@ type B = Partial<Awaited<ReturnType<typeof myBusinesses>>[number]>;
 function BizForm({ b }: { b: B }) {
   const p = b.id ? `b${b.id}-` : "new-";
   return (
-    <form action={saveBusinessAction} className="stack">
+    <form action={saveBusinessAction} className="stackv">
       {b.id && <input type="hidden" name="id" value={b.id} />}
-      <div className="grid2">
+      <div className="fg">
         <label htmlFor={p + "name"}>ชื่อธุรกิจ *<input id={p + "name"} name="name" defaultValue={b.name} maxLength={80} required /></label>
         <label htmlFor={p + "cat"}>หมวด *<input id={p + "cat"} name="category" defaultValue={b.category} maxLength={40} required placeholder="เช่น ร้านอาหาร ไอที บัญชี" /></label>
         <label htmlFor={p + "role"}>ตำแหน่งของคุณ<input id={p + "role"} name="ownerRole" defaultValue={b.ownerRole} maxLength={60} placeholder="เจ้าของ" /></label>
@@ -41,32 +45,32 @@ export default async function MyBusinesses({ searchParams }: { searchParams: Pro
   const viewer = { roles: c.roles, gen: c.gen, memberId: c.member.id };
   const [list, found] = await withTenant(c.tid, (tx) => Promise.all([
     myBusinesses(tx, c.tid, viewer),
-    sp.team && sp.q ? searchMembers(tx, c.tid, sp.q, null) : Promise.resolve(null),
+    sp.team && sp.q ? searchMembers(tx, c.tid, { q: sp.q, gen: null }, 0, undefined, 48) : Promise.resolve(null),
   ]));
   return (
-    <div className="stack">
-      <div><Link href="/business" className="sm">← {w.business}{w.alumni}ทั้งหมด</Link><h1>ธุรกิจของฉัน</h1>
-        <p className="muted sm">เพิ่มได้ {MAX_BIZ} ธุรกิจ ธุรกิจละ {MAX_IMG} รูป ทีมที่คุณเพิ่มต้องกดยืนยันก่อนจึงจะแสดง</p></div>
+    <EditShell title={<>{w.business}<em>ของฉัน</em></>} sub={`เพิ่มได้ ${MAX_BIZ} ธุรกิจ ธุรกิจละ ${MAX_IMG} รูป ทีมที่คุณเพิ่มต้องกดยืนยันก่อนจึงจะแสดง`}
+      tabs={<TabLinks tabs={editTabs(hasRooms(c.cfg), true, w.cohort, w.room)} active="biz" />}
+      preview={{ id: c.member.id, name: `${c.member.firstName} ${c.member.lastName}`, avatar: avatarOf(c.member), headline: c.member.headline, unit: unitLabel(c.cfg, c.gen, roomOf(c.member.extra)) }}>
+    <div className="stackv">
       {sp.ok && <p className="ok" role="status">{sp.ok}</p>}
       {sp.e && <p className="err" role="alert">{sp.e}</p>}
       {list.map((b) => (
-        <section key={b.id} className="card stack" id={`biz-${b.id}`}>
+        <section key={b.id} className="stackv" id={`biz-${b.id}`}>
           <div className="row between"><h2>{b.name}</h2>
             <form action={deleteBusinessAction}><input type="hidden" name="id" value={b.id} /><button className="btn danger sm">ลบธุรกิจ</button></form></div>
           <BizForm b={b} />
-          <h3>รูป</h3>
-          <div className="slots">{b.slots!.map((src, i) => (
+          <div><p className="b sm" style={{ marginBottom: 6 }}>รูป{w.business} สูงสุด {MAX_IMG} รูป</p><div className="imgs" style={{ margin: 0 }}>{b.slots!.map((src, i) => (
             <form key={i} action={businessImageAction} className="slot" encType="multipart/form-data">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {src ? <img src={src} alt={`รูปที่ ${i + 1}`} /> : <span className="muted sm">รูปที่ {i + 1}</span>}
+              {src ? <img src={src} alt={`รูปที่ ${i + 1}`} /> : <span className="muted sm row" style={{ gap: 4 }}><Ic n="up" />รูปที่ {i + 1}</span>}
               <input type="hidden" name="id" value={b.id} /><input type="hidden" name="slot" value={i} />
               <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label={`เลือกรูปที่ ${i + 1}`} />
               <button className="btn sm">อัปโหลด</button>
             </form>
-          ))}</div>
-          <h3>ทีม</h3>
+          ))}</div><p className="note" style={{ marginTop: 6 }}>ไม่เกิน 5 MB ต่อรูป ระบบตรวจชนิดไฟล์ให้อัตโนมัติ</p></div>
+          <div className="sep" /><div><p className="b">หุ้นส่วนและทีม</p><p className="sm muted" style={{ marginTop: 2 }}>เพิ่ม{w.alumni}ที่ทำธุรกิจนี้ร่วมกัน พร้อมตำแหน่ง เขาจะได้รับคำเชิญให้ยืนยันก่อน</p></div>
           {b.team!.length ? <ul className="list-plain stack-sm">{b.team!.map((t) => (
-            <li key={t.id} className="row"><span className="grow">{t.name} · {t.role} {t.ok ? <span className="pill good">ยืนยันแล้ว</span> : <span className="pill warn">รอยืนยัน</span>}</span>
+            <li key={t.id} className="row"><span className="grow">{t.name} · {t.role} {t.ok ? <span className="pill p-ok">ยืนยันแล้ว</span> : <span className="pill p-wait">รอยืนยัน</span>}</span>
               <form action={teamRemoveAction}><input type="hidden" name="teamId" value={t.id} /><button className="btn ghost sm">นำออก</button></form></li>
           ))}</ul> : <p className="muted sm">ยังไม่มีทีม</p>}
           <form className="row" action={`/business/mine#biz-${b.id}`}>
@@ -83,9 +87,11 @@ export default async function MyBusinesses({ searchParams }: { searchParams: Pro
                 <button className="btn pri sm">เพิ่มในทีม</button>
               </form></li>
             ))}</ul>) : <p className="muted sm">ไม่พบสมาชิก</p>)}
+          <div className="sep" />
         </section>
       ))}
-      {list.length < MAX_BIZ && <section className="card stack"><h2>เพิ่มธุรกิจใหม่</h2><BizForm b={{}} /></section>}
+      {list.length < MAX_BIZ && <section className="stackv"><h2>เพิ่ม{w.business}ใหม่</h2><BizForm b={{}} /></section>}
     </div>
+    </EditShell>
   );
 }

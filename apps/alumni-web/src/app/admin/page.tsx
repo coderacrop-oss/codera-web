@@ -10,49 +10,43 @@ export const dynamic = "force-dynamic";
 
 const ACT: Record<string, string> = { "signup:approve": "อนุมัติสมาชิก", "signup:reject": "ปฏิเสธคำขอ", "role:grant": "ตั้งประธานรุ่น", "role:revoke": "ถอนประธานรุ่น", "roster:import": "นำเข้ารายชื่อ",
   export: "ส่งออกรายชื่อ", "broadcast.sent": "ส่งข่าว", "broadcast.scheduled": "ตั้งเวลาส่งข่าว", "broadcast.approval": "ข่าวรออนุมัติ", "campaign.create": "สร้างแคมเปญ", "payment.confirm": "ยืนยันยอดบริจาค",
-  "member:suspend": "ระงับสมาชิก", "member:activate": "เปิดใช้สมาชิก", "member:setGen": "ย้ายรุ่น", "member:remove": "นำออกจากทำเนียบ", "terms.accept": "ยอมรับเงื่อนไข", "pdpa.export": "ดาวน์โหลดข้อมูลตัวเอง", "pdpa.delete": "ลบบัญชี" };
+  "member:suspend": "ระงับสมาชิก", "member:activate": "เปิดใช้สมาชิก", "member:setGen": "ย้ายรุ่น", "member:remove": "นำออกจากทำเนียบ", "terms.accept": "ยอมรับเงื่อนไข", "pdpa.export": "ดาวน์โหลดข้อมูลตัวเอง", "pdpa.delete": "ลบบัญชี",
+  "profile.update": "แก้ไขโปรไฟล์" };
 
 export default async function Admin() {
   const c = await requireAdmin("/admin");
-  const w = allTerms(c.cfg), f = c.cfg.features;
+  const w = allTerms(c.cfg);
   const leadUnits = c.leads.map((g) => `${c.tid}-g${g}`);
-  const [pending, log, gens, filled] = await withTenant(c.tid, (tx) => Promise.all([
+  const scope = c.owner ? {} : { OR: c.leads.map((g) => ({ extra: { path: ["gen"], equals: g } })) };
+  const [pending, log, gens, active, off, full] = await withTenant(c.tid, (tx) => Promise.all([
     tx.signupRequest.count({ where: { tenantId: c.tid, decision: null, ...(c.owner ? {} : { unitId: { in: leadUnits } }) } }),
-    c.owner ? tx.auditLog.findMany({ where: { tenantId: c.tid }, orderBy: { at: "desc" }, take: 20, select: { id: true, action: true, actorId: true, at: true } }) : Promise.resolve([]),
+    c.owner ? tx.auditLog.findMany({ where: { tenantId: c.tid }, orderBy: { at: "desc" }, take: 12, select: { id: true, action: true, actorId: true, at: true } }) : Promise.resolve([]),
     cohorts(tx, c.tid),
-    tx.member.count({ where: { tenantId: c.tid, status: "ACTIVE", deletedAt: null, headline: { not: null }, NOT: { headline: "" } } }),
+    tx.member.count({ where: { tenantId: c.tid, deletedAt: null, status: "ACTIVE", ...scope } }),
+    tx.member.count({ where: { tenantId: c.tid, deletedAt: null, status: "SUSPENDED", ...scope } }),
+    tx.member.count({ where: { tenantId: c.tid, deletedAt: null, status: "ACTIVE", ...scope, avatarKey: { not: null }, jobs: { some: {} }, contacts: { some: {} } } }),
   ]));
-  const mine = c.owner ? gens : gens.filter((g) => c.leads.includes(g.gen));
-  const total = mine.reduce((n, g) => n + g.count, 0), all = gens.reduce((n, g) => n + g.count, 0);
-  const pct = all ? Math.round((filled / all) * 100) : 0;
-  const bars = mine.filter((g) => g.count > 0).sort((a, b) => a.gen - b.gen).slice(-15);
-  const max = Math.max(1, ...bars.map((g) => g.count));
   const actors = log.length ? await withTenant(c.tid, (tx) => tx.member.findMany({ where: { tenantId: c.tid, userId: { in: [...new Set(log.map((l) => l.actorId).filter(Boolean) as string[])] } }, select: { userId: true, firstName: true, lastName: true } })) : [];
-  const kpis = [
-    { n: total.toLocaleString("th-TH"), t: `${w.member}${c.owner ? "ทั้งหมด" : "ในรุ่นที่ดูแล"}` },
-    { n: String(pending), t: "คำขอรออนุมัติ", href: "/admin/approvals" },
-    { n: String(mine.filter((g) => g.count > 0).length), t: `${w.cohort}ที่มี${w.member}` },
-    { n: `${pct}%`, t: "กรอกตำแหน่งงานแล้ว" },
-  ];
+  const mine = (c.owner ? gens : gens.filter((g) => c.leads.includes(g.gen))).filter((g) => g.count > 0).sort((a, b) => a.gen - b.gen);
+  const total = active + off + pending, mx = Math.max(1, ...mine.map((g) => g.count));
+  const pct = active ? Math.round((full / active) * 100) : 0;
   return (
     <>
-      <div><span className="eyebrow">ADMIN · OVERVIEW</span><h1>ภาพรวม<em>สมาคม</em></h1></div>
-      <ul className="kpis list-plain">{kpis.map((k, i) => <li key={i} className={"kpi" + (i === 0 ? " ink" : "")}>
-        {k.href ? <Link href={k.href}><b>{k.n}</b><span>{k.t}</span></Link> : <><b>{k.n}</b><span>{k.t}</span></>}</li>)}</ul>
-      <div className={c.owner ? "g2" : ""}>
-        <section className="card"><h2>{w.member}ตาม{w.cohort}</h2>
-          {bars.length ? <ul className="bars list-plain" aria-label={`จำนวน${w.member}ตาม${w.cohort}`}>{bars.map((g) => <li key={g.gen}><span className="bl">{w.cohort} {g.gen}</span>
-            <span className="bt"><i style={{ width: `${Math.max(2, (g.count / max) * 100)}%` }} /></span><span className="bn">{g.count}</span></li>)}</ul>
-            : <p className="muted sm">ยังไม่มี{w.member}</p>}</section>
-        {c.owner && <section className="card stack-sm"><h2>ความครบถ้วนของโปรไฟล์</h2>
-          <div className="meter" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="กรอกตำแหน่งงานแล้ว"><i style={{ width: `${pct}%` }} /></div>
-          <p className="muted sm">{filled.toLocaleString("th-TH")} จาก {all.toLocaleString("th-TH")} คนใส่ตำแหน่งและที่ทำงานแล้ว</p>
-          {pending > 0 && <Link className="btn pri sm" href="/admin/approvals">ดูคำขอ {pending} รายการ</Link>}</section>}
+      <h1>ภาพรวม{w.member}</h1>
+      <div className="kpis">
+        <div className="kpi ink"><span className="sm muted">{w.member}ทั้งหมด</span><b>{total.toLocaleString("th-TH")}</b><span className="sm muted">{c.owner ? "ระบบรองรับ 60,000 คน" : `${w.cohort} ${c.leads.join(", ")}`}</span></div>
+        <div className="kpi"><span className="sm muted">ยืนยันแล้ว</span><b>{active.toLocaleString("th-TH")}</b></div>
+        <div className="kpi"><span className="sm muted">รอตรวจ</span><b>{pending}</b>{pending > 0 && <Link className="lnk sm" href="/admin/approvals">ตรวจเลย</Link>}</div>
+        <div className="kpi"><span className="sm muted">ระงับ</span><b>{off}</b></div>
       </div>
-      {c.owner && <section className="card stack"><h2>ประวัติการทำงานล่าสุด</h2>
-        <ul className="list-plain sm stack-sm">{log.map((l) => { const a = actors.find((m) => m.userId === l.actorId); return (
-          <li key={l.id}>{l.at.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Bangkok" })} · {a ? `${a.firstName} ${a.lastName}` : "ระบบ"} · {ACT[l.action] || l.action}</li>); })}</ul>
-      </section>}
+      <div className="card"><h2>{w.member}ตาม{w.cohort}</h2>
+        <div className="bars" style={{ marginTop: 12 }}>{mine.map((g) => <div key={g.gen} className="bar" style={{ gridTemplateColumns: "64px minmax(0,1fr) 40px" }}><span>{w.cohort} {g.gen}</span><span className="tr"><i style={{ width: `${(g.count / mx) * 100}%` }} /></span><b>{g.count}</b></div>)}
+          {!mine.length && <p className="muted sm">ยังไม่มี{w.member}</p>}</div></div>
+      <div className="card"><h2>โปรไฟล์ที่ข้อมูลครบ</h2><p className="muted sm">มีรูป การทำงาน และช่องทางติดต่อ</p>
+        <div className="bar" style={{ gridTemplateColumns: "minmax(0,1fr) 48px", marginTop: 10 }}><span className="tr" style={{ height: 14 }}><i className="me" style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div></div>
+      {c.owner && log.length > 0 && <div className="card"><h2>ประวัติการทำงานล่าสุด</h2>
+        <ul className="list-plain stack-sm sm" style={{ marginTop: 10 }}>{log.map((l) => { const a = actors.find((m) => m.userId === l.actorId); return (
+          <li key={l.id} className="row between"><span>{ACT[l.action] || l.action} · {a ? `${a.firstName} ${a.lastName}` : "ระบบ"}</span><span className="muted">{l.at.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Bangkok" })}</span></li>); })}</ul></div>}
     </>
   );
 }

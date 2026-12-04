@@ -6,7 +6,7 @@ import { approveBroadcast, saveBroadcast } from "@/server/broadcast";
 import { esc, mailOn, sendMail } from "@/server/mail";
 import { clean } from "@/server/rules";
 
-const go = (q: Record<string, string>): never => redirect("/admin/broadcast?" + new URLSearchParams(q));
+const go = (q: Record<string, string>): never => redirect("/admin/broadcast?" + new URLSearchParams(q.e ? { ...q, new: "1" } : q));
 
 export async function lineReady(tid: string) {
   const t = await withTenant(tid, (tx) => tx.tenant.findUnique({ where: { id: tid }, select: { config: true, status: true } }));

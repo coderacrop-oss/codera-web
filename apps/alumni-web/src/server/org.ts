@@ -77,12 +77,12 @@ export async function adminMembers(tx: Tx, tid: string, q: string, status: strin
   const ms = await tx.member.findMany({
     where: { tenantId: tid, deletedAt: null, status: { not: "ROSTER" }, ...(status ? { status: status as "ACTIVE" } : {}),
       ...(s ? { OR: ["firstName", "lastName", "nickname"].map((k) => ({ [k]: { contains: s, mode: "insensitive" } })) } : {}) },
-    select: { id: true, userId: true, firstName: true, lastName: true, status: true, extra: true, createdAt: true, user: { select: { email: true } } },
-    orderBy: { createdAt: "desc" }, take: 500,
+    select: { id: true, userId: true, firstName: true, lastName: true, status: true, extra: true, createdAt: true, avatarKey: true, user: { select: { email: true } }, jobs: { orderBy: { sort: "asc" }, take: 1, select: { company: true } } },
+    orderBy: [{ status: "asc" }, { createdAt: "desc" }], take: 500,
   });
   const roles = await tx.adminRole.findMany({ where: { tenantId: tid }, select: { userId: true, role: true } });
   return ms.map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}`, gen: memberGen(m), status: m.status, email: m.user?.email || "",
-    sid: String((m.extra as Record<string, unknown>).sid || ""), roles: roles.filter((r) => r.userId === m.userId).map((r) => r.role), at: m.createdAt }));
+    sid: String((m.extra as Record<string, unknown>).sid || ""), room: Number((m.extra as Record<string, unknown>).room) || null, avatar: avatarOf(m), company: m.jobs[0]?.company || "", roles: roles.filter((r) => r.userId === m.userId).map((r) => r.role), at: m.createdAt }));
 }
 
 export async function memberAdmin(tx: Tx, tid: string, actor: { userId: string; memberId: string }, memberId: string, op: string, gen?: number): Promise<string | null> {

@@ -4,7 +4,7 @@
 import type { Tx } from "../lib/db";
 import { newId } from "../lib/db";
 import type { Ctx } from "./context";
-import { memberGen } from "./members";
+import { avatarOf, memberGen } from "./members";
 import { asVis, canSee, clean } from "./rules";
 import { publicUrl } from "./storage";
 
@@ -13,11 +13,11 @@ type Viewer = Pick<Ctx, "roles" | "gen"> & { memberId: string };
 
 export type BizCard = {
   id: string; name: string; category: string; detail: string; phone: string; website: string; lineOa: string; ownerRole: string;
-  owner: { id: string; name: string; gen: number | null }; imgs: string[]; team: { id: string; memberId: string; name: string; role: string; ok: boolean }[]; mine: boolean;
+  owner: { id: string; name: string; gen: number | null; room: number | null; avatar: string | null; headline: string }; imgs: string[]; team: { id: string; memberId: string; name: string; role: string; ok: boolean }[]; mine: boolean;
 };
 
 const bizInclude = {
-  member: { select: { id: true, firstName: true, lastName: true, extra: true, status: true, deletedAt: true } },
+  member: { select: { id: true, firstName: true, lastName: true, headline: true, extra: true, avatarKey: true, status: true, deletedAt: true } },
   images: { orderBy: { sort: "asc" as const }, select: { key: true, sort: true } },
   team: { orderBy: { createdAt: "asc" as const }, select: { id: true, memberId: true, role: true, status: true } },
 };
@@ -34,7 +34,7 @@ function card(b: Row, names: Map<string, string>, viewer: Viewer, showPending: b
   const mine = b.memberId === viewer.memberId;
   return {
     id: b.id, name: b.name, category: b.category, detail: b.detail || "", phone: b.phone || "", website: b.website || "", lineOa: b.lineOa || "", ownerRole: b.ownerRole || "",
-    owner: { id: b.member.id, name: `${b.member.firstName} ${b.member.lastName}`, gen: memberGen(b.member) },
+    owner: { id: b.member.id, name: `${b.member.firstName} ${b.member.lastName}`, gen: memberGen(b.member), room: Number((b.member.extra as Record<string, unknown>)?.room) || null, avatar: avatarOf(b.member), headline: b.member.headline || "" },
     imgs: b.images.map((i) => publicUrl(i.key)!).filter(Boolean), mine,
     team: b.team.filter((t) => t.status === "ACTIVE" || mine || t.memberId === viewer.memberId || showPending)
       .filter((t) => names.has(t.memberId)).map((t) => ({ id: t.id, memberId: t.memberId, name: names.get(t.memberId)!, role: t.role, ok: t.status === "ACTIVE" })),

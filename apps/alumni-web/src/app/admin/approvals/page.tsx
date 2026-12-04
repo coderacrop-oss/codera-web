@@ -20,29 +20,30 @@ export default async function Approvals({ searchParams }: { searchParams: Promis
     select: { userId: true, unitId: true, match: true, submitted: true, createdAt: true, user: { select: { email: true } } },
   }));
   return (
-    <div className="stack">
-      <div><span className="eyebrow">ผู้ดูแล · {c.owner ? "ทุกรุ่น" : `${w.cohort} ${c.leads.join(", ")}`}</span><h1>คำขอสมัครรออนุมัติ</h1></div>
+    <>
+      <div><span className="eyebrow">{c.owner ? `ทุก${w.cohort}` : `${w.cohort} ${c.leads.join(", ")}`}</span><h1>คำขอสมัคร<em>รออนุมัติ</em></h1></div>
       {sp.e && <p className="err" role="alert">{sp.e}</p>}
       {sp.done && <p className="ok" role="status">{sp.done === "approved" ? "อนุมัติแล้ว" : "ปฏิเสธแล้ว"}</p>}
-      {!rows.length ? <p className="card muted">ไม่มีคำขอค้าง</p> : (
-        <ul className="stack list-plain">
+      {!rows.length ? <div className="card empty"><h3>ไม่มีคำขอค้าง</h3></div> : (
+        <div className="card flush"><div className="scroll"><table className="stack"><thead><tr><th>ชื่อ</th><th>{w.cohort}</th><th>ตรวจกับรายชื่อ</th><th>ส่งเมื่อ</th><th></th></tr></thead><tbody>
           {rows.map((r) => {
             const s = (r.submitted || {}) as Record<string, string>;
             return (
-              <li key={r.userId} className="card req">
-                <div><b>{s.fn} {s.ln}</b> <span className="pill">{w.cohort} {genOf(r.unitId)}</span> <span className={"pill " + (r.match === "EXACT" ? "good" : "warn")}>{MATCH[r.match]}</span>
-                  <div className="muted sm">{r.user.email}{s.sid ? ` · รหัส ${s.sid}` : ""} · ส่งเมื่อ {r.createdAt.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" })}</div></div>
-                <form action={decideAction} className="row">
+              <tr key={r.userId} className="req">
+                <td data-l="ชื่อ"><b>{s.fn} {s.ln}</b><br /><span className="sm muted">{r.user.email}{s.sid ? ` · รหัส ${s.sid}` : ""}</span></td>
+                <td data-l={w.cohort}>{w.cohort} {genOf(r.unitId)}</td>
+                <td data-l="ตรวจกับรายชื่อ"><span className={"pill " + (r.match === "EXACT" ? "p-ok" : r.match === "CONFLICT" ? "p-bad" : "p-wait")}>{MATCH[r.match]}</span></td>
+                <td data-l="ส่งเมื่อ" className="sm">{r.createdAt.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" })}</td>
+                <td><form action={decideAction} className="row" style={{ flexWrap: "nowrap" }}>
                   <input type="hidden" name="userId" value={r.userId} />
-                  <input name="reason" placeholder="เหตุผล (ถ้าปฏิเสธ)" aria-label="เหตุผล" maxLength={200} />
-                  <button className="btn pri" name="approve" value="1">อนุมัติ</button>
-                  <button className="btn" name="approve" value="0">ปฏิเสธ</button>
-                </form>
-              </li>
+                  <input className="t" name="reason" placeholder="เหตุผล (ถ้าปฏิเสธ)" aria-label="เหตุผล" maxLength={200} style={{ minWidth: 140 }} />
+                  <button className="btn sm pri" name="approve" value="1">อนุมัติ</button>
+                  <button className="btn sm danger" name="approve" value="0">ปฏิเสธ</button>
+                </form></td>
+              </tr>
             );
-          })}
-        </ul>
+          })}</tbody></table></div></div>
       )}
-    </div>
+    </>
   );
 }
