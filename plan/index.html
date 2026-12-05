@@ -790,7 +790,7 @@ function loadMembers(){
 function stageChip(p){var s=STAGE[p.stage]||['',''];return '<span class="chip"><i style="background:'+s[1]+'"></i>'+esc(s[0])+'</span>'}
 function card(p){
   var s=STAGE[p.stage]||['','#999'],im=p.images&&p.images[0]&&URLS[p.images[0]];
-  var top=im?'<img class="th" src="'+esc(im)+'" alt="" loading="lazy">':(p.format==='video'?'<div class="thv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>คลิป</div>':'');
+  var top=im?'<img class="th" src="'+esc(im)+'" alt="" loading="lazy">':(p.format==='video'?'<div class="thv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'+(p.clip&&!p.clip.video?'บทคลิป · กดดูบรีฟ':'คลิป')+'</div>':'');
   return '<button class="post'+(p.format==='planned'?' planned':'')+'" data-i="'+p._i+'" aria-label="'+esc((p.id||'')+' '+p.title)+'">'+top+((p.clip||p.format==='video')?'<span class="shoot"><i></i>ต้องถ่ายคลิป</span>':'')+'<span class="pt" style="--stc:'+s[1]+'" title="'+esc((p.id?p.id+' · ':'')+p.title)+'">'+esc(p.title)+'</span></button>';
 }
 
@@ -817,10 +817,22 @@ function open(i){
 function close(){ $('#modal').classList.remove('open');document.body.classList.remove('mopen');document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
 function imgs(){return (cur.images||[]).map(function(i){return URLS[i]}).filter(Boolean)}
 function scriptHtml(){return '<div class="script"><h4>บทคลิป</h4>'+cur.script.map(function(s){return '<div class="sl">'+esc(s)+'</div>'}).join('')+'<div class="tag">คลิป 9:16 · 60–90 วินาที · ซับทุกคำ · ถ่ายจริงตามบท</div></div>'}
-function clipText(){var c=cur.clip;if(!c)return cur.caption||'';var t=[(cur.id?cur.id+' · ':'')+cur.title,'ประเภท: '+c.type,'คนออกกล้อง: '+c.oncam,'funnel: '+(c.funnel||''),'ความยาว: '+c.len,'hook: '+c.hooks[c.pick||0],''];
+function clipText(){var c=cur.clip;if(!c)return cur.caption||'';var t=[(cur.id?cur.id+' · ':'')+cur.title,'วันโพสต์: '+cur.date+' '+(cur.time||'')+' น.','ประเภท: '+c.type,'สูตร: '+(c.formula||''),'คนออกกล้อง: '+c.oncam,'funnel: '+(c.funnel||''),'ความยาว: '+c.len,'','Hook (เลือกข้อ '+((c.pick||0)+1)+'):'];
+  c.hooks.forEach(function(x,k){t.push((k+1)+'. '+x)});t.push('','บทตามวินาที:');
   c.rows.forEach(function(r){t.push(r.t+' | ภาพ: '+r.pic+' | เสียง: '+r.say+' | บนจอ: '+r.txt)});
-  t.push('','ช็อต:');c.shots.forEach(function(x){t.push('- '+x)});t.push('','CTA: '+c.cta);return t.join('\n')}
+  t.push('','ช็อตที่ต้องถ่าย/ทำ:');c.shots.forEach(function(x){t.push('- '+x)});
+  if(c.questions&&c.questions.length){t.push('','คำถามสัมภาษณ์:');c.questions.forEach(function(x){t.push('- '+x)})}
+  if(c.prep&&c.prep.length){t.push('','เตรียมก่อนถ่าย:');c.prep.forEach(function(x){t.push('- '+x)})}
+  t.push('','เสียงและซับ: '+(c.sound||'')+' · ซับขาวทีละคำ เน้นคำสำคัญสีชมพู','ภาพ AI: '+(c.ai||''),'CTA ท้ายคลิป: '+c.cta);
+  if(c.ref&&c.ref.length){t.push('','คลิปอ้างอิง:');c.ref.forEach(function(r){t.push('- '+r.n+' '+r.u+(r.why?' ('+r.why+')':''))})}
+  if(c.video)t.push('','คลิปตัวอย่าง: ดูได้ในหน้าแผน '+location.href.split('#')[0]);
+  if(cur.caption)t.push('','แคปชัน:',cur.caption);
+  return t.join('\n')}
+function copyTxt(txt,b,label){var done=function(){b.textContent='คัดลอกแล้ว';setTimeout(function(){b.textContent=label},1500)};
+  var fb=function(){var a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.focus();a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);if(ok)done();else{b.textContent='คัดลอกไม่ได้ ให้กดค้างเลือกข้อความแทน'}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fb);else fb()}catch(e){fb()}}
 function clipHtml(){var c=cur.clip,h='<div class="cl">';
+  if(!c.video)h+='<div class="box" style="margin-bottom:8px"><b>ยังไม่มีคลิปตัวอย่าง</b> โพสต์นี้ต้องถ่ายคลิปก่อน ด้านล่างคือบรีฟสำหรับทีมถ่ายและตัดต่อ กด "คัดลอกบรีฟคลิป" เพื่อส่งต่อได้</div>';
   if(c.video)h+='<h5>คลิป'+(c.vlabel?' · '+esc(c.vlabel):'')+'</h5><video controls playsinline preload="metadata" src="'+esc(URLS[c.video]||c.video)+'" style="width:100%;max-width:340px;border-radius:14px;display:block;background:#000;margin-bottom:6px"></video>';
   if(c.fix&&c.fix.length)h+='<h5>ต้องแก้ก่อนโพสต์</h5><ol>'+c.fix.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>';
   h+='<div class="chips"><span class="chip">'+esc(c.type)+'</span><span class="chip">สูตร '+esc(c.formula)+'</span><span class="chip">คนออกกล้อง: '+esc(c.oncam)+'</span><span class="chip">'+esc(c.len)+'</span></div>';
@@ -859,6 +871,7 @@ function capHtml(t,limit){
 }
 function wireMore(){ $('#pv').querySelectorAll('.more').forEach(function(b){b.onclick=function(){var w=b.closest('.cs');w.hidden=true;w.nextElementSibling.hidden=false}}) }
 function drawPv(){
+  $('#copy').textContent=ch==='clip'?'คัดลอกบรีฟคลิป':'คัดลอกแคปชัน';
   document.querySelectorAll('#tabs [data-ch]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.ch===ch)});
   var P=PLAN.page||{},L=imgs(),cap=cur.caption||'',when=pd(cur.date),h='';
   var vid=cur.format==='video';
@@ -887,7 +900,7 @@ function drawPv(){
 }
 document.querySelectorAll('#tabs [data-ch]').forEach(function(b){b.onclick=function(){ch=b.dataset.ch;drawPv()}});
 $('#copy').onclick=function(){
-  var b=this;try{navigator.clipboard.writeText(ch==='clip'?clipText():(cur.caption||'')).then(function(){b.textContent='คัดลอกแล้ว';setTimeout(function(){b.textContent='คัดลอกแคปชัน'},1500)})}catch(e){}
+  copyTxt(ch==='clip'?clipText():(cur.caption||''),this,ch==='clip'?'คัดลอกบรีฟคลิป':'คัดลอกแคปชัน');
 };
 /* ลิงก์แชร์: คนเปิดเห็นแค่ตัวอย่างโพสต์นี้ (หน้า /plan/s/) ไม่ต้องล็อกอิน · token สุ่มต่อโพสต์ ขอได้เฉพาะคนที่ดูแผนนี้ได้ */
 $('#share').onclick=function(){
