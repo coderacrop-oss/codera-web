@@ -796,7 +796,7 @@ function card(p){
 
 /* ---------- modal ---------- */
 var lastFocus=null;
-function open(i){
+function open(i){var _p=PLAN.posts[i];if(_p&&_p.clip){['hooks','rows','shots','questions','prep','ref'].forEach(function(k){if(!Array.isArray(_p.clip[k]))_p.clip[k]=[]});['type','formula','oncam','sound','ai','cta'].forEach(function(k){if(_p.clip[k]==null)_p.clip[k]=''})}
   cur=PLAN.posts[i];idx=0;lastFocus=document.activeElement;
   var chs=cur.channels&&cur.channels.length?cur.channels:['fb','ig'];
   $('#tab-clip').hidden=!cur.clip;
@@ -835,17 +835,17 @@ function clipHtml(){var c=cur.clip,h='<div class="cl">';
   if(!c.video)h+='<div class="box" style="margin-bottom:8px"><b>ยังไม่มีคลิปตัวอย่าง</b> โพสต์นี้ต้องถ่ายคลิปก่อน ด้านล่างคือบรีฟสำหรับทีมถ่ายและตัดต่อ กด "คัดลอกบรีฟคลิป" เพื่อส่งต่อได้</div>';
   if(c.video)h+='<h5>คลิป'+(c.vlabel?' · '+esc(c.vlabel):'')+'</h5><video controls playsinline preload="metadata" src="'+esc(URLS[c.video]||c.video)+'" style="width:100%;max-width:340px;border-radius:14px;display:block;background:#000;margin-bottom:6px"></video>';
   if(c.fix&&c.fix.length)h+='<h5>ต้องแก้ก่อนโพสต์</h5><ol>'+c.fix.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>';
-  h+='<div class="chips"><span class="chip">'+esc(c.type)+'</span><span class="chip">สูตร '+esc(c.formula)+'</span><span class="chip">คนออกกล้อง: '+esc(c.oncam)+'</span><span class="chip">'+esc(c.len)+'</span></div>';
+  if(c.type)h+='<div class="chips"><span class="chip">'+esc(c.type)+'</span><span class="chip">สูตร '+esc(c.formula)+'</span><span class="chip">คนออกกล้อง: '+esc(c.oncam)+'</span><span class="chip">'+esc(c.len)+'</span></div>';
   if(c.funnel)h+='<h5>Funnel และวิธีวัด</h5><div class="box"><b>'+esc(c.funnel)+'</b>'+(c.model?'<br>ต้นแบบ: '+esc(c.model):'')+'</div>';
-  h+='<h5>Hook 3 ตัวเลือก</h5><ol>'+c.hooks.map(function(x,k){return '<li'+(k===(c.pick||0)?' class="pick"':'')+'>'+esc(x)+'</li>'}).join('')+'</ol>';
-  h+='<h5>บทตามวินาที</h5>'+c.rows.map(function(r){return '<div class="row2"><b>'+esc(r.t)+'</b><div><span class="k">ภาพ</span>'+esc(r.pic)+'</div><div><span class="k">เสียง</span>'+esc(r.say)+'</div><div><span class="k">บนจอ</span><span class="on">'+esc(r.txt)+'</span></div></div>'}).join('');
-  h+='<h5>ช็อตที่ต้องถ่าย / ทำ</h5><ul>'+c.shots.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+  if(c.hooks.length)h+='<h5>Hook 3 ตัวเลือก</h5><ol>'+c.hooks.map(function(x,k){return '<li'+(k===(c.pick||0)?' class="pick"':'')+'>'+esc(x)+'</li>'}).join('')+'</ol>';
+  if(c.rows.length)h+='<h5>บทตามวินาที</h5>'+c.rows.map(function(r){return '<div class="row2"><b>'+esc(r.t)+'</b><div><span class="k">ภาพ</span>'+esc(r.pic)+'</div><div><span class="k">เสียง</span>'+esc(r.say)+'</div><div><span class="k">บนจอ</span><span class="on">'+esc(r.txt)+'</span></div></div>'}).join('');
+  if(c.shots.length)h+='<h5>ช็อตที่ต้องถ่าย / ทำ</h5><ul>'+c.shots.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
   if(c.questions&&c.questions.length)h+='<h5>คำถามสัมภาษณ์</h5><ol>'+c.questions.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>';
-  h+='<h5>เสียงและซับ</h5><div class="box">'+esc(c.sound)+' · ซับขาวทีละคำ เน้นคำสำคัญสีชมพู</div>';
-  h+='<h5>ภาพ AI และป้ายกำกับ</h5><div class="box">'+esc(c.ai)+'</div>';
-  h+='<h5>CTA</h5><div class="box"><b>'+esc(c.cta)+'</b></div>';
+  if(c.sound)h+='<h5>เสียงและซับ</h5><div class="box">'+esc(c.sound)+' · ซับขาวทีละคำ เน้นคำสำคัญสีชมพู</div>';
+  if(c.ai)h+='<h5>ภาพ AI และป้ายกำกับ</h5><div class="box">'+esc(c.ai)+'</div>';
+  if(c.cta)h+='<h5>CTA</h5><div class="box"><b>'+esc(c.cta)+'</b></div>';
   if(c.prep&&c.prep.length)h+='<h5>ต้องเตรียมก่อนถ่าย/โพสต์</h5><ul>'+c.prep.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
-  h+='<h5>คลิปต้นแบบ</h5><ul>'+c.ref.map(function(r){return '<li><a href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.n)+'</a> · '+esc(r.why)+'</li>'}).join('')+'</ul>';
+  if(c.ref.length)h+='<h5>คลิปต้นแบบ</h5><ul>'+c.ref.map(function(r){return '<li><a href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.n)+'</a> · '+esc(r.why)+'</li>'}).join('')+'</ul>';
   return h+'</div>'}
 function hasSc(){return cur.format==='video'&&cur.script&&cur.script.length}
 function total(){var n=imgs().length;return n+(n&&hasSc()?1:0)}
