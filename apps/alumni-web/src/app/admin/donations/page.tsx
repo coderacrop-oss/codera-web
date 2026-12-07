@@ -6,7 +6,8 @@ import { withTenant } from "@/lib/db";
 import { requireAdmin } from "@/server/context";
 import { campaigns, pledgesForOwner, thDate } from "@/server/donation";
 import { Ic } from "@/components/icons";
-import { closeCampaignAction, confirmPaymentAction, createCampaignAction, eDonationAction } from "./actions";
+import { closeCampaignAction, confirmPaymentAction, createCampaignAction, eDonationAction, eDonationDoneAction } from "./actions";
+import { eDonationQueue } from "@/server/edonation";
 
 export const metadata: Metadata = { title: "บริจาคและใบเสร็จ" };
 export const dynamic = "force-dynamic";
@@ -17,7 +18,8 @@ export default async function Donations({ searchParams }: { searchParams: Promis
   const c = await requireAdmin("/admin/donations");
   if (!c.owner || !c.cfg.features.donation) redirect("/admin");
   const w = allTerms(c.cfg);
-  const [cps, ps] = await withTenant(c.tid, (tx) => Promise.all([campaigns(tx, c.tid), pledgesForOwner(tx, c.tid)]));
+  const [cps, ps, edq] = await withTenant(c.tid, (tx) => Promise.all([campaigns(tx, c.tid), pledgesForOwner(tx, c.tid), eDonationQueue(tx, c.tid)]));
+  const edOk = edq.filter((r) => !r.problem);
   const tax = <div className="lock"><Ic n="shield" /><span>ผู้รับใบเสร็จ: {c.cfg.finance?.legalName || c.cfg.name.th} · ข้อมูลภาษีตั้งค่าโดยทีม Codera ในไฟล์ตั้งค่าสมาคม</span></div>;
   const head = (
     <div className="row between"><div><h1>แคมเปญ<em>{w.donate}</em></h1><p className="muted sm" style={{ marginTop: 4 }}>รับ{w.donate}และสปอนเซอร์ ออกใบเสร็จ และติดตามการบันทึก e-Donation</p></div>
@@ -59,9 +61,29 @@ export default async function Donations({ searchParams }: { searchParams: Promis
       <div className="kpis">
         <div className="kpi"><span className="sm muted">รอตรวจสลิป</span><b>{ps.filter((p) => !p.confirmed).length}</b></div>
         <div className="kpi"><span className="sm muted">ใบเสร็จที่ออกแล้ว</span><b>{ps.filter((p) => p.doc).length}</b></div>
-        <div className="kpi"><span className="sm muted">รอบันทึก e-Donation</span><b>{ps.filter((p) => p.doc && p.wantsTax && p.kind !== "sponsor" && p.eDonation !== "recorded").length}</b><span className="sm muted">นิติบุคคลต้องบันทึกเอง</span></div>
+        <div className="kpi"><span className="sm muted">รอบันทึก e-Donation</span><b>{ps.filter((p) => p.doc && p.wantsTax && p.kind !== "sponsor" && p.eDonation !== "recorded").length}</b><span className="sm muted">ส่งภายในวันที่ 5 ของเดือนถัดไป</span></div>
         <div className="kpi"><span className="sm muted">ผ่าน PromptPay</span><b>{ps.length ? Math.round((pp / ps.length) * 100) : 0}%</b></div>
       </div>
+      {!!edq.length && (
+        <section className="card stackv edon" aria-label="ส่งข้อมูล e-Donation">
+          <div className="row between"><div><h3 style={{ margin: 0 }}>ส่งข้อมูลเข้า e-Donation ของกรมสรรพากร</h3>
+            <p className="sm muted" style={{ margin: "4px 0 0" }}>ดาวน์โหลดไฟล์ แล้วอัปโหลดในเว็บ e-Donation ของกรมสรรพากร (เมนูบันทึกข้อมูลการรับบริจาค · Upload) กรมฯ รับข้อมูลถึงวันที่ 5 ของเดือนถัดจากเดือนที่รับบริจาค</p></div>
+            {!!edOk.length && <a className="btn pri" id="edon-file" href="/api/edonation" download><Ic n="down" />ดาวน์โหลดไฟล์ ({edOk.length} รายการ)</a>}</div>
+          <div className="scroll"><table className="stack"><thead><tr><th>ใบเสร็จ</th><th>ผู้{w.donate}</th><th>ยอด (บาท)</th><th>วันที่รับ</th><th>ส่งได้ถึง</th><th>สถานะ</th></tr></thead>
+            <tbody>{edq.map((r) => (
+              <tr key={r.docId} className="edrow">
+                <td data-l="ใบเสร็จ">{r.number}</td><td data-l={`ผู้${w.donate}`}>{r.who}<br /><span className="sm muted">{r.company ? "นิติบุคคล" : "บุคคล"}</span></td>
+                <td data-l="ยอด (บาท)">{r.amount.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td><td data-l="วันที่รับ">{thDate(r.at)}</td><td data-l="ส่งได้ถึง">{thDate(r.deadline)}</td>
+                <td data-l="สถานะ">{r.problem ? <span className="pill p-bad">{r.problem}</span> : r.late ? <span className="pill p-bad">เลยกำหนด ติดต่อสรรพากรพื้นที่</span> : <span className="pill p-wait">อยู่ในไฟล์</span>}</td>
+              </tr>))}</tbody></table></div>
+          {!!edOk.length && (
+            <form action={eDonationDoneAction} className="stack">
+              {edOk.map((r) => <input key={r.docId} type="hidden" name="n" value={r.number} />)}
+              <label className="check"><input type="checkbox" name="confirm" required /> <span>อัปโหลดไฟล์นี้ในเว็บกรมสรรพากรแล้ว และหน้าเว็บขึ้นว่า &ldquo;บันทึกข้อมูลเรียบร้อยแล้ว&rdquo;</span></label>
+              <div className="row"><button className="btn">บันทึกว่าส่งครบ {edOk.length} รายการแล้ว</button></div>
+            </form>)}
+          {edq.some((r) => r.problem) && <p className="sm muted" style={{ margin: 0 }}>รายการที่มีปัญหาไม่อยู่ในไฟล์ ให้แก้ข้อมูลกับผู้{w.donate} แล้วบันทึกในเว็บกรมฯ ด้วยมือ จากนั้นกดปุ่มในตารางด้านล่าง</p>}
+        </section>)}
       <div className="card flush"><div className="scroll"><table className="stack"><thead><tr><th>ผู้{w.donate}</th><th>ยอด (บาท)</th><th>ช่องทาง</th><th>สถานะเงิน</th><th>ใบเสร็จ</th><th>e-Donation</th></tr></thead>
         <tbody>{rows.map((p) => (
           <tr key={p.id} className="pay">

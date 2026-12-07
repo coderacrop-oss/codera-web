@@ -10,6 +10,7 @@ import { allTerms } from "@/config/terms";
 import { cookies } from "next/headers";
 import { INVITE_COOKIE, readLink } from "@/server/invite-link";
 import { JoinForm } from "./form";
+import { otpRule } from "@/server/otp";
 
 export const metadata: Metadata = { title: "สมัครสมาชิก" };
 
@@ -35,7 +36,7 @@ export default async function Join() {
       {c.user?.status === "REJECTED" && <p className="err">คำขอครั้งก่อนไม่ผ่าน ตรวจข้อมูลแล้วส่งใหม่ได้</p>}
       {token && !link && <p className="err">ลิงก์ส่วนตัวที่เปิดมาหมดอายุหรือเป็นของ community อื่น ขอลิงก์ใหม่จากผู้ดูแล หรือสมัครด้วยวิธีด้านล่าง</p>}
       <div className="card"><JoinForm link={link} gens={gens} base={baseYear(c.cfg)} cohort={w.cohort} idLabel={c.cfg.signup.memberId?.label || "รหัสสมาชิก"}
-        rule={c.cfg.signup.memberId?.rule ?? null} methods={joinMethods(c.cfg.signup.methods)} defaults={{ fn: fn || "", ln: rest.join(" ") }} /></div>
+        rule={c.cfg.signup.memberId?.rule ?? null} methods={joinMethods(c.cfg.signup.methods)} otp={otpRule(c.cfg)} defaults={{ fn: fn || "", ln: rest.join(" ") }} /></div>
       <div className="row"><form action="/logout" method="post"><button className="btn ghost">ใช้บัญชี Google อื่น</button></form><Link className="btn ghost" href="/start">เลือก community อื่น</Link></div>
     </div>
   );
