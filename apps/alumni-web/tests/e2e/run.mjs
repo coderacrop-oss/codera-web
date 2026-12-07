@@ -3,7 +3,7 @@
 // Runs against a fresh local PGlite database with test sign-in; touches nothing real.
 //   npm run build && npm run e2e [-- <screenshot dir>]
 import { spawn, execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -39,14 +39,39 @@ async function as(sub, vp = { width: 1280, height: 900 }) {
   }
   return p;
 }
+// What a person would see as broken: a picture that failed to load, something wider than
+// the screen, a placeholder cut off inside its box. Text checks alone pass all of these.
+const looks = (p) => p.evaluate(() => {
+  const bad = [], vw = innerWidth, seen = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden"; };
+  const label = (e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).join(".") : "");
+  for (const i of document.images) if (seen(i) && i.complete && i.naturalWidth === 0) bad.push("รูปเสีย " + (i.getAttribute("src") || "").slice(0, 60));
+  const scrolls = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o !== "visible") return true; } return false; };
+  for (const e of document.querySelectorAll("main *")) { if (!seen(e)) continue; const r = e.getBoundingClientRect(); if (r.right > vw + 2 && !scrolls(e)) { bad.push("ล้นจอ " + label(e) + " กว้างถึง " + Math.round(r.right) + "/" + vw); break; } }
+  const c = document.createElement("canvas").getContext("2d");
+  for (const i of document.querySelectorAll("input[placeholder],textarea[placeholder]")) {
+    if (!seen(i) || i.value) continue; const s = getComputedStyle(i); c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const room = i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), need = c.measureText(i.placeholder).width;
+    if (i.tagName === "INPUT" && need > room + 1) bad.push(`ข้อความในช่องถูกตัด "${i.placeholder}"`);
+  }
+  return bad;
+});
+// Sticky header and fixed bottom bar land mid-page in a full-page shot; pin them in place
+// for the shot only so the picture shows the page as a person scrolls through it.
+const flat = (p) => p.addStyleTag({ content: ".top,.tabbar,.mbar,.savebar{position:static!important}" }).catch(() => {});
 async function step(p, name, act, check) {
   n++;
   let ok = true, note = "";
   try { await act(p); await p.waitForLoadState("networkidle"); await p.waitForTimeout(300); const c = await check(p); if (c !== true) { ok = false; note = String(c); } }
   catch (e) { ok = false; note = e.message.split("\n")[0]; }
   if (p.errs.length) { ok = false; note += " JS: " + p.errs.join("; "); p.errs = []; }
+  const ugly = await looks(p).catch(() => []);
+  if (ugly.length) { ok = false; note += (note ? " · " : "") + "หน้าจอ: " + ugly.join("; "); }
+  await flat(p);
   const file = `${String(n).padStart(2, "0")}-${name.replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")}.png`;
-  await p.screenshot({ path: `${OUT}/${file}`, fullPage: true }).catch(() => {});
+  if (p.proof) { // a file or an HTTP answer has no page of its own: picture what came back
+    const q = await p.context().newPage(); await q.setContent(`<body style="font:15px system-ui;margin:24px">${p.proof}</body>`); await q.waitForTimeout(200);
+    await q.screenshot({ path: `${OUT}/${file}`, fullPage: true }).catch(() => {}); await q.close(); p.proof = "";
+  } else await p.screenshot({ path: `${OUT}/${file}`, fullPage: true }).catch(() => {});
   results.push({ n, name, ok, note, file });
   console.log(`${ok ? "PASS" : "FAIL"} ${n} ${name}${note ? " · " + note : ""}`);
 }
@@ -55,6 +80,12 @@ const sees = (s) => async (p) => (await p.textContent("main")).includes(s) || `�
 const notSees = (s) => async (p) => !(await p.textContent("main")).includes(s) || `เห็น "${s}" ทั้งที่ไม่ควร`;
 const all = (...fs) => async (p) => { for (const f of fs) { const r = await f(p); if (r !== true) return r; } return true; };
 const posted = (p) => p.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(BASE));
+const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const proofHttp = (p, req, status, extra = "") => (p.proof = `<h3>คำขอ ${esc(req)}</h3><p>ระบบตอบกลับ <b style="font-size:22px">${status}</b> ${esc(extra)}</p>`);
+const proofCsv = (p, csv) => (p.proof = `<h3>ไฟล์ CSV ที่ดาวน์โหลดได้</h3><table border=1 cellpadding=6 style="border-collapse:collapse">${csv.replace(/^\ufeff/, "").trim().split(/\r?\n/).slice(0, 15).map((l) => "<tr>" + l.split(",").map((c) => `<td>${esc(c.replace(/^"|"$/g, ""))}</td>`).join("") + "</tr>").join("")}</table>`);
+const proofPdf = (p, b64) => { const d = `.e2e-files/proof-${n}`; mkdirSync(d, { recursive: true }); writeFileSync(`${d}/r.pdf`, Buffer.from(b64, "base64"));
+  execFileSync("pdftoppm", ["-png", "-r", "70", "-f", "1", "-l", "1", `${d}/r.pdf`, `${d}/r`]); const img = readdirSync(d).find((f) => f.endsWith(".png"));
+  p.proof = `<h3>หน้าแรกของไฟล์ PDF ที่ได้</h3><img style="border:1px solid #999;max-width:100%" src="data:image/png;base64,${readFileSync(`${d}/${img}`).toString("base64")}">`; };
 const profileOf = async (p, name) => { await p.goto(`${BASE}/directory?q=${encodeURIComponent(name)}`); await Promise.all([p.waitForURL(/\/m\//), p.click(".person")]); };
 
 try {
@@ -92,6 +123,9 @@ try {
   });
   await p.context().close();
 
+  p = await as("lead31", { width: 390, height: 844 });
+  await step(p, "มือถือ ประธานรุ่นเห็นคำขอ ฟอร์มไม่ล้นจอ", (p) => p.goto(`${BASE}/admin/approvals`), all(sees("รออนุมัติ"), async (p) => (await p.locator("input[name=reason]").count()) > 0 || "ไม่เห็นช่องเหตุผล"));
+  await p.context().close();
   p = await as("lead31");
   await step(p, "ประธานรุ่นเห็นคำขอของรุ่นตัวเอง", (p) => p.goto(`${BASE}/admin/approvals`), all(sees("รออนุมัติ"), sees("ไม่พบในรายชื่อ")));
   await step(p, "ประธานรุ่นอนุมัติ", (p) => Promise.all([p.waitForURL(/done=approved/), p.click("button[name=approve][value='1']")]), sees("ไม่มีคำขอค้าง"));
@@ -131,18 +165,18 @@ try {
 
   // ---------- photos, education, businesses ----------
   p = await as("mem31");
-  const png = await p.screenshot({ type: "png", clip: { x: 0, y: 0, width: 80, height: 80 } });
+  const png = readFileSync("public/img/avatar-03.jpg"), shopPic = readFileSync("public/img/biz-0-1.jpg"), slipPic = readFileSync("public/img/biz-5-2.jpg");
   await step(p, "อัปโหลดไฟล์ที่ไม่ใช่รูปถูกกัน", async (p) => { await p.goto(`${BASE}/profile/edit`); await p.setInputFiles("#photo", { name: "x.png", mimeType: "image/png", buffer: Buffer.from("not an image at all, just text pretending to be a png file............................................................") }); await p.click('button:has-text("อัปโหลดรูป")'); await p.waitForSelector("#photo-e"); },
     sees("รองรับเฉพาะรูป JPG PNG หรือ WebP"));
-  await step(p, "อัปโหลดรูปโปรไฟล์", async (p) => { await p.setInputFiles("#photo", { name: "me.png", mimeType: "image/png", buffer: png }); await Promise.all([p.waitForURL(/photo=1/), p.click('button:has-text("อัปโหลดรูป")')]); },
-    async (p) => { const src = await p.getAttribute(".nav .av img", "src"); if (!src) return "ไม่เห็นรูป"; const ok = await p.evaluate(async (u) => { const x = await fetch(u); await x.arrayBuffer(); return x.headers.get("content-type"); }, src); return ok === "image/png" || `รูปโหลดไม่ได้ ${ok}`; });
+  await step(p, "อัปโหลดรูปโปรไฟล์", async (p) => { await p.setInputFiles("#photo", { name: "me.jpg", mimeType: "image/jpeg", buffer: png }); await Promise.all([p.waitForURL(/photo=1/), p.click('button:has-text("อัปโหลดรูป")')]); },
+    async (p) => { const src = await p.getAttribute(".nav .av img", "src"); if (!src) return "ไม่เห็นรูป"; const ok = await p.evaluate(async (u) => { const x = await fetch(u); await x.arrayBuffer(); return x.headers.get("content-type"); }, src); return ok === "image/jpeg" || `รูปโหลดไม่ได้ ${ok}`; });
   await step(p, "ปีที่จบการศึกษาผิดรูปแบบถูกกัน", async (p) => { await p.click("[role=tab]:has-text('การศึกษา')"); await p.fill("[name=edu_inst_0]", "จุฬาลงกรณ์มหาวิทยาลัย"); await p.fill("[name=edu_deg_0]", "แพทยศาสตรบัณฑิต"); await p.fill("[name=edu_end_0]", "ปี"); await p.click(".savebar button"); await p.waitForSelector("#edu_end_0-e"); }, sees("ตัวเลข 4 หลัก"));
   await step(p, "บันทึกประวัติการศึกษา", async (p) => { await p.fill("[name=edu_end_0]", "2560"); await Promise.all([p.waitForURL(/\/m\//), p.click(".savebar button")]); }, all(sees("จุฬาลงกรณ์มหาวิทยาลัย"), sees("2560")));
   await step(p, "หน้าธุรกิจ เห็นธุรกิจที่เปิดให้ทุกคน", (p) => p.goto(`${BASE}/business`), all(sees("ร้านกาแฟรักเรียน"), sees("คลินิกหมอกมลา")));
   await step(p, "ค้นหาธุรกิจตามหมวด", (p) => p.goto(`${BASE}/business?cat=${encodeURIComponent("สุขภาพ")}`), all(sees("คลินิกหมอกมลา"), notSees("ร้านกาแฟรักเรียน")));
   await step(p, "เพิ่มธุรกิจ ไม่ใส่หมวดถูกกัน", async (p) => { await p.goto(`${BASE}/business/mine`); await p.fill("#new-name", "ร้านดอกไม้กมลา"); await p.evaluate(() => document.querySelector("#new-cat").removeAttribute("required")); await p.click('button:has-text("เพิ่มธุรกิจ")'); await p.waitForSelector("p.err"); }, sees("ใส่ชื่อธุรกิจและหมวด"));
   await step(p, "เพิ่มธุรกิจใหม่", async (p) => { await p.fill("#new-name", "ร้านดอกไม้กมลา"); await p.fill("#new-cat", "ของขวัญ"); await p.fill("#new-web", "https://flowers.example.com"); await Promise.all([posted(p), p.click('button:has-text("เพิ่มธุรกิจ")')]); }, sees("บันทึกธุรกิจแล้ว"));
-  await step(p, "อัปโหลดรูปธุรกิจ", async (p) => { const sec = p.locator("section", { hasText: "ร้านดอกไม้กมลา" }).first(); await sec.locator("input[name=photo]").first().setInputFiles({ name: "shop.png", mimeType: "image/png", buffer: png }); await Promise.all([posted(p), sec.locator(".slot button").first().click()]); await p.waitForSelector("p.ok:has-text('อัปโหลดรูปแล้ว')"); },
+  await step(p, "อัปโหลดรูปธุรกิจ", async (p) => { const sec = p.locator("section", { hasText: "ร้านดอกไม้กมลา" }).first(); await sec.locator("input[name=photo]").first().setInputFiles({ name: "shop.jpg", mimeType: "image/jpeg", buffer: shopPic }); await Promise.all([posted(p), sec.locator(".slot button").first().click()]); await p.waitForSelector("p.ok:has-text('อัปโหลดรูปแล้ว')"); },
     async (p) => (await p.locator("section", { hasText: "ร้านดอกไม้กมลา" }).first().locator(".slot img").count()) === 1 || "ไม่เห็นรูป");
   await step(p, "ตั้งธุรกิจให้เห็นเฉพาะรุ่นเดียวกัน", async (p) => { const sec = p.locator("section", { hasText: "คลินิกหมอกมลา" }).first(); await sec.locator("select[name=visibility]").selectOption("SAME_UNIT"); await Promise.all([posted(p), sec.locator("button:has-text('บันทึก')").click()]); },
     async (p) => (await p.locator("section", { hasText: "คลินิกหมอกมลา" }).first().locator("select[name=visibility]").inputValue()) === "SAME_UNIT" || "ไม่ถูกบันทึก");
@@ -158,7 +192,7 @@ try {
   // ---------- donation by a member ----------
   await step(p, "บริจาค เลขผู้เสียภาษีไม่ครบถูกกัน", async (p) => { await p.goto(`${BASE}/donate`); await p.click("summary"); await p.fill("[name=amount]", "1500"); await p.check("[name=wantsTax]"); await p.fill("[name=taxId]", "123"); await p.click(".pledge button.pri"); await p.waitForSelector("p.err"); }, sees("13 หลัก"));
   await step(p, "บริจาคพร้อมสลิป", async (p) => { await p.click("summary"); await p.fill("[name=amount]", "1500"); await p.check("[name=wantsTax]"); await p.fill("[name=taxId]", "1234567890123"); await p.check("[name=method][value=transfer]");
-    await p.setInputFiles("[name=slip]", { name: "slip.png", mimeType: "image/png", buffer: png }); await Promise.all([posted(p), p.click(".pledge button.pri")]); }, all(sees("ขอบคุณที่ร่วมสนับสนุน"), sees("รอตรวจยอด")));
+    await p.setInputFiles("[name=slip]", { name: "slip.jpg", mimeType: "image/jpeg", buffer: slipPic }); await Promise.all([posted(p), p.click(".pledge button.pri")]); }, all(sees("ขอบคุณที่ร่วมสนับสนุน"), sees("รอตรวจยอด")));
   await p.context().close();
 
   // ---------- owner: org chart, leaders, members, import/export, broadcast, donations ----------
@@ -173,16 +207,16 @@ try {
     await p.setInputFiles("#roster", { name: "roster.csv", mimeType: "text/csv", buffer: Buffer.from("รหัส,รุ่น\nDEMO40,40\nDEMO41,40\n") }); await p.waitForSelector("p.ok:has-text('เพิ่มใหม่')"); p.sentRoster = sent; },
     async (p) => (await p.textContent("p.ok")).includes("เพิ่มใหม่ 2") && !p.sentRoster.some((b) => b.includes("DEMO40")) || "ไม่ได้นำเข้าหรือส่งรหัสจริงออกไป");
   await step(p, "ส่งออกรายชื่อเป็น CSV", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/export?gen=30"); const u = new Uint8Array(await x.clone().arrayBuffer()); return { t: x.headers.get("content-type"), bom: u[0] === 0xef && u[1] === 0xbb && u[2] === 0xbf, b: await x.text() }; });
-    return (r.t.startsWith("text/csv") && r.bom && r.b.includes("อนันต์") && !r.b.includes("วิภา")) || "ไฟล์ไม่ถูก " + r.b.slice(0, 80); });
+    proofCsv(p, r.b); return (r.t.startsWith("text/csv") && r.bom && r.b.includes("อนันต์") && !r.b.includes("วิภา")) || "ไฟล์ไม่ถูก " + r.b.slice(0, 80); });
   await step(p, "บรอดแคสต์ ไม่ใส่หัวข้อถูกกัน", async (p) => { await p.goto(`${BASE}/admin/broadcast?new=1`); await p.evaluate(() => document.querySelectorAll("[required]").forEach((e) => e.removeAttribute("required"))); await p.click("form .btn.pri"); await p.waitForSelector("p.err"); }, sees("ใส่หัวข้อและข้อความ"));
   await step(p, "ส่งบรอดแคสต์ถึงรุ่น 30", async (p) => { await p.fill("#subject", "งานคืนสู่เหย้า 2570"); await p.fill("#body", "เชิญ{ชื่อ}ร่วมงานคืนสู่เหย้า"); await p.click(".gens label:has(input[value='30'])"); await p.check("[name=ch][value='อีเมล']");
     await Promise.all([posted(p), p.click("form .btn.pri")]); }, all(sees("ส่งถึง"), sees("งานคืนสู่เหย้า 2570")));
   await step(p, "ยืนยันยอดบริจาคและออกใบเสร็จ", async (p) => { await p.goto(`${BASE}/admin/donations`); const row = p.locator(".pay", { hasText: "1,500" });
     const slip = await row.locator("a", { hasText: "ดูสลิป" }).getAttribute("href"); p.slipType = await p.evaluate(async (u) => { const x = await fetch(u); await x.arrayBuffer(); return x.headers.get("content-type"); }, slip);
-    await Promise.all([posted(p), row.locator("button").click()]); }, all(sees("DN-"), async (p) => p.slipType === "image/png" || "เปิดสลิปไม่ได้"));
+    await Promise.all([posted(p), row.locator("button").click()]); }, all(sees("DN-"), async (p) => p.slipType === "image/jpeg" || "เปิดสลิปไม่ได้"));
   await step(p, "ใบเสร็จเป็น PDF", async () => {}, async (p) => { const href = await p.locator(".pay", { hasText: "1,500" }).locator("a", { hasText: "PDF" }).getAttribute("href");
-    const r = await p.evaluate(async (u) => { const x = await fetch(u); const b = new Uint8Array(await x.arrayBuffer()); return { t: x.headers.get("content-type"), n: b.length, h: String.fromCharCode(...b.slice(0, 5)) }; }, href);
-    return (r.t === "application/pdf" && r.h === "%PDF-" && r.n > 2000) || "ไม่ใช่ PDF " + JSON.stringify(r); });
+    const r = await p.evaluate(async (u) => { const x = await fetch(u); const b = new Uint8Array(await x.arrayBuffer()); let s = ""; for (const c of b) s += String.fromCharCode(c); return { t: x.headers.get("content-type"), n: b.length, h: s.slice(0, 5), b64: btoa(s) }; }, href);
+    if (r.h === "%PDF-") proofPdf(p, r.b64); delete r.b64; return (r.t === "application/pdf" && r.h === "%PDF-" && r.n > 2000) || "ไม่ใช่ PDF " + JSON.stringify(r); });
   await step(p, "บันทึกส่ง e-Donation", (p) => Promise.all([posted(p), p.click('button:has-text("บันทึกว่าส่ง e-Donation แล้ว")')]), sees("ส่ง e-Donation แล้ว"));
   await step(p, "สร้างแคมเปญใหม่", async (p) => { await p.goto(`${BASE}/admin/donations?new=1`); await p.fill("#cp-name", "ปรับปรุงห้องสมุด"); await p.fill("#cp-goal", "200000"); await p.fill("#cp-end", "2027-06-30"); await Promise.all([posted(p), p.click('button:has-text("สร้างแคมเปญ")')]); }, sees("ปรับปรุงห้องสมุด"));
   await p.context().close();
@@ -197,8 +231,8 @@ try {
   p = await as("mem31");
   await step(p, "สมาชิกต่างรุ่นไม่เห็นข่าวที่ส่งถึงรุ่น 30", (p) => p.goto(`${BASE}/`), notSees("งานคืนสู่เหย้า 2570"));
   await step(p, "สมาชิกทั่วไปเข้าหน้าผู้ดูแลไม่ได้", (p) => p.goto(`${BASE}/admin/members`), at("/"));
-  await step(p, "สมาชิกทั่วไปส่งออกรายชื่อไม่ได้", async () => {}, async (p) => (await p.evaluate(async () => { const x = await fetch("/api/export"); await x.arrayBuffer(); return x.status; })) === 403 || "ส่งออกได้");
-  await step(p, "สมาชิกทั่วไปเปิดใบเสร็จของคนอื่นไม่ได้", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/slip/x"); await x.arrayBuffer(); return x.status; }); return r === 403 || "เปิดสลิปได้"; });
+  await step(p, "สมาชิกทั่วไปส่งออกรายชื่อไม่ได้", async () => {}, async (p) => (await p.evaluate(async () => { const x = await fetch("/api/export"); await x.arrayBuffer(); return x.status; }).then((st) => (proofHttp(p, "GET /api/export (สมาชิกทั่วไป)", st), st))) === 403 || "ส่งออกได้");
+  await step(p, "สมาชิกทั่วไปเปิดใบเสร็จของคนอื่นไม่ได้", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/slip/x"); await x.arrayBuffer(); return x.status; }); proofHttp(p, "GET /api/slip/x (สลิปของคนอื่น)", r); return r === 403 || "เปิดสลิปได้"; });
   await p.context().close();
 
   // Personal links (one per member ID) and picking a community by org code.
@@ -252,6 +286,7 @@ try {
   await step(p, "มือถือ โปรไฟล์ของฉัน", (p) => p.goto(`${BASE}/`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
   await step(p, "มือถือ ธุรกิจ", (p) => p.goto(`${BASE}/business`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
   await step(p, "มือถือ บริจาค", (p) => p.goto(`${BASE}/donate`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
+  await step(p, "มือถือ ธุรกิจของฉัน ปุ่มเลือกรูป", (p) => p.goto(`${BASE}/business/mine`), async (p) => (await p.locator("input[type=file]").count()) > 0 || "ไม่เห็นช่องเลือกรูป");
   await step(p, "มือถือ ความเป็นส่วนตัว", (p) => p.goto(`${BASE}/settings/privacy`), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้");
   await p.context().close();
 } finally {

@@ -86,7 +86,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       <section className="stackv">
         {sp.welcome && <p className="ok" role="status">ยินดีต้อนรับ สมัครสำเร็จแล้ว</p>}
         <div className="card hero"><span className="eyebrow">HOME</span><h1>สวัสดี <em>{c.member.nickname || c.member.firstName}</em></h1><p className="muted">วันนี้อยากหาใคร พิมพ์ชื่อ บริษัท หรือความเชี่ยวชาญ</p>
-          <form className="sbox" action="/directory" role="search"><Ic n="users" /><input name="q" placeholder="เช่น วิศวกร ปตท. หรือ การตลาดดิจิทัล" aria-label={`ค้นหา${w.member}`} /><button className="btn pri">ค้นหา</button></form>
+          <form className="sbox" action="/directory" role="search"><Ic n="users" /><input name="q" placeholder="เช่น วิศวกร หรือ ปตท." aria-label={`ค้นหา${w.member}`} /><button className="btn pri">ค้นหา</button></form>
           <div className="row chips">
             {c.gen && <Link className="chip" href={`/directory?gen=${c.gen}`}>{w.cohort}เดียวกัน</Link>}
             {rooms && c.gen && room && <Link className="chip" href={`/directory?gen=${c.gen}&room=${room}`}>{w.room}เดียวกัน</Link>}
