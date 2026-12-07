@@ -216,7 +216,7 @@ try {
     await Promise.all([posted(p), row.locator("button").click()]); }, all(sees("DN-"), async (p) => p.slipType === "image/jpeg" || "เปิดสลิปไม่ได้"));
   await step(p, "ใบเสร็จเป็น PDF", async () => {}, async (p) => { const href = await p.locator(".pay", { hasText: "1,500" }).locator("a", { hasText: "PDF" }).getAttribute("href");
     const r = await p.evaluate(async (u) => { const x = await fetch(u); const b = new Uint8Array(await x.arrayBuffer()); let s = ""; for (const c of b) s += String.fromCharCode(c); return { t: x.headers.get("content-type"), n: b.length, h: s.slice(0, 5), b64: btoa(s) }; }, href);
-    if (r.h === "%PDF-") proofPdf(p, r.b64); delete r.b64; return (r.t === "application/pdf" && r.h === "%PDF-" && r.n > 2000) || "ไม่ใช่ PDF " + JSON.stringify(r); });
+    if (r.h === "%PDF-") try { proofPdf(p, r.b64); } catch { proofHttp(p, "GET " + href, r.t, `${r.n} ไบต์ ขึ้นต้น ${r.h} (เครื่องนี้ไม่มี pdftoppm จึงไม่ได้วาดหน้า PDF)`); } delete r.b64; return (r.t === "application/pdf" && r.h === "%PDF-" && r.n > 2000) || "ไม่ใช่ PDF " + JSON.stringify(r); });
   await step(p, "บันทึกส่ง e-Donation", (p) => Promise.all([posted(p), p.click('button:has-text("บันทึกว่าส่ง e-Donation แล้ว")')]), sees("ส่ง e-Donation แล้ว"));
   await step(p, "สร้างแคมเปญใหม่", async (p) => { await p.goto(`${BASE}/admin/donations?new=1`); await p.fill("#cp-name", "ปรับปรุงห้องสมุด"); await p.fill("#cp-goal", "200000"); await p.fill("#cp-end", "2027-06-30"); await Promise.all([posted(p), p.click('button:has-text("สร้างแคมเปญ")')]); }, sees("ปรับปรุงห้องสมุด"));
   await p.context().close();
