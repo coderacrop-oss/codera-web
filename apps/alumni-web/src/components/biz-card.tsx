@@ -15,7 +15,7 @@ export function BizCardView({ b, unit, role }: { b: BizCard; unit: string; role?
   return (
     <>
       <button type="button" className="biz" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        <div className="ph">{b.imgs[0] ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.imgs[0]} alt="" loading="lazy" /> : <span aria-hidden="true">{b.name.slice(0, 1)}</span>}</div>
+        <div className={b.imgs[0] ? "ph" : "ph empty"}>{b.imgs[0] ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.imgs[0]} alt="" loading="lazy" /> : <span aria-hidden="true">{b.name.slice(0, 1)}</span>}</div>
         <div className="bd">
           <span className="pill p-n" style={{ justifySelf: "start" }}>{b.category}</span>
           <b>{b.name}</b>

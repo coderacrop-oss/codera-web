@@ -64,7 +64,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
         <div className="row between" style={{ marginBottom: 12 }}><div><span className="eyebrow">MEMBER DIRECTORY</span><h1>ทำเนียบ<em>{w.member}</em></h1>
           <p className="muted" style={{ marginTop: 4 }} aria-live="polite">พบ {r.total.toLocaleString("th-TH")} คน · เห็นข้อมูลติดต่อตามที่แต่ละคนเปิดไว้</p></div></div>
         <div className="mbar m-only">
-          <form className="msearch" role="search" action="/directory">{hidden(["q"])}<Ic n="users" /><label className="sr" htmlFor="mq">ค้นหา</label><input id="mq" name="q" type="search" defaultValue={f.q} placeholder="ชื่อ บริษัท หรือความเชี่ยวชาญ" /></form>
+          <form className="msearch" role="search" action="/directory">{hidden(["q"])}<Ic n="users" /><label className="sr" htmlFor="mq">ค้นหา</label><input id="mq" name="q" type="search" defaultValue={f.q} placeholder="ชื่อ บริษัท หรือทักษะ" /></form>
           <FilterSheet count={r.total} active={nF}>
             {f.q && <input type="hidden" name="q" value={f.q} />}
             <div className="fg two">

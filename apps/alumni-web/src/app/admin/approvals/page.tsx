@@ -34,9 +34,9 @@ export default async function Approvals({ searchParams }: { searchParams: Promis
                 <td data-l={w.cohort}>{w.cohort} {genOf(r.unitId)}</td>
                 <td data-l="ตรวจกับรายชื่อ"><span className={"pill " + (r.match === "EXACT" ? "p-ok" : r.match === "CONFLICT" ? "p-bad" : "p-wait")}>{MATCH[r.match]}</span></td>
                 <td data-l="ส่งเมื่อ" className="sm">{r.createdAt.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" })}</td>
-                <td><form action={decideAction} className="row" style={{ flexWrap: "nowrap" }}>
+                <td><form action={decideAction} className="row" style={{ flexWrap: "wrap" }}>
                   <input type="hidden" name="userId" value={r.userId} />
-                  <input className="t" name="reason" placeholder="เหตุผล (ถ้าปฏิเสธ)" aria-label="เหตุผล" maxLength={200} style={{ minWidth: 140 }} />
+                  <input className="t" name="reason" placeholder="เหตุผล (ถ้าปฏิเสธ)" aria-label="เหตุผล" maxLength={200} style={{ flex: "1 1 160px", minWidth: 0 }} />
                   <button className="btn sm pri" name="approve" value="1">อนุมัติ</button>
                   <button className="btn sm danger" name="approve" value="0">ปฏิเสธ</button>
                 </form></td>
