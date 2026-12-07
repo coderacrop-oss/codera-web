@@ -309,7 +309,7 @@ async function handle(body: any, a: any, ip: string | null = null) {
       if (!p) throw new E(404, "ไม่พบรายการ");
       if (p.status === "confirmed") return { ok: true };
       // ยืนยันเงิน ออกเลข และสร้างเอกสารใน transaction เดียว (confirm_payment) กดซ้ำพร้อมกันได้ใบเดียว ไม่มีเลขเว้น
-      const type = (p as any).Pledge.kind === "sponsor" ? "INV" : "DN", year = new Date().getUTCFullYear() + 543;
+      const type = (p as any).Pledge.kind === "sponsor" ? "INV" : "DN", year = new Date(Date.now() + 7 * 36e5).getUTCFullYear() + 543; // ปีตามเวลาไทย
       const number = await must(db.rpc("confirm_payment", { p_tenant: t.id, p_pledge: p.pledgeId, p_actor: c.u.id, p_type: type, p_year: year, p_docid: id() }), "ยืนยันไม่สำเร็จ ลองใหม่");
       if (!number) return { ok: true };
       await audit(t, c, "payment.confirm", p.pledgeId, { number });
@@ -862,7 +862,7 @@ async function receiptPdf(r: { org: string; addr: string; taxId: string; title: 
 async function issueReceipt(t: any, cfg: any, pledgeId: string, type: string, number: string) {
   const { data: pl } = await db.from("Pledge").select("id,memberId,payerName,payerType,amount,wantsTaxDeduction,campaignId,taxIdEnc").eq("tenantId", t.id).eq("id", pledgeId).single();
   const { data: cp } = await db.from("Campaign").select("name").eq("id", pl.campaignId).maybeSingle();
-  const fin = cfg.finance || {}, d = new Date();
+  const fin = cfg.finance || {}, d = new Date(Date.now() + 7 * 36e5); // วันที่บนใบเสร็จตามเวลาไทย
   const th = `${d.getUTCDate()} ${["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."][d.getUTCMonth()]} ${d.getUTCFullYear() + 543}`;
   const tax = pl.taxIdEnc ? await decTax(pl.taxIdEnc) : "";
   const bytes = await receiptPdf({ org: fin.legalName || t.name, addr: fin.address || "", taxId: fin.taxId || "", title: type === "INV" ? "ใบเสร็จรับเงิน (สปอนเซอร์)" : "ใบเสร็จรับเงินบริจาค",

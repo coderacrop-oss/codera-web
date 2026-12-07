@@ -30,6 +30,8 @@ export function decTax(b: Uint8Array | null | undefined): string {
 
 const MON = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 export const thDate = (d: Date) => { const x = new Date(d.getTime() + 7 * 36e5); return `${x.getUTCDate()} ${MON[x.getUTCMonth()]} ${x.getUTCFullYear() + 543}`; };
+/** Buddhist-era year in Bangkok time (UTC+7). Document numbers run per Thai calendar year, so 00:00-06:59 on 1 Jan belongs to the new year. */
+export const thYear = (d: Date = new Date()) => new Date(d.getTime() + 7 * 36e5).getUTCFullYear() + 543;
 
 /** Stock covers are stored as "cover-1".."cover-3"; anything else is an uploaded key. */
 export const coverUrl = (k: string | null) => (!k ? "/img/cover-1.jpg" : /^cover-[1-3]$/.test(k) ? `/img/${k}.jpg` : publicUrl(k) || "/img/cover-1.jpg");
@@ -99,7 +101,7 @@ export async function confirmPayment(tx: Tx, tid: string, actorId: string, pledg
   if (!pl) return { error: "ไม่พบรายการ" };
   const upd = await tx.payment.updateMany({ where: { tenantId: tid, pledgeId, status: { not: "confirmed" } }, data: { status: "confirmed", confirmedBy: actorId, confirmedAt: new Date() } });
   if (!upd.count) return { number: null };
-  const type = pl.kind === "sponsor" ? "INV" : "DN", year = new Date().getUTCFullYear() + 543;
+  const type = pl.kind === "sponsor" ? "INV" : "DN", year = thYear();
   const seq = await tx.docSequence.upsert({ where: { tenantId_type_year: { tenantId: tid, type, year } }, create: { tenantId: tid, type, year, next: 2 }, update: { next: { increment: 1 } } });
   const number = `${type}-${year}-${String(seq.next - 1).padStart(4, "0")}`;
   await tx.taxDocument.create({ data: { id: newId(), tenantId: tid, pledgeId, type, number, eDonation: "pending" } });
