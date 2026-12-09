@@ -7,8 +7,9 @@ import type { AuthUser } from "./auth";
 import { clean, genOf, memberIdOk } from "./rules";
 import { recordTerms } from "./terms";
 import { linkMatches, readLink } from "./invite-link";
+import { checkSignupOtp } from "./otp";
 
-export type JoinInput = { fn: string; ln: string; method: "memberId" | "leaderCode"; gen?: number; sid?: string; code?: string; link?: string; accept: boolean };
+export type JoinInput = { fn: string; ln: string; method: "memberId" | "leaderCode"; gen?: number; sid?: string; code?: string; link?: string; otp?: string; accept: boolean };
 export type JoinResult = { ok: true; status: "ACTIVE" | "PENDING" } | { ok: false; error: string };
 
 export const baseYear = (cfg: TenantConfig) => cfg.orgLevels[0]?.fromEntryYear?.base ?? 2535;
@@ -53,7 +54,11 @@ export async function join(cfg: TenantConfig, tid: string, auth: AuthUser, input
       const dup = await tx.member.findFirst({ where: { tenantId: tid, rosterKey: sid, NOT: { id: prevMember?.id ?? "-" } }, select: { id: true } });
       if (dup) return { ok: false as const, error: "รหัสนี้มีคนใช้สมัครแล้ว ติดต่อผู้ดูแล" };
       const rh = await tx.rosterHash.findUnique({ where: { tenantId_hash: { tenantId: tid, hash: sha(`${tid}:${sid}`) } } });
-      if (rh && (!rh.gen || rh.gen === gen)) { status = "ACTIVE"; match = "EXACT"; method = "รหัส · ตรงรายชื่อ"; }
+      if (input.otp) {
+        const bad = await checkSignupOtp(tx, cfg, tid, auth.sub, sid, input.otp);
+        if (bad) return { ok: false as const, error: bad };
+        status = "ACTIVE"; match = "EXACT"; method = "รหัส · ยืนยันอีเมลสถาบัน";
+      } else if (rh && (!rh.gen || rh.gen === gen)) { status = "ACTIVE"; match = "EXACT"; method = "รหัส · ตรงรายชื่อ"; }
       else method = "รหัส (รอผู้ดูแลตรวจ)";
     }
     const unitId = `${tid}-g${gen}`;
@@ -74,7 +79,7 @@ export async function join(cfg: TenantConfig, tid: string, auth: AuthUser, input
     else await tx.member.create({ data: { id: mId, tenantId: tid, userId: uid, status, rosterKey: sid || null, firstName: fn, lastName: ln, extra } });
     await tx.memberUnit.deleteMany({ where: { memberId: mId } });
     await tx.memberUnit.create({ data: { memberId: mId, unitId, tenantId: tid, primary: true, verified: status === "ACTIVE" } });
-    const sr = { tenantId: tid, unitId, match, submitted: { fn, ln, gen, sid, method: link ? "link" : input.method }, decision: status === "ACTIVE" ? "approved" : null,
+    const sr = { tenantId: tid, unitId, match, submitted: { fn, ln, gen, sid, method: link ? "link" : input.otp ? "otp" : input.method }, decision: status === "ACTIVE" ? "approved" : null,
       decidedAt: status === "ACTIVE" ? now : null, decidedBy: status === "ACTIVE" ? (invite?.createdBy || "system") : null, reason: null };
     await tx.signupRequest.upsert({ where: { userId: uid }, create: { id: newId(), userId: uid, ...sr }, update: sr });
     if (invite) await tx.inviteCode.update({ where: { tenantId_code: { tenantId: tid, code: invite.code } }, data: { usedBy: uid, usedAt: now } });

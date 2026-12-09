@@ -10,11 +10,14 @@ const { chromium } = require("playwright");
 
 const OUT = process.argv[2] || "e2e-shots";
 const PORT = 3190, BASE = `http://demo-school.localhost:${PORT}`;
-const env = { ...process.env, DATABASE_URL: "pglite:.e2e-db", STORAGE_DIR: ".e2e-files", STORAGE_URL: "", RESEND_API_KEY: "", ALUMNI_TEST_AUTH: "1", NODE_ENV: "production" };
+const OUTBOX = ".e2e-files/outbox.jsonl";
+const env = { ...process.env, MAIL_OUTBOX: OUTBOX, DATABASE_URL: "pglite:.e2e-db", STORAGE_DIR: ".e2e-files", STORAGE_URL: "", RESEND_API_KEY: "", ALUMNI_TEST_AUTH: "1", NODE_ENV: "production" };
 mkdirSync(OUT, { recursive: true });
 rmSync(".e2e-db", { recursive: true, force: true });
 rmSync(".e2e-files", { recursive: true, force: true });
 execFileSync("npx", ["tsx", "scripts/local-seed.ts"], { env, stdio: "inherit" });
+mkdirSync(".e2e-files", { recursive: true });
+const mails = () => { try { return readFileSync(OUTBOX, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; } };
 const srv = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { env, stdio: ["ignore", "pipe", "pipe"], detached: true });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
 await new Promise((r) => setTimeout(r, 300));
@@ -80,6 +83,9 @@ const sees = (s) => async (p) => (await p.textContent("main")).includes(s) || `�
 const notSees = (s) => async (p) => !(await p.textContent("main")).includes(s) || `เห็น "${s}" ทั้งที่ไม่ควร`;
 const all = (...fs) => async (p) => { for (const f of fs) { const r = await f(p); if (r !== true) return r; } return true; };
 const posted = (p) => p.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(BASE));
+// e-Donation deadline for something confirmed today: the 5th of next month, Thai short month, Buddhist year.
+const due5 = () => { const d = new Date(Date.now() + 7 * 36e5), m = (d.getUTCMonth() + 1) % 12, y = d.getUTCFullYear() + (m === 0 ? 1 : 0) + 543;
+  return `5 ${["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."][m]} ${y}`; };
 const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const proofHttp = (p, req, status, extra = "") => (p.proof = `<h3>คำขอ ${esc(req)}</h3><p>ระบบตอบกลับ <b style="font-size:22px">${status}</b> ${esc(extra)}</p>`);
 const proofCsv = (p, csv) => (p.proof = `<h3>ไฟล์ CSV ที่ดาวน์โหลดได้</h3><table border=1 cellpadding=6 style="border-collapse:collapse">${csv.replace(/^\ufeff/, "").trim().split(/\r?\n/).slice(0, 15).map((l) => "<tr>" + l.split(",").map((c) => `<td>${esc(c.replace(/^"|"$/g, ""))}</td>`).join("") + "</tr>").join("")}</table>`);
@@ -217,7 +223,19 @@ try {
   await step(p, "ใบเสร็จเป็น PDF", async () => {}, async (p) => { const href = await p.locator(".pay", { hasText: "1,500" }).locator("a", { hasText: "PDF" }).getAttribute("href");
     const r = await p.evaluate(async (u) => { const x = await fetch(u); const b = new Uint8Array(await x.arrayBuffer()); let s = ""; for (const c of b) s += String.fromCharCode(c); return { t: x.headers.get("content-type"), n: b.length, h: s.slice(0, 5), b64: btoa(s) }; }, href);
     if (r.h === "%PDF-") try { proofPdf(p, r.b64); } catch { proofHttp(p, "GET " + href, r.t, `${r.n} ไบต์ ขึ้นต้น ${r.h} (เครื่องนี้ไม่มี pdftoppm จึงไม่ได้วาดหน้า PDF)`); } delete r.b64; return (r.t === "application/pdf" && r.h === "%PDF-" && r.n > 2000) || "ไม่ใช่ PDF " + JSON.stringify(r); });
-  await step(p, "บันทึกส่ง e-Donation", (p) => Promise.all([posted(p), p.click('button:has-text("บันทึกว่าส่ง e-Donation แล้ว")')]), sees("ส่ง e-Donation แล้ว"));
+  await step(p, "เห็นรายการรอส่ง e-Donation พร้อมวันกำหนดส่ง", (p) => p.goto(`${BASE}/admin/donations`), async (p) => {
+    const row = p.locator(".edon .edrow", { hasText: "อนันต์" }); if (!(await row.count())) return "ไม่เห็นรายการรอส่ง e-Donation";
+    const t = await row.textContent(); return (t.includes("DN-") && t.includes("1,500.00") && t.includes("อยู่ในไฟล์") && t.includes(due5())) || "แถวไม่ครบ: " + t; });
+  await step(p, "ไฟล์ e-Donation ตามแม่แบบกรมสรรพากร", async () => {}, async (p) => {
+    const r = await p.evaluate(async () => { const x = await fetch("/api/edonation"); const b = new Uint8Array(await x.arrayBuffer()); return { t: x.headers.get("content-type"), d: x.headers.get("content-disposition"), text: new TextDecoder("windows-874").decode(b), utf8: new TextDecoder().decode(b) }; });
+    const lines = r.text.split("\r\n").filter(Boolean), c = (lines[0] || "").split("\t");
+    const heads = ["วันที่บริจาค", "ประเภท", "เลขผู้เสียภาษี", "คำนำหน้า", "ชื่อ", "นามสกุล", "ชื่อนิติบุคคล", "เงินสด", "ทรัพย์สิน", "มูลค่าทรัพย์สิน"];
+    p.proof = `<h3>ไฟล์ ${esc((r.d || "").replace(/.*filename="|"$/g, ""))} (Tab-delimited, Windows-874) อ่านตามแม่แบบกรมสรรพากร</h3><table border=1 cellpadding=6 style="border-collapse:collapse"><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr>${lines.map((l) => "<tr>" + l.split("\t").map((x) => `<td>${esc(x)}</td>`).join("") + "</tr>").join("")}</table>`;
+    if (!/windows-874/.test(r.t || "") || !/\.txt"/.test(r.d || "")) return "ชนิดไฟล์ไม่ถูก " + r.t + " " + r.d;
+    if (r.utf8.includes("อนันต์")) return "ไฟล์เป็น UTF-8 ไม่ใช่ Windows-874";
+    return (lines.length === 1 && c.length === 10 && /^\d{8}$/.test(c[0]) && c[1] === "1" && c[2] === "1234567890123" && c[4] === "อนันต์" && c[5] === "รักเรียน" && c[7] === "1500.00" && c[9] === "0.00") || "ข้อมูลในไฟล์ไม่ถูก " + JSON.stringify(c); });
+  await step(p, "บันทึกว่าส่ง e-Donation แล้วทั้งไฟล์", async (p) => { await p.check(".edon [name=confirm]"); await Promise.all([posted(p), p.click('.edon button:has-text("บันทึกว่าส่งครบ")')]); },
+    all(sees("บันทึกว่าส่ง e-Donation แล้ว 1 รายการ"), sees("ส่ง e-Donation แล้ว"), async (p) => (await p.locator(".edon").count()) === 0 || "ยังมีรายการค้าง"));
   await step(p, "สร้างแคมเปญใหม่", async (p) => { await p.goto(`${BASE}/admin/donations?new=1`); await p.fill("#cp-name", "ปรับปรุงห้องสมุด"); await p.fill("#cp-goal", "200000"); await p.fill("#cp-end", "2027-06-30"); await Promise.all([posted(p), p.click('button:has-text("สร้างแคมเปญ")')]); }, sees("ปรับปรุงห้องสมุด"));
   await p.context().close();
 
@@ -262,6 +280,17 @@ try {
   await step(p, "คนเดียวอยู่หลาย community เห็นครบในรายการ", (p) => p.goto(`${BASE}/start`), all(sees("Demo Alumni"), sees("CSCU Alumni")));
   await step(p, "สลับไป community อื่นจากรายการ", (p) => Promise.all([p.waitForURL((u) => u.pathname === "/"), p.locator("form", { hasText: "CSCU Alumni" }).locator("button").click()]), logo("CSCU Alumni"));
   await step(p, "สลับกลับมา", async (p) => { await p.goto(`${BASE}/start`); await Promise.all([p.waitForURL((u) => u.pathname === "/"), p.locator("form", { hasText: "Demo Alumni" }).locator("button").click()]); }, logo("Demo Alumni"));
+  await p.context().close();
+
+  // Newest cohorts: member ID + a code sent to the school mailbox ({id}@student.chula.ac.th on CSCU).
+  p = await as(null);
+  await step(p, "รุ่นเก่ากว่าปีที่กำหนดไม่มีตัวเลือกยืนยันทางอีเมล", async (p) => { await p.goto(`${BASE}/start`); await p.fill("#org-code", "cscu"); await Promise.all([p.waitForURL((u) => u.pathname !== "/start"), p.click("form button.pri")]); await p.goto(`${BASE}/login`); await testLogin(p, "otp01");
+    await p.goto(`${BASE}/join`); await p.selectOption("[name=gen]", "20"); }, async (p) => (await p.locator(".otpbox").count()) === 0 || "เห็นกล่อง OTP ทั้งที่เข้าปี 2555");
+  await step(p, "ขอรหัส OTP ไปที่อีเมลสถาบัน", async (p) => { await p.selectOption("[name=gen]", "28"); await p.fill("[name=fn]", "ใหม่"); await p.fill("[name=ln]", "ล่าสุด"); await p.fill("[name=sid]", "6331234523"); await p.click("#otp-send"); await p.waitForSelector("#otp"); },
+    all(sees("ส่งรหัสไปที่ 633•••••@student.chula.ac.th"), async () => mails().some((m) => m.to === "6331234523@student.chula.ac.th" && /\d{6}/.test(m.subject)) || "ไม่มีอีเมลรหัสในกล่องส่งออก"));
+  await step(p, "ใส่รหัส OTP ผิดถูกกัน", async (p) => { const code = mails().at(-1).subject.match(/\d{6}/)[0]; await p.fill("#otp", code === "000000" ? "111111" : "000000"); await p.check("[name=accept]"); await p.click("form button.pri"); await p.waitForSelector("p.err"); }, sees("รหัสยืนยันไม่ถูกต้อง"));
+  await step(p, "ใส่รหัส OTP ถูก เข้าใช้ได้ทันทีโดยไม่ต้องรออนุมัติ", async (p) => { const code = mails().at(-1).subject.match(/\d{6}/)[0]; await p.fill("#otp", code); if (!(await p.isChecked("[name=accept]"))) await p.check("[name=accept]");
+    await Promise.all([p.waitForURL((u) => u.pathname === "/"), p.click("form button.pri")]); }, all(at("/"), logo("CSCU Alumni"), sees("ใหม่")));
   await p.context().close();
 
   // Platform Console: sign in by email, see every tenant, close one, members see /closed, open it again.

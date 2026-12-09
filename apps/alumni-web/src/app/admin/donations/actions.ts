@@ -4,6 +4,7 @@ import { withTenant } from "@/lib/db";
 import { requireAdmin } from "@/server/context";
 import { closeCampaign, confirmPayment, createCampaign, issueReceipt, markEDonation } from "@/server/donation";
 import { clean } from "@/server/rules";
+import { markEDonationDocs } from "@/server/edonation";
 
 const go = (q: Record<string, string>): never => redirect("/admin/donations?" + new URLSearchParams(q));
 async function owner() {
@@ -42,4 +43,11 @@ export async function eDonationAction(form: FormData) {
   const c = await owner();
   await withTenant(c.tid, (tx) => markEDonation(tx, c.tid, clean(form.get("id"), 40)));
   go({ ok: "บันทึกว่าส่งเข้า e-Donation แล้ว" });
+}
+
+export async function eDonationDoneAction(form: FormData) {
+  const c = await owner();
+  if (form.get("confirm") !== "on") go({ e: "ติ๊กยืนยันว่าอัปโหลดในเว็บกรมสรรพากรแล้วก่อน" });
+  const n = await withTenant(c.tid, (tx) => markEDonationDocs(tx, c.tid, c.user.id, form.getAll("n").map((x) => clean(x, 30))));
+  go({ ok: `บันทึกว่าส่ง e-Donation แล้ว ${n} รายการ` });
 }
