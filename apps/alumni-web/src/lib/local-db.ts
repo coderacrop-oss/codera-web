@@ -19,5 +19,6 @@ export async function openLocal(dir: string): Promise<PGlite> {
   }
   // Console functions: CREATE OR REPLACE, so existing local databases pick up changes too.
   await pg.exec(readFileSync(join(/*turbopackIgnore: true*/ ROOT, "prisma/local/platform.sql"), "utf8"));
+  await pg.exec(readFileSync(join(/*turbopackIgnore: true*/ ROOT, "prisma/local/secrets.sql"), "utf8"));
   return pg;
 }

@@ -3,14 +3,17 @@ import { redirect } from "next/navigation";
 import { withTenant } from "@/lib/db";
 import { requireAdmin } from "@/server/context";
 import { approveBroadcast, saveBroadcast } from "@/server/broadcast";
-import { esc, mailOn, sendMail } from "@/server/mail";
+import { esc, mailReadyWith, sendMail } from "@/server/mail";
+import { getMailer, lineToken } from "@/server/providers";
 import { clean } from "@/server/rules";
 
 const go = (q: Record<string, string>): never => redirect("/admin/broadcast?" + new URLSearchParams(q.e ? { ...q, new: "1" } : q));
 
 export async function lineReady(tid: string) {
-  const t = await withTenant(tid, (tx) => tx.tenant.findUnique({ where: { id: tid }, select: { config: true, status: true } }));
-  return { line: !!((t?.config as { line?: { channelToken?: string } } | null)?.line?.channelToken), readonly: t?.status === "SUSPENDED_READONLY" };
+  return withTenant(tid, async (tx) => {
+    const [t, line, mailer] = await Promise.all([tx.tenant.findUnique({ where: { id: tid }, select: { status: true } }), lineToken(tx, tid), getMailer(tx, tid)]);
+    return { line: !!line, mail: mailReadyWith(mailer), readonly: t?.status === "SUSPENDED_READONLY" };
+  });
 }
 
 export async function sendBroadcastAction(form: FormData) {
@@ -18,8 +21,9 @@ export async function sendBroadcastAction(form: FormData) {
   if (!c.cfg.features.broadcast) redirect("/admin");
   const g = (k: string) => String(form.get(k) ?? "");
   if (form.get("test") === "1") {
-    if (!mailOn()) go({ e: "ยังไม่ได้ตั้งค่าการส่งอีเมลของระบบ" });
-    const ok = await sendMail(c.user.email, "[ทดสอบ] " + clean(g("subject"), 80), `<p>${esc(g("body").slice(0, 3000)).replace(/\n/g, "<br>")}</p>`);
+    const mailer = await withTenant(c.tid, (tx) => getMailer(tx, c.tid));
+    if (!mailReadyWith(mailer)) go({ e: "ยังไม่ได้ตั้งค่าการส่งอีเมล ไปที่ ตั้งค่าการส่ง" });
+    const ok = await sendMail(c.user.email, "[ทดสอบ] " + clean(g("subject"), 80), `<p>${esc(g("body").slice(0, 3000)).replace(/\n/g, "<br>")}</p>`, undefined, mailer);
     go(ok ? { ok: `ส่งอีเมลทดสอบไปที่ ${c.user.email} แล้ว` } : { e: "ส่งอีเมลทดสอบไม่สำเร็จ" });
   }
   const st = await lineReady(c.tid);

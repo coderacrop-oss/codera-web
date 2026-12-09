@@ -39,3 +39,13 @@ input[type=file]::file-selector-button:hover{border-color:var(--ink)}
 /* สมัครด้วยรหัส OTP ทางอีเมลสถาบัน */
 .otpbox{border:1px solid var(--line);background:var(--warm);border-radius:14px;padding:12px 14px;gap:10px}
 .otpbox input[name=otp]{letter-spacing:6px;font-size:20px;max-width:200px}
+
+/* ตั้งค่าการส่ง: เลือกผู้ให้บริการอีเมล */
+.provs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.prov{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--panel)}
+.prov>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.prov input{margin-top:4px;flex:none}
+.prov:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.howto{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;line-height:1.6}
+.card details>summary{cursor:pointer;font-weight:600;width:max-content;max-width:100%}
+.card details>summary:hover{text-decoration:underline}

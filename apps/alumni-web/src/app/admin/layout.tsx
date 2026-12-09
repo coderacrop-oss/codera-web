@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ...(f.donation ? [{ href: "/admin/donations", label: `แคมเปญ${w.donate}`, icon: "heart" }] : []),
     ...(f.excelImport || f.excelExport ? [{ href: "/admin/io", label: "นำเข้า / ส่งออก Excel", icon: "up" }] : []),
     { href: "/admin/roles", label: "สิทธิ์ผู้ดูแล", icon: "key" },
+    { href: "/admin/settings", label: "ตั้งค่าการส่ง", icon: "gear" },
   ] : [
     { href: "/admin", label: "ภาพรวม", icon: "grid" },
     { href: "/admin/approvals", label: `อนุมัติ${w.member}`, icon: "users" },
