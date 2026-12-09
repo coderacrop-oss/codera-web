@@ -9,6 +9,7 @@ import type { TenantConfig } from "../config/schema";
 import type { Tx } from "../lib/db";
 import { newId } from "../lib/db";
 import { esc, sendMail } from "./mail";
+import { getMailer } from "./providers";
 import { clean } from "./rules";
 import { publicUrl, put } from "./storage";
 
@@ -184,7 +185,7 @@ export async function issueReceipt(tx: Tx, cfg: TenantConfig, tid: string, pledg
   if (pl.memberId) {
     const m = await tx.member.findUnique({ where: { id: pl.memberId }, select: { user: { select: { email: true } } } });
     if (m?.user?.email) await sendMail(m.user.email, `ใบเสร็จ ${number} · ${cfg.name.th}`, `<p>ขอบคุณที่ร่วมสนับสนุน ${esc(pl.campaign.name)}</p><p>แนบใบเสร็จเลขที่ ${number} มาในอีเมลนี้</p>`,
-      [{ filename: `${number}.pdf`, content: Buffer.from(bytes).toString("base64") }]).catch(() => false);
+      [{ filename: `${number}.pdf`, content: Buffer.from(bytes).toString("base64") }], await getMailer(tx, tid)).catch(() => false);
   }
   return key;
 }

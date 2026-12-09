@@ -113,9 +113,39 @@ function requireOwner(c: any) { requireActive(c); if (!isOwner(c.roles)) throw n
 const audit = (t: any, c: any, action: string, target: string, diff?: any) =>
   db.from("AuditLog").insert({ id: id(), tenantId: t.id, actorId: c.u?.id || null, action, target, diff: diff || null });
 
-async function sendMail(to: string, subject: string, html: string, headers?: Record<string, string>, attachments?: any[]) {
-  if (!RESEND) throw new E(503, "ยังไม่ได้ตั้งค่าการส่งอีเมล");
-  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + RESEND, "Content-Type": "application/json" }, body: JSON.stringify({ from: RESEND_FROM, to, subject, html, ...(headers ? { headers } : {}), ...(attachments ? { attachments } : {}) }) });
+// บัญชีอีเมลและ LINE OA ที่ผู้ดูแลองค์กรใส่เองในหน้า /admin/settings (Tenant.config.secrets เข้ารหัส AES-GCM แบบเดียวกับแอป)
+type Mailer = { provider: "resend" | "brevo"; key: string; from: string };
+const ENV_MAILER: Mailer | null = RESEND ? { provider: "resend", key: RESEND, from: RESEND_FROM } : null;
+async function decSecret(b64: string | undefined) {
+  if (!b64) return "";
+  try {
+    const k = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new TextEncoder().encode("secret:" + (Deno.env.get("TAX_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")))), "AES-GCM", false, ["decrypt"]);
+    const b = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, k, b.slice(12)));
+  } catch { return ""; }
+}
+async function tenantCfg(t: any) {
+  if (t?.config) return t.config;
+  const { data } = await db.from("Tenant").select("config").eq("id", t.id).maybeSingle();
+  return data?.config || {};
+}
+async function mailerFor(t: any): Promise<Mailer | null> {
+  const m = (await tenantCfg(t))?.secrets?.mail;
+  const key = await decSecret(m?.key);
+  return m && key ? { provider: m.provider === "brevo" ? "brevo" : "resend", key, from: m.from } : ENV_MAILER;
+}
+async function lineTokenFor(t: any) {
+  const cfg = await tenantCfg(t);
+  return (await decSecret(cfg?.secrets?.line?.token)) || cfg?.line?.channelToken || "";
+}
+function brevoSender(from: string) { const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(from); return m ? { name: m[1] || m[2], email: m[2] } : { email: from.trim() }; }
+async function sendMail(to: string, subject: string, html: string, headers?: Record<string, string>, attachments?: any[], via?: Mailer | null) {
+  const m = via === undefined ? ENV_MAILER : via;
+  if (!m) throw new E(503, "ยังไม่ได้ตั้งค่าการส่งอีเมล");
+  const r = m.provider === "brevo"
+    ? await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": m.key, "Content-Type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sender: brevoSender(m.from), to: [{ email: to }], subject, htmlContent: html, ...(headers ? { headers } : {}), ...(attachments ? { attachment: attachments.map((a: any) => ({ name: a.filename, content: a.content })) } : {}) }) })
+    : await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + m.key, "Content-Type": "application/json" }, body: JSON.stringify({ from: m.from, to, subject, html, ...(headers ? { headers } : {}), ...(attachments ? { attachments } : {}) }) });
   if (!r.ok) { console.error(await r.text()); throw new E(502, "ส่งอีเมลไม่สำเร็จ ลองใหม่"); }
 }
 
@@ -129,7 +159,7 @@ async function handle(body: any, a: any, ip: string | null = null) {
   const rule = mid.rule || null;
   const org = { id: t.id, code: cfg.orgCode, name: t.name, short: cfg.brand?.short || cfg.orgCode, base, recentFrom: mid.recentFromEntryYear ?? 0,
     idLabel: mid.label || "รหัสสมาชิก", rule: rule ? { level: rule.levelDigit?.value || "", faculty: rule.facultyCode?.value || "" } : null,
-    otp: !!(RESEND && mid.recentVerify), otpDomain: (String(mid.recentVerify || "").split("@")[1] || ""), readonly: t.status === "SUSPENDED_READONLY" };
+    otp: !!(mid.recentVerify && await mailerFor(t)), otpDomain: (String(mid.recentVerify || "").split("@")[1] || ""), readonly: t.status === "SUSPENDED_READONLY" };
   const c = await ctx(t, a);
   const myGen = c.m?.extra?.gen ?? null;
   // ยังไม่ยอมรับเงื่อนไขฉบับปัจจุบัน: ใช้ได้แค่ดูสถานะ กดยอมรับ ดาวน์โหลดหรือลบข้อมูลตัวเอง
@@ -241,7 +271,7 @@ async function handle(body: any, a: any, ip: string | null = null) {
       if (!subject || !text) throw new E(400, "ใส่หัวข้อและข้อความ");
       const channels = (Array.isArray(body.ch) ? body.ch : []).filter((x: string) => ["อีเมล", "LINE", "ในระบบ"].includes(x));
       if (!channels.length) throw new E(400, "เลือกช่องทาง");
-      if (channels.includes("LINE") && !cfg.line?.channelToken) throw new E(400, "ยังไม่ได้เชื่อม LINE OA ของสมาคม เลือกอีเมลหรือในระบบแทน");
+      if (channels.includes("LINE") && !(await lineTokenFor(t))) throw new E(400, "ยังไม่ได้เชื่อม LINE OA ของสมาคม เลือกอีเมลหรือในระบบแทน");
       const filter = { gens, room: +body.room || 0, grp: clean(body.grp, 40) };
       const recips = await audience(t, filter);
       const at = body.when === "at" && body.at ? new Date(body.at + "+07:00").toISOString() : null;
@@ -255,9 +285,10 @@ async function handle(body: any, a: any, ip: string | null = null) {
     }
     case "bcTest": {
       requireAdmin(c);
-      if (!RESEND) return { ok: true, mail: false };
+      const mailer = await mailerFor(t);
+      if (!mailer) return { ok: true, mail: false };
       const { data: u } = await db.from("User").select("email").eq("id", c.u.id).single();
-      await sendMail(u.email, "[ทดสอบ] " + clean(body.s, 80), `<p>${esc(clean(body.body, 3000)).replace(/\n/g, "<br>")}</p>`);
+      await sendMail(u.email, "[ทดสอบ] " + clean(body.s, 80), `<p>${esc(clean(body.body, 3000)).replace(/\n/g, "<br>")}</p>`, undefined, undefined, mailer);
       return { ok: true, mail: true };
     }
     case "bcApprove": {
@@ -346,7 +377,7 @@ async function handle(body: any, a: any, ip: string | null = null) {
       const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
       const oid = id();
       await must(db.from("OtpChallenge").insert({ id: oid, tenantId: t.id, email, purpose: "SIGNUP", codeHash: await sha(`${oid}:${code}:${a.sub}`), expiresAt: new Date(Date.now() + 10 * 60e3).toISOString() }));
-      await sendMail(email, `รหัสยืนยัน ${org.short}: ${code}`, `<p>รหัสยืนยันตัวตนสำหรับ ${t.name} คือ</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${code}</p><p>ใช้ได้ 10 นาที ถ้าคุณไม่ได้ขอ ไม่ต้องทำอะไร</p>`);
+      await sendMail(email, `รหัสยืนยัน ${org.short}: ${code}`, `<p>รหัสยืนยันตัวตนสำหรับ ${t.name} คือ</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${code}</p><p>ใช้ได้ 10 นาที ถ้าคุณไม่ได้ขอ ไม่ต้องทำอะไร</p>`, undefined, undefined, await mailerFor(t));
       return { ok: true, to: email.replace(/^(.{3}).*(@.*)$/, "$1•••••$2") };
     }
     case "join": {
@@ -763,9 +794,13 @@ async function deliver(t: any, bid: string, channels: string[], recips: any[]) {
 async function unsubSig(tid: string, uid: string) { return (await sha(`unsub:${tid}:${uid}:${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`)).slice(0, 32); }
 const SITE = "https://coderasolutions.org/alumni/";
 async function sendQueued(limit: number) {
-  if (!RESEND) return { sent: 0, failed: 0, waiting: true };
-  const { data: q } = await db.from("Delivery").select("id,tenantId,broadcastId,memberId").eq("channel", "อีเมล").eq("status", "queued").limit(limit);
-  if (!q?.length) return { sent: 0, failed: 0 };
+  const { data: q0 } = await db.from("Delivery").select("id,tenantId,broadcastId,memberId").eq("channel", "อีเมล").eq("status", "queued").limit(limit);
+  if (!q0?.length) return { sent: 0, failed: 0 };
+  // ส่งด้วยบัญชีอีเมลของแต่ละองค์กร องค์กรที่ยังไม่มีบัญชี (และไม่มีบัญชีกลาง) ค้างคิวไว้ก่อน
+  const MB = new Map<string, Mailer | null>();
+  for (const tid of new Set(q0.map((x: any) => x.tenantId))) MB.set(tid as string, await mailerFor({ id: tid }));
+  const q = q0.filter((x: any) => MB.get(x.tenantId));
+  if (!q.length) return { sent: 0, failed: 0, waiting: true };
   const bids = [...new Set(q.map((x: any) => x.broadcastId))], mids = [...new Set(q.map((x: any) => x.memberId))];
   const { data: bs } = await db.from("Broadcast").select("id,subject,body,buttonLabel,buttonUrl").in("id", bids);
   const { data: ms } = await db.from("Member").select("id,userId,firstName,extra,deletedAt").in("id", mids);
@@ -777,8 +812,27 @@ async function sendQueued(limit: number) {
     if (!b || !m || !u || m.deletedAt || u.status !== "ACTIVE") { await db.from("Delivery").update({ status: "skipped" }).eq("id", d.id); continue; }
     const p = (x: string) => String(x || "").replaceAll("{ชื่อ}", m.firstName).replaceAll("{รุ่น}", String(m.extra?.gen ?? ""));
     const link = `${SITE}unsub.html?t=${encodeURIComponent(d.tenantId)}&u=${encodeURIComponent(u.id)}&k=${await unsubSig(d.tenantId, u.id)}`;
-    const r = await sendMail(u.email, p(b.subject), `<p>${esc(p(b.body)).replace(/\n/g, "<br>")}</p>${b.buttonLabel && b.buttonUrl ? `<p><a href="${esc(b.buttonUrl)}">${esc(b.buttonLabel)}</a></p>` : ""}<p style="color:#888;font-size:12px">ไม่ต้องการรับข่าวทางอีเมลอีก <a href="${link}">กดเลิกรับ</a></p>`, { "List-Unsubscribe": `<${link}>` }).then(() => true, () => false);
+    const r = await sendMail(u.email, p(b.subject), `<p>${esc(p(b.body)).replace(/\n/g, "<br>")}</p>${b.buttonLabel && b.buttonUrl ? `<p><a href="${esc(b.buttonUrl)}">${esc(b.buttonLabel)}</a></p>` : ""}<p style="color:#888;font-size:12px">ไม่ต้องการรับข่าวทางอีเมลอีก <a href="${link}">กดเลิกรับ</a></p>`, { "List-Unsubscribe": `<${link}>` }, undefined, MB.get(d.tenantId)).then(() => true, () => false);
     await db.from("Delivery").update({ status: r ? "sent" : "failed", sentAt: now() }).eq("id", d.id);
+    r ? sent++ : failed++;
+  }
+  return { sent, failed };
+}
+// LINE: ใช้ broadcast API ส่งข้อความเดียวถึงทุกคนที่แอด OA เป็นเพื่อน (ไม่ต้องรู้ userId) แล้วปิดคิว LINE ของบรอดแคสต์นั้นทั้งหมด
+async function sendLineQueued() {
+  const { data: q } = await db.from("Delivery").select("broadcastId,tenantId").eq("channel", "LINE").eq("status", "queued").limit(1000);
+  let sent = 0, failed = 0;
+  const seen = new Set<string>();
+  for (const d of q || []) {
+    if (seen.has(d.broadcastId)) continue; seen.add(d.broadcastId);
+    const token = await lineTokenFor({ id: d.tenantId });
+    if (!token) continue;
+    const { data: b } = await db.from("Broadcast").select("subject,body,buttonLabel,buttonUrl").eq("id", d.broadcastId).maybeSingle();
+    if (!b) continue;
+    const text = [b.subject, b.body, b.buttonUrl ? `${b.buttonLabel || "ดูรายละเอียด"}: ${b.buttonUrl}` : ""].filter(Boolean).join("\n\n").replaceAll("{ชื่อ}", "").replaceAll("{รุ่น}", "").slice(0, 5000);
+    const r = await fetch("https://api.line.me/v2/bot/message/broadcast", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "X-Line-Retry-Key": crypto.randomUUID() },
+      body: JSON.stringify({ messages: [{ type: "text", text }] }) }).then((x) => x.ok ? true : (x.text().then((e) => console.error("line", x.status, e)), false), () => false);
+    await db.from("Delivery").update({ status: r ? "sent" : "failed", sentAt: now() }).eq("broadcastId", d.broadcastId).eq("channel", "LINE").eq("status", "queued");
     r ? sent++ : failed++;
   }
   return { sent, failed };
@@ -797,7 +851,8 @@ async function cron() {
     fired++;
   }
   const mail = await sendQueued(300);
-  return { ok: true, fired, ...mail };
+  const line = await sendLineQueued();
+  return { ok: true, fired, ...mail, line };
 }
 async function unsub(body: any) {
   const tid = clean(body.t, 40), uid = clean(body.u, 40);
@@ -872,11 +927,12 @@ async function issueReceipt(t: any, cfg: any, pledgeId: string, type: string, nu
   const up = await db.storage.from("receipts").upload(key, bytes, { contentType: "application/pdf", upsert: false });
   if (up.error) { console.error(up.error); return null; }
   await db.from("TaxDocument").update({ pdfKey: key }).eq("tenantId", t.id).eq("number", number);
-  if (RESEND && pl.memberId) {
+  const rmail = await mailerFor(t);
+  if (rmail && pl.memberId) {
     const { data: m } = await db.from("Member").select("userId").eq("id", pl.memberId).maybeSingle();
     const { data: u } = m ? await db.from("User").select("email").eq("id", m.userId).maybeSingle() : { data: null };
     if (u?.email) await sendMail(u.email, `ใบเสร็จ ${number} · ${t.name}`, `<p>ขอบคุณที่ร่วมสนับสนุน ${esc(cp?.name || "")}</p><p>แนบใบเสร็จเลขที่ ${number} มาในอีเมลนี้</p>`, undefined,
-      [{ filename: `${number}.pdf`, content: btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join("")) }]).catch((e) => console.error(e));
+      [{ filename: `${number}.pdf`, content: btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join("")) }], rmail).catch((e) => console.error(e));
   }
   return key;
 }
@@ -971,7 +1027,7 @@ async function snapshot(t: any, org: any, cfg: any, c: any, a: any) {
   });
   const [ne, nl] = c.u ? await Promise.all([newsOk(t, [c.u.id]), newsOk(t, [c.u.id], "news_line")]) : [new Map(), new Map()];
   const out: any = { org: o, members, me, biz, invites, news, campaigns, promptpay: cfg.finance?.promptpay || "", bank: cfg.finance?.bank || "", taxStatus: cfg.finance?.taxStatus || "",
-    my: { news: !!ne.get(c.u?.id), newsLine: !!nl.get(c.u?.id) }, lineReady: !!cfg.line?.channelToken };
+    my: { news: !!ne.get(c.u?.id), newsLine: !!nl.get(c.u?.id) }, lineReady: !!(await lineTokenFor(t)) };
   if (admin) {
     const pendingReq = await db.from("SignupRequest").select("userId").eq("tenantId", t.id).is("decision", null);
     out.pendingUsers = (pendingReq.data || []).map((r: any) => r.userId);
@@ -999,7 +1055,7 @@ async function snapshot(t: any, org: any, cfg: any, c: any, a: any) {
     out.stats = { total, rate: total ? Math.min(1, (consent || 0) / total) : 0, mailSent: mailSent || 0, mailQuota: +(Deno.env.get("MAIL_QUOTA") || 3000),
       sentMonth: (bcs || []).filter((b: any) => b.status === "sent" && b.sentAt && new Date(b.sentAt) >= m0).length,
       complete: total ? Math.round(members.filter((m: any) => m.st === "ok" && m.avatar && m.jobs.length && Object.keys(m.ct).length).length / total * 100) : 0,
-      consent: consent || 0, line: lineN || 0, mail: !!RESEND, docs: (docs || []).length, promptpayPct: (pays || []).length ? Math.round((pays || []).filter((p: any) => p.method === "promptpay").length / (pays || []).length * 100) : 0 };
+      consent: consent || 0, line: lineN || 0, mail: !!(await mailerFor(t)), docs: (docs || []).length, promptpayPct: (pays || []).length ? Math.round((pays || []).filter((p: any) => p.method === "promptpay").length / (pays || []).length * 100) : 0 };
     out.roles = (lr || []).map((r: any) => ({ m: members.findIndex((m: any) => (ms || []).find((x: any) => x.id === m.uid)?.userId === r.userId), role: r.role, gen: r.unitId ? genOf(r.unitId) : null }));
   }
   return out;

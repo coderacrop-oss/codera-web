@@ -58,7 +58,8 @@ npm run build && npm run e2e         # กดผ่านทุกหน้า�
 | `/admin/broadcast` | ส่งข่าวในแอปและอีเมลเฉพาะคนที่ยินยอม ตั้งเวลาได้ เกิน 500 คนต้องมีผู้ดูแลอีกคนอนุมัติ |
 | `/donate`, `/admin/donations` | แคมเปญบริจาค แนบสลิป ยืนยันยอด ออกใบเสร็จ PDF เลขต่อเนื่อง เลขผู้เสียภาษีเข้ารหัส |
 | `/api/edonation` | ไฟล์ .txt (Tab, Windows-874) ตามแม่แบบอัปโหลดของระบบ e-Donation กรมสรรพากร จากใบเสร็จที่ผู้บริจาคขอลดหย่อน กรมฯ ไม่มี API ให้หน่วยรับบริจาค ผู้ดูแลอัปโหลดไฟล์เองแล้วกดบันทึกว่าส่งแล้ว |
-| `/join` (OTP) | รุ่นที่เข้าตั้งแต่ `signup.memberId.recentFromEntryYear` ยืนยันด้วยรหัส 6 หลักที่ส่งไป `{รหัส}@โดเมน` ตาม `recentVerify` เข้าใช้ได้ทันที ต้องตั้ง `RESEND_API_KEY` |
+| `/join` (OTP) | รุ่นที่เข้าตั้งแต่ `signup.memberId.recentFromEntryYear` ยืนยันด้วยรหัส 6 หลักที่ส่งไป `{รหัส}@โดเมน` ตาม `recentVerify` เข้าใช้ได้ทันที ต้องมีบัญชีอีเมล (ขององค์กรใน `/admin/settings` หรือ `RESEND_API_KEY`) |
+| `/admin/settings` | ผู้ดูแลสูงสุดใส่ API key อีเมลขององค์กรเอง (Resend หรือ Brevo มีแพ็กเกจฟรี) และ Channel access token ของ LINE OA เก็บเข้ารหัส AES-GCM ใน `Tenant.config.secrets` ผ่านฟังก์ชัน `tenant_set_secret` (migration 0016) หน้าเว็บเห็นแค่ 4 ตัวท้าย มีปุ่มส่งอีเมลทดสอบและตรวจ LINE (ชื่อ OA และโควตาเดือนนี้) บรอดแคสต์ช่อง LINE ส่งด้วย broadcast API ถึงทุกคนที่แอด OA |
 
 ขั้นขึ้นสมาคมใหม่: `tenant:create` → เปิด PR ไฟล์ `tenants/<slug>.json` → CI ตรวจ zod → `--apply` บน staging → merge → `--apply` บน production
 
@@ -70,8 +71,10 @@ npm run build && npm run e2e         # กดผ่านทุกหน้า�
 - `STORAGE_URL`, `STORAGE_SERVICE_KEY` Supabase Storage ของโปรเจกต์ข้อมูล (bucket `avatars`, `slips`, `receipts`) ถ้าไม่ตั้งเก็บไฟล์ในโฟลเดอร์ `STORAGE_DIR`
 - `FILE_SIGNING_KEY` ใช้เซ็นลิงก์ไฟล์ส่วนตัวในโหมดเก็บไฟล์ในเครื่อง
 - `TAX_KEY` กุญแจเข้ารหัสเลขผู้เสียภาษี ต้องตรงกับ edge function `alumni`
-- `RESEND_API_KEY` ส่งอีเมลทดสอบบรอดแคสต์และใบเสร็จ อีเมลบรอดแคสต์จริงส่งโดย cron ของ edge function
-- `MAIL_OUTBOX` ใช้ในเทสต์เท่านั้น ใช้ได้เฉพาะฐานข้อมูล `pglite:` และไม่มี `RESEND_API_KEY` อีเมลจะถูกเขียนลงไฟล์นี้แทนการส่ง
+- `RESEND_API_KEY` บัญชีอีเมลกลางของแพลตฟอร์ม ใช้เมื่อองค์กรยังไม่ได้ใส่บัญชีของตัวเอง อีเมลบรอดแคสต์จริงส่งโดย cron ของ edge function (ใช้บัญชีขององค์กรก่อนเช่นกัน)
+- `TAX_KEY` กุญแจเข้ารหัสเลขผู้เสียภาษีและ API key ขององค์กร ต้องตั้งค่าเดียวกันทั้ง Vercel และ secret ของ edge function
+- `LINE_API` ใช้ในเทสต์เท่านั้น (เฉพาะ `pglite:`) ชี้ไปที่ตัวจำลอง api.line.me
+- `MAIL_OUTBOX` ใช้ในเทสต์เท่านั้น ใช้ได้เฉพาะฐานข้อมูล `pglite:` อีเมลทุกฉบับจะถูกเขียนลงไฟล์นี้แทนการส่ง (บันทึกด้วยว่าส่งผ่านบัญชีไหน)
 - `ALUMNI_TEST_AUTH=1` เปิดฟอร์มเข้าระบบทดสอบ ใช้ได้เฉพาะ dev หรือฐานข้อมูล `pglite:` ห้ามตั้งบนเครื่องจริง
 
 ## ยังไม่ทำ

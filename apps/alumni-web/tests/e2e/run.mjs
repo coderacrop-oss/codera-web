@@ -11,7 +11,18 @@ const { chromium } = require("playwright");
 const OUT = process.argv[2] || "e2e-shots";
 const PORT = 3190, BASE = `http://demo-school.localhost:${PORT}`;
 const OUTBOX = ".e2e-files/outbox.jsonl";
-const env = { ...process.env, MAIL_OUTBOX: OUTBOX, DATABASE_URL: "pglite:.e2e-db", STORAGE_DIR: ".e2e-files", STORAGE_URL: "", RESEND_API_KEY: "", ALUMNI_TEST_AUTH: "1", NODE_ENV: "production" };
+// Stand-in for api.line.me: one good token, everything else is 401, like the real API.
+const LINE_PORT = 3192, LINE_OK = "goodLineToken" + "x".repeat(40);
+const { createServer } = await import("node:http");
+const lineStub = createServer((q, r) => {
+  const ok = q.headers.authorization === `Bearer ${LINE_OK}`, j = (c, b) => { r.writeHead(c, { "content-type": "application/json" }); r.end(JSON.stringify(b)); };
+  if (!ok) return j(401, { message: "Authentication failed" });
+  if (q.url === "/v2/bot/info") return j(200, { displayName: "สมาคมทดสอบ", basicId: "@demo123" });
+  if (q.url === "/v2/bot/message/quota") return j(200, { type: "limited", value: 300 });
+  if (q.url === "/v2/bot/message/quota/consumption") return j(200, { totalUsage: 12 });
+  j(404, {});
+}).listen(LINE_PORT);
+const env = { ...process.env, LINE_API: `http://127.0.0.1:${LINE_PORT}`, MAIL_OUTBOX: OUTBOX, DATABASE_URL: "pglite:.e2e-db", STORAGE_DIR: ".e2e-files", STORAGE_URL: "", RESEND_API_KEY: "", ALUMNI_TEST_AUTH: "1", NODE_ENV: "production" };
 mkdirSync(OUT, { recursive: true });
 rmSync(".e2e-db", { recursive: true, force: true });
 rmSync(".e2e-files", { recursive: true, force: true });
@@ -60,7 +71,7 @@ const looks = (p) => p.evaluate(() => {
 });
 // Sticky header and fixed bottom bar land mid-page in a full-page shot; pin them in place
 // for the shot only so the picture shows the page as a person scrolls through it.
-const flat = (p) => p.addStyleTag({ content: ".top,.tabbar,.mbar,.savebar{position:static!important}" }).catch(() => {});
+const flat = (p) => p.addStyleTag({ content: ".top,.tabbar,.mbar,.savebar,.sticky{position:static!important}" }).catch(() => {});
 async function step(p, name, act, check) {
   n++;
   let ok = true, note = "";
@@ -214,6 +225,21 @@ try {
     async (p) => (await p.textContent("p.ok")).includes("เพิ่มใหม่ 2") && !p.sentRoster.some((b) => b.includes("DEMO40")) || "ไม่ได้นำเข้าหรือส่งรหัสจริงออกไป");
   await step(p, "ส่งออกรายชื่อเป็น CSV", async () => {}, async (p) => { const r = await p.evaluate(async () => { const x = await fetch("/api/export?gen=30"); const u = new Uint8Array(await x.clone().arrayBuffer()); return { t: x.headers.get("content-type"), bom: u[0] === 0xef && u[1] === 0xbb && u[2] === 0xbf, b: await x.text() }; });
     proofCsv(p, r.b); return (r.t.startsWith("text/csv") && r.bom && r.b.includes("อนันต์") && !r.b.includes("วิภา")) || "ไฟล์ไม่ถูก " + r.b.slice(0, 80); });
+  // ---------- ตั้งค่าการส่ง: API key ของอีเมลและ LINE OA ----------
+  await step(p, "ตั้งค่าการส่ง ยังไม่ได้ใส่คีย์", (p) => p.goto(`${BASE}/admin/settings`), all(sees("ตั้งค่าการส่ง"), sees("Resend"), sees("Brevo"), sees("ฟรี 300 ฉบับ/วัน"), sees("ยังไม่เชื่อม")));
+  await step(p, "บันทึกอีเมล Brevo คีย์ถูกซ่อน", async (p) => { await p.click("label.prov:has-text('Brevo')"); await p.fill("#m-name", "สมาคมทดสอบ"); await p.fill("#m-from", "news@demo-school.example");
+    await p.fill("#m-key", "xkeysib-test1234567890abcdWXYZ"); await Promise.all([posted(p), p.click("#mail-save")]); await p.waitForSelector("p.ok"); },
+    all(sees("บันทึกการตั้งค่าอีเมลแล้ว"), sees("ใช้บัญชีขององค์กร · Brevo"), async (p) => (await p.getAttribute("#m-key", "placeholder")).includes("••••••••WXYZ") || "ไม่เห็นคีย์แบบซ่อน",
+      async (p) => !(await p.content()).includes("xkeysib-test1234") || "คีย์เต็มหลุดมาที่หน้าเว็บ", async (p) => (await p.inputValue("#m-from")) === "news@demo-school.example" || "อีเมลผู้ส่งไม่ตรง"));
+  await step(p, "ส่งอีเมลทดสอบผ่านบัญชีขององค์กร", (p) => Promise.all([posted(p), p.click("#mail-test")]),
+    all(sees("ส่งอีเมลทดสอบไปที่ owner@example.com แล้ว"), async () => { const m = mails().at(-1); return (m?.to === "owner@example.com" && m.via === "brevo:tenant:สมาคมทดสอบ <news@demo-school.example>") || "ไม่ได้ส่งผ่าน Brevo ขององค์กร: " + JSON.stringify(m?.via); }));
+  await step(p, "LINE token ผิดถูกกัน", async (p) => { await p.fill("#l-token", "wrongToken" + "y".repeat(40)); await Promise.all([posted(p), p.click("#line-save")]); await p.waitForSelector("p.err"); },
+    all(sees("LINE ไม่รับ Channel access token นี้"), sees("ยังไม่เชื่อม")));
+  await step(p, "เชื่อม LINE OA เห็นชื่อและโควตา", async (p) => { await p.fill("#l-token", LINE_OK); await Promise.all([posted(p), p.click("#line-save")]); await p.waitForSelector("p.ok"); },
+    all(sees("LINE OA “สมาคมทดสอบ” @demo123"), sees("ใช้ไป 12 จาก 300"), sees("เชื่อมแล้ว"), async (p) => !(await p.content()).includes(LINE_OK) || "token เต็มหลุดมาที่หน้าเว็บ"));
+  await step(p, "วิธีเอา API key และ LINE token", async (p) => { await p.click("#mail details summary"); await p.click("#line details summary"); },
+    all(sees("xkeysib-"), sees("Channel access token (long-lived) กด Issue")));
+  await step(p, "บรอดแคสต์เห็น LINE เชื่อมแล้ว", (p) => p.goto(`${BASE}/admin/broadcast`), async (p) => (await p.locator(".kpi", { hasText: "LINE OA" }).textContent()).includes("เชื่อมแล้ว") || "ยังขึ้นว่าไม่เชื่อม");
   await step(p, "บรอดแคสต์ ไม่ใส่หัวข้อถูกกัน", async (p) => { await p.goto(`${BASE}/admin/broadcast?new=1`); await p.evaluate(() => document.querySelectorAll("[required]").forEach((e) => e.removeAttribute("required"))); await p.click("form .btn.pri"); await p.waitForSelector("p.err"); }, sees("ใส่หัวข้อและข้อความ"));
   await step(p, "ส่งบรอดแคสต์ถึงรุ่น 30", async (p) => { await p.fill("#subject", "งานคืนสู่เหย้า 2570"); await p.fill("#body", "เชิญ{ชื่อ}ร่วมงานคืนสู่เหย้า"); await p.click(".gens label:has(input[value='30'])"); await p.check("[name=ch][value='อีเมล']");
     await Promise.all([posted(p), p.click("form .btn.pri")]); }, all(sees("ส่งถึง"), sees("งานคืนสู่เหย้า 2570")));
@@ -293,6 +319,13 @@ try {
     await Promise.all([p.waitForURL((u) => u.pathname === "/"), p.click("form button.pri")]); }, all(at("/"), logo("CSCU Alumni"), sees("ใหม่")));
   await p.context().close();
 
+  p = await as("owner", { width: 390, height: 844 });
+  await step(p, "มือถือ ตั้งค่าการส่ง", (p) => p.goto(`${BASE}/admin/settings`), all(sees("ใช้บัญชีขององค์กร · Brevo"), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้"));
+  await p.context().close();
+  p = await as("lead31");
+  await step(p, "ประธานรุ่นเปิดหน้าตั้งค่าการส่งไม่ได้", (p) => p.goto(`${BASE}/admin/settings`), async (p) => (new URL(p.url()).pathname === "/admin" && !(await p.textContent("main")).includes("Channel access token")) || "เปิดได้ " + p.url());
+  await p.context().close();
+
   // Platform Console: sign in by email, see every tenant, close one, members see /closed, open it again.
   p = await as(null);
   await step(p, "Console ยังไม่มีสิทธิ์", async (p) => { await p.goto(`${BASE}/console`); await p.fill("form[aria-label='เข้าสู่ระบบทดสอบ'] [name=email]", "nobody@example.com"); await Promise.all([p.waitForURL(/\/console/), p.click("form[aria-label='เข้าสู่ระบบทดสอบ'] button")]); }, sees("ยังไม่มีสิทธิ์เข้า Console"));
@@ -320,6 +353,7 @@ try {
   await p.context().close();
 } finally {
   await br.close();
+  lineStub.close();
   try { process.kill(-srv.pid); } catch { srv.kill(); }
   writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 1));
   if (results.some((r) => !r.ok)) writeFileSync(`${OUT}/server.log`, log);

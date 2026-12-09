@@ -5,7 +5,6 @@ import { allTerms } from "@/config/terms";
 import { withTenant } from "@/lib/db";
 import { requireAdmin } from "@/server/context";
 import { APPROVAL_OVER, broadcastList, CHANNELS, GROUPS } from "@/server/broadcast";
-import { mailOn } from "@/server/mail";
 import { genOf } from "@/server/rules";
 import { approveBroadcastAction, lineReady, sendBroadcastAction } from "./actions";
 import { BcPreview } from "./preview";
@@ -50,8 +49,8 @@ export default async function Broadcast({ searchParams }: { searchParams: Promis
       {sp.e && <p className="err" role="alert">{sp.e}</p>}
       <div className="kpis">
         <div className="kpi"><span className="sm muted">ยินยอมรับข่าว</span><b>{kp.yes.toLocaleString("th-TH")}</b><span className="sm muted">จาก {kp.members.toLocaleString("th-TH")} คน</span></div>
-        <div className="kpi"><span className="sm muted">LINE OA</span><b>{st.line ? "เชื่อมแล้ว" : "ยังไม่เชื่อม"}</b></div>
-        <div className="kpi"><span className="sm muted">อีเมล</span><b>{mailOn() ? "พร้อมส่ง" : "เข้าคิวไว้"}</b>{!mailOn() && <span className="sm muted">รอตั้งค่าผู้ให้บริการอีเมล</span>}</div>
+        <div className="kpi"><span className="sm muted">LINE OA</span><b>{st.line ? "เชื่อมแล้ว" : "ยังไม่เชื่อม"}</b>{!st.line && c.owner && <Link className="sm" href="/admin/settings">ตั้งค่า LINE OA</Link>}</div>
+        <div className="kpi"><span className="sm muted">อีเมล</span><b>{st.mail ? "พร้อมส่ง" : "เข้าคิวไว้"}</b>{!st.mail && (c.owner ? <Link className="sm" href="/admin/settings">ตั้งค่าผู้ให้บริการอีเมล</Link> : <span className="sm muted">รอตั้งค่าผู้ให้บริการอีเมล</span>)}</div>
         <div className="kpi"><span className="sm muted">ส่งแล้วเดือนนี้</span><b>{sentMonth}</b><span className="sm muted">{waiting ? `รออนุมัติ ${waiting}` : "ข้อความ"}</span></div>
       </div>
       <div className="card flush"><div className="scroll"><table className="stack"><thead><tr><th>หัวข้อ</th><th>ผู้รับ</th><th>ช่องทาง</th><th>สถานะ</th><th>ผล</th></tr></thead>
@@ -79,7 +78,7 @@ export default async function Broadcast({ searchParams }: { searchParams: Promis
           <div className="row">{CHANNELS.map((ch) => <label key={ch} className="chip" style={{ cursor: "pointer", ...(ch === "LINE" && !st.line ? { opacity: 0.5, cursor: "not-allowed" } : {}) }}>
             <input type="checkbox" name="ch" value={ch} defaultChecked={ch === "ในระบบ"} disabled={ch === "LINE" && !st.line} /> {ch === "ในระบบ" ? "แจ้งเตือนในระบบ" : ch}</label>)}</div>
           {!st.line && <p className="sm muted" style={{ margin: 0 }}>ช่อง LINE ใช้ได้เมื่อสมาคมเชื่อม LINE OA แล้ว ติดต่อทีม Codera เพื่อตั้งค่า</p>}
-          {!mailOn() && <p className="sm muted" style={{ margin: 0 }}>อีเมลจะเข้าคิวไว้ และส่งเมื่อเปิดใช้ผู้ให้บริการอีเมล</p>}
+          {!st.mail && <p className="sm muted" style={{ margin: 0 }}>อีเมลจะเข้าคิวไว้ และส่งเมื่อเปิดใช้ผู้ให้บริการอีเมล</p>}
           <label className="f" htmlFor="subject">หัวข้อ<input className="t" id="subject" name="subject" maxLength={80} required placeholder="เช่น เชิญงานคืนสู่เหย้า 2570" /></label>
           <label className="f" htmlFor="body">ข้อความ<span className="h">ใส่ {"{ชื่อ}"} หรือ {"{รุ่น}"} ระบบจะแทนด้วยข้อมูลของผู้รับแต่ละคน</span><textarea className="t" id="body" name="body" maxLength={3000} required placeholder="สวัสดี {ชื่อ} รุ่น {รุ่น} ..." /></label>
           <div className="fg"><label className="f" htmlFor="btn">ปุ่มในข้อความ (ไม่ใส่ก็ได้)<input className="t" id="btn" name="btn" maxLength={40} placeholder="เช่น ลงทะเบียน" /></label>
