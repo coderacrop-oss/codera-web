@@ -114,7 +114,7 @@ const audit = (t: any, c: any, action: string, target: string, diff?: any) =>
   db.from("AuditLog").insert({ id: id(), tenantId: t.id, actorId: c.u?.id || null, action, target, diff: diff || null });
 
 // บัญชีอีเมลและ LINE OA ที่ผู้ดูแลองค์กรใส่เองในหน้า /admin/settings (Tenant.config.secrets เข้ารหัส AES-GCM แบบเดียวกับแอป)
-type Mailer = { provider: "resend" | "brevo"; key: string; from: string };
+type Mailer = { provider: "gmail" | "resend" | "brevo"; key: string; from: string; user?: string };
 const ENV_MAILER: Mailer | null = RESEND ? { provider: "resend", key: RESEND, from: RESEND_FROM } : null;
 async function decSecret(b64: string | undefined) {
   if (!b64) return "";
@@ -132,7 +132,7 @@ async function tenantCfg(t: any) {
 async function mailerFor(t: any): Promise<Mailer | null> {
   const m = (await tenantCfg(t))?.secrets?.mail;
   const key = await decSecret(m?.key);
-  return m && key ? { provider: m.provider === "brevo" ? "brevo" : "resend", key, from: m.from } : ENV_MAILER;
+  return m && key ? { provider: m.provider === "brevo" ? "brevo" : m.provider === "gmail" ? "gmail" : "resend", key, from: m.from, user: m.user } : ENV_MAILER;
 }
 async function lineTokenFor(t: any) {
   const cfg = await tenantCfg(t);
@@ -142,6 +142,16 @@ function brevoSender(from: string) { const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(
 async function sendMail(to: string, subject: string, html: string, headers?: Record<string, string>, attachments?: any[], via?: Mailer | null) {
   const m = via === undefined ? ENV_MAILER : via;
   if (!m) throw new E(503, "ยังไม่ได้ตั้งค่าการส่งอีเมล");
+  if (m.provider === "gmail") {
+    // Gmail SMTP ต้องใช้พอร์ต 465 (Edge Functions ไม่ให้ต่อออกพอร์ต 25 และ 587)
+    const { createTransport } = await import("npm:nodemailer@10.6.6");
+    const tr = createTransport({ host: Deno.env.get("SMTP_TEST_HOST") || "smtp.gmail.com", port: +(Deno.env.get("SMTP_TEST_PORT") || 465), secure: !Deno.env.get("SMTP_TEST_PORT"),
+      auth: { user: m.user || brevoSender(m.from).email, pass: m.key }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000 });
+    try {
+      await tr.sendMail({ from: m.from, to, subject, html, headers, attachments: attachments?.map((a: any) => ({ filename: a.filename, content: a.content, encoding: "base64" })) });
+    } catch (e) { console.error("smtp", String((e as Error)?.message || e).slice(0, 300)); throw new E(502, "ส่งอีเมลไม่สำเร็จ ลองใหม่"); } finally { tr.close(); }
+    return;
+  }
   const r = m.provider === "brevo"
     ? await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": m.key, "Content-Type": "application/json", accept: "application/json" },
       body: JSON.stringify({ sender: brevoSender(m.from), to: [{ email: to }], subject, htmlContent: html, ...(headers ? { headers } : {}), ...(attachments ? { attachment: attachments.map((a: any) => ({ name: a.filename, content: a.content })) } : {}) }) })

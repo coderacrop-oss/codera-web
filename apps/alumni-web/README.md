@@ -59,7 +59,7 @@ npm run build && npm run e2e         # กดผ่านทุกหน้า�
 | `/donate`, `/admin/donations` | แคมเปญบริจาค แนบสลิป ยืนยันยอด ออกใบเสร็จ PDF เลขต่อเนื่อง เลขผู้เสียภาษีเข้ารหัส |
 | `/api/edonation` | ไฟล์ .txt (Tab, Windows-874) ตามแม่แบบอัปโหลดของระบบ e-Donation กรมสรรพากร จากใบเสร็จที่ผู้บริจาคขอลดหย่อน กรมฯ ไม่มี API ให้หน่วยรับบริจาค ผู้ดูแลอัปโหลดไฟล์เองแล้วกดบันทึกว่าส่งแล้ว |
 | `/join` (OTP) | รุ่นที่เข้าตั้งแต่ `signup.memberId.recentFromEntryYear` ยืนยันด้วยรหัส 6 หลักที่ส่งไป `{รหัส}@โดเมน` ตาม `recentVerify` เข้าใช้ได้ทันที ต้องมีบัญชีอีเมล (ขององค์กรใน `/admin/settings` หรือ `RESEND_API_KEY`) |
-| `/admin/settings` | ผู้ดูแลสูงสุดใส่ API key อีเมลขององค์กรเอง (Resend หรือ Brevo มีแพ็กเกจฟรี) และ Channel access token ของ LINE OA เก็บเข้ารหัส AES-GCM ใน `Tenant.config.secrets` ผ่านฟังก์ชัน `tenant_set_secret` (migration 0016) หน้าเว็บเห็นแค่ 4 ตัวท้าย มีปุ่มส่งอีเมลทดสอบและตรวจ LINE (ชื่อ OA และโควตาเดือนนี้) บรอดแคสต์ช่อง LINE ส่งด้วย broadcast API ถึงทุกคนที่แอด OA |
+| `/admin/settings` | ผู้ดูแลสูงสุดใส่บัญชีอีเมลขององค์กรเอง (Gmail ผ่าน SMTP พอร์ต 465 ด้วย App Password, Resend หรือ Brevo ฟรีทุกเจ้า) และ Channel access token ของ LINE OA เก็บเข้ารหัส AES-GCM ใน `Tenant.config.secrets` ผ่านฟังก์ชัน `tenant_set_secret` (migration 0016) หน้าเว็บเห็นแค่ 4 ตัวท้าย มีปุ่มส่งอีเมลทดสอบและตรวจ LINE (ชื่อ OA และโควตาเดือนนี้) บรอดแคสต์ช่อง LINE ส่งด้วย broadcast API ถึงทุกคนที่แอด OA |
 
 ขั้นขึ้นสมาคมใหม่: `tenant:create` → เปิด PR ไฟล์ `tenants/<slug>.json` → CI ตรวจ zod → `--apply` บน staging → merge → `--apply` บน production
 

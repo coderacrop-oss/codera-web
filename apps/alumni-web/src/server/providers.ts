@@ -5,11 +5,12 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import type { Tx } from "../lib/db";
 
-export type MailProvider = "resend" | "brevo";
-export type Mailer = { provider: MailProvider; key: string; from: string; source: "tenant" | "env" };
-type Stored = { mail?: { provider: MailProvider; from: string; key: string; at?: string }; line?: { token: string; at?: string } };
+export type MailProvider = "gmail" | "resend" | "brevo";
+export type Mailer = { provider: MailProvider; key: string; from: string; user?: string; source: "tenant" | "env" };
+type Stored = { mail?: { provider: MailProvider; from: string; key: string; user?: string; at?: string }; line?: { token: string; at?: string } };
 
 export const PROVIDERS: Record<MailProvider, { name: string; free: string; signup: string; keyHint: string }> = {
+  gmail: { name: "Gmail (SMTP)", free: "ฟรี 500 ฉบับ/วัน · ใช้ Gmail ที่มีอยู่ + App Password", signup: "https://myaccount.google.com/apppasswords", keyHint: "App Password 16 ตัว" },
   resend: { name: "Resend", free: "ฟรี 3,000 ฉบับ/เดือน (วันละไม่เกิน 100) · ต้องยืนยันโดเมน", signup: "https://resend.com/signup", keyHint: "re_..." },
   brevo: { name: "Brevo", free: "ฟรี 300 ฉบับ/วัน · ยืนยันแค่อีเมลผู้ส่งก็ได้", signup: "https://onboarding.brevo.com/account/register", keyHint: "xkeysib-..." },
 };
@@ -42,7 +43,7 @@ const envMailer = (): Mailer | null => process.env.RESEND_API_KEY
 export async function getMailer(tx: Tx, tid: string): Promise<Mailer | null> {
   const { s } = await stored(tx, tid);
   const key = decSecret(s.mail?.key);
-  if (s.mail && key) return { provider: s.mail.provider, key, from: s.mail.from, source: "tenant" };
+  if (s.mail && key) return { provider: s.mail.provider, key, from: s.mail.from, user: s.mail.user, source: "tenant" };
   return envMailer();
 }
 export const platformMailer = envMailer;

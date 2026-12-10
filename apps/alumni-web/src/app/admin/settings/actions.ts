@@ -17,16 +17,18 @@ const KEY = /^[A-Za-z0-9_\-.:]{16,300}$/;
 
 export async function saveMailAction(form: FormData) {
   const c = await owner();
-  const provider = String(form.get("provider")) === "brevo" ? "brevo" : "resend" as MailProvider;
+  const pv = String(form.get("provider")), provider: MailProvider = pv === "brevo" ? "brevo" : pv === "gmail" ? "gmail" : "resend";
   const name = clean(form.get("fromName"), 60).replace(/[<>"]/g, ""), addr = clean(form.get("fromEmail"), 120).toLowerCase();
-  const key = String(form.get("key") ?? "").trim();
+  // Google shows an App Password as four groups of four letters; spaces are not part of it.
+  const key = provider === "gmail" ? String(form.get("key") ?? "").replace(/\s+/g, "") : String(form.get("key") ?? "").trim();
   if (!EMAIL.test(addr)) go({ e: "อีเมลผู้ส่งไม่ถูกต้อง", tab: "mail" }, "#mail");
+  if (key && provider === "gmail" && !/^[a-z]{16}$/i.test(key)) go({ e: "App Password ของ Gmail ต้องเป็นตัวอักษร 16 ตัว (ไม่ใช่รหัสผ่านปกติของ Gmail)", tab: "mail" }, "#mail");
   if (key && !KEY.test(key)) go({ e: "API key ไม่ถูกรูปแบบ คัดลอกมาให้ครบ ไม่มีช่องว่าง", tab: "mail" }, "#mail");
   await withTenant(c.tid, async (tx) => {
     // An empty key field keeps the key already saved, so the owner can change only the sender.
     const old = key ? null : await getMailer(tx, c.tid);
-    if (!key && old?.source !== "tenant") return go({ e: "ใส่ API key", tab: "mail" }, "#mail");
-    await saveSecret(tx, c.tid, c.user.id, "mail", { provider, from: name ? `${name} <${addr}>` : addr, key: encSecret(key || old!.key) });
+    if (!key && (old?.source !== "tenant" || old.provider !== provider)) return go({ e: provider === "gmail" ? "ใส่ App Password" : "ใส่ API key", tab: "mail" }, "#mail");
+    await saveSecret(tx, c.tid, c.user.id, "mail", { provider, from: name ? `${name} <${addr}>` : addr, key: encSecret(key || old!.key), ...(provider === "gmail" ? { user: addr } : {}) });
   });
   go({ ok: "บันทึกการตั้งค่าอีเมลแล้ว กดส่งอีเมลทดสอบเพื่อเช็กว่าใช้ได้" }, "#mail");
 }
