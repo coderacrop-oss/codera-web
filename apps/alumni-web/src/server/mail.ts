@@ -30,7 +30,8 @@ export async function sendMail(to: string, subject: string, html: string, attach
 }
 
 /** One message through one provider. Returns the provider's error text so the settings test can show it. */
-export async function deliver(via: Mailer, to: string, subject: string, html: string, attachments?: Att[]): Promise<{ ok: boolean; error?: string }> {
+export async function deliver(via: Mailer, to: string, subject: string, html: string, attachments?: Att[], headers?: Record<string, string>): Promise<{ ok: boolean; error?: string }> {
+  if (via.provider === "gmail") return smtp(via, to, subject, html, attachments, headers);
   const r = via.provider === "brevo"
     ? await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": via.key, "content-type": "application/json", accept: "application/json" }, signal: AbortSignal.timeout(10000),
       body: JSON.stringify({ sender: sender(via.from), to: [{ email: to }], subject, htmlContent: html, ...(attachments?.length ? { attachment: attachments.map((a) => ({ name: a.filename, content: a.content })) } : {}) }) })
@@ -41,6 +42,23 @@ export async function deliver(via: Mailer, to: string, subject: string, html: st
   let msg = t;
   try { const j = JSON.parse(t); msg = j.message || j.error || t; } catch {}
   return { ok: false, error: `${r.status} ${String(msg).slice(0, 200)}` };
+}
+
+// Gmail through SMTP over TLS on port 465 (Supabase edge blocks 25 and 587, so both sides use 465).
+// Sign-in is the Gmail address with a 16-letter App Password; Gmail sends from that address only.
+// Local smoke tests only (pglite): a plain SMTP stub on 127.0.0.1:SMTP_TEST_PORT.
+const TEST_SMTP = () => (String(process.env.DATABASE_URL).startsWith("pglite:") && Number(process.env.SMTP_TEST_PORT)) || 0;
+async function smtp(via: Mailer, to: string, subject: string, html: string, attachments?: Att[], headers?: Record<string, string>): Promise<{ ok: boolean; error?: string }> {
+  const { createTransport } = await import("nodemailer");
+  const t = createTransport({ host: TEST_SMTP() ? "127.0.0.1" : "smtp.gmail.com", port: TEST_SMTP() || 465, secure: !TEST_SMTP(), auth: { user: via.user || sender(via.from).email, pass: via.key },
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000 });
+  try {
+    await t.sendMail({ from: via.from, to, subject, html, headers, attachments: attachments?.map((a) => ({ filename: a.filename, content: Buffer.from(a.content, "base64") })) });
+    return { ok: true };
+  } catch (e) {
+    const m = String((e as Error).message || e);
+    return { ok: false, error: /535|Username and Password not accepted|Invalid login/i.test(m) ? "Gmail ไม่รับอีเมลหรือ App Password นี้ ตรวจว่าใช้ App Password 16 ตัว ไม่ใช่รหัสผ่านปกติ" : m.slice(0, 200) };
+  } finally { t.close(); }
 }
 
 /** "Name <a@b.c>" or "a@b.c" into Brevo's { name, email }. */

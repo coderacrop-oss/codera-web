@@ -233,6 +233,13 @@ try {
       async (p) => !(await p.content()).includes("xkeysib-test1234") || "คีย์เต็มหลุดมาที่หน้าเว็บ", async (p) => (await p.inputValue("#m-from")) === "news@demo-school.example" || "อีเมลผู้ส่งไม่ตรง"));
   await step(p, "ส่งอีเมลทดสอบผ่านบัญชีขององค์กร", (p) => Promise.all([posted(p), p.click("#mail-test")]),
     all(sees("ส่งอีเมลทดสอบไปที่ owner@example.com แล้ว"), async () => { const m = mails().at(-1); return (m?.to === "owner@example.com" && m.via === "brevo:tenant:สมาคมทดสอบ <news@demo-school.example>") || "ไม่ได้ส่งผ่าน Brevo ขององค์กร: " + JSON.stringify(m?.via); }));
+  await step(p, "Gmail ใส่รหัสผ่านปกติแทน App Password ถูกกัน", async (p) => { await p.click("label.prov:has-text('Gmail')"); await p.fill("#m-from", "alumni.demo@gmail.com"); await p.fill("#m-key", "MyPassword123!");
+    await Promise.all([posted(p), p.click("#mail-save")]); await p.waitForSelector("p.err"); }, all(sees("App Password ของ Gmail ต้องเป็นตัวอักษร 16 ตัว"), sees("ใช้บัญชีขององค์กร · Brevo")));
+  await step(p, "บันทึก Gmail SMTP ด้วย App Password", async (p) => { await p.click("label.prov:has-text('Gmail')"); await p.fill("#m-name", "สมาคมทดสอบ"); await p.fill("#m-from", "alumni.demo@gmail.com");
+    await p.fill("#m-key", "abcd efgh ijkl mnop"); await Promise.all([posted(p), p.click("#mail-save")]); await p.waitForSelector("p.ok"); },
+    all(sees("ใช้บัญชีขององค์กร · Gmail (SMTP)"), async (p) => (await p.getAttribute("#m-key", "placeholder")).includes("••••••••mnop") || "ไม่เห็นคีย์แบบซ่อน", async (p) => !(await p.content()).includes("abcdefghijklmnop") || "รหัสเต็มหลุดมาที่หน้าเว็บ"));
+  await step(p, "ส่งอีเมลทดสอบผ่าน Gmail", (p) => Promise.all([posted(p), p.click("#mail-test")]),
+    all(sees("ส่งอีเมลทดสอบไปที่ owner@example.com แล้ว"), async () => { const m = mails().at(-1); return m?.via === "gmail:tenant:สมาคมทดสอบ <alumni.demo@gmail.com>" || "ไม่ได้ส่งผ่าน Gmail: " + JSON.stringify(m?.via); }));
   await step(p, "LINE token ผิดถูกกัน", async (p) => { await p.fill("#l-token", "wrongToken" + "y".repeat(40)); await Promise.all([posted(p), p.click("#line-save")]); await p.waitForSelector("p.err"); },
     all(sees("LINE ไม่รับ Channel access token นี้"), sees("ยังไม่เชื่อม")));
   await step(p, "เชื่อม LINE OA เห็นชื่อและโควตา", async (p) => { await p.fill("#l-token", LINE_OK); await Promise.all([posted(p), p.click("#line-save")]); await p.waitForSelector("p.ok"); },
@@ -320,7 +327,7 @@ try {
   await p.context().close();
 
   p = await as("owner", { width: 390, height: 844 });
-  await step(p, "มือถือ ตั้งค่าการส่ง", (p) => p.goto(`${BASE}/admin/settings`), all(sees("ใช้บัญชีขององค์กร · Brevo"), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้"));
+  await step(p, "มือถือ ตั้งค่าการส่ง", (p) => p.goto(`${BASE}/admin/settings`), all(sees("ใช้บัญชีขององค์กร · Gmail (SMTP)"), async (p) => (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) || "เลื่อนแนวนอนได้"));
   await p.context().close();
   p = await as("lead31");
   await step(p, "ประธานรุ่นเปิดหน้าตั้งค่าการส่งไม่ได้", (p) => p.goto(`${BASE}/admin/settings`), async (p) => (new URL(p.url()).pathname === "/admin" && !(await p.textContent("main")).includes("Channel access token")) || "เปิดได้ " + p.url());
