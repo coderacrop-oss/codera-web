@@ -1,0 +1,41 @@
+name: alumni-web
+on:
+  pull_request:
+    paths: ["apps/alumni-web/**", ".github/workflows/alumni-web.yml"]
+  push:
+    branches: [main]
+    paths: ["apps/alumni-web/**"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/alumni-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/alumni-web/package-lock.json
+      - run: npm ci
+      - name: Validate tenants/*.json with zod
+        run: npm run tenant:validate -- --check
+      - run: npx prisma validate && npx prisma generate
+        env:
+          DATABASE_URL: postgresql://ci@localhost/ci
+      - run: npm test
+      - run: npx next build
+      - run: npm run typecheck
+      - name: Click through every screen (local database, test sign-in)
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          npm run e2e -- e2e-shots
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alumni-web-e2e
+          path: apps/alumni-web/e2e-shots

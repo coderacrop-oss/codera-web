@@ -1,0 +1,51 @@
+/* App additions on top of proto.css */
+.pager a,.pager span{min-width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:inline-grid;place-items:center;text-decoration:none;color:var(--ink)}
+.pager a[aria-current=true]{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+.pager span[aria-disabled]{opacity:.4}
+a.chip{text-decoration:none}
+.biz .ph>span{font:600 40px var(--fh);color:var(--muted)}
+.biz{font:inherit;color:inherit}
+.gsearch input,.sbox input,.msearch input{min-height:0;padding:0;border:0;box-shadow:none!important;background:transparent}
+.sbox input,.msearch input{min-height:0;border:0;padding:0;box-shadow:none!important}
+.p-wait{background:var(--soft)}
+.tabs a,.tabs button{border:0;background:none;padding:12px 14px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;flex:none}
+.tabs a[aria-current=page],.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.drop.round{aspect-ratio:1;border-radius:50%;width:100%;max-width:180px}
+.drop.round input{position:absolute;inset:0;opacity:0;cursor:pointer}
+a.node,a.room{text-decoration:none;color:inherit}
+.cls>.clsb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:600;min-height:48px;text-decoration:none;color:var(--ink)}
+.cls>.clsb[aria-expanded=true]{background:var(--warm)}
+@media (max-width:860px){.cls>.clsb{min-height:56px;font-size:16px}}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;min-height:42px;font-size:15px;color:var(--body);text-decoration:none;white-space:nowrap}
+.side a svg{color:var(--muted);width:19px;height:19px}
+.side a:hover{background:var(--soft)}
+.side a[aria-current=true]{background:var(--soft);color:var(--ink);font-weight:600}.side a[aria-current=true] svg{color:var(--ink)}
+@media (max-width:860px){.side a[aria-current=true]{background:var(--ink);color:#fff}.side a[aria-current=true] svg{color:#fff}}
+details.more{position:relative}details.more>summary{width:auto}details.more[open]>summary{margin:0}
+details.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:240px;padding:12px;gap:8px;box-shadow:var(--shadow-lg)}
+td[data-l] form{margin:0}
+.gens .chip:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+[hidden]{display:none!important}
+.side{position:relative}
+
+/* ธุรกิจที่ยังไม่มีรูป: แถบสั้น ไม่เป็นกล่องเทาใหญ่ */
+.biz .ph.empty{aspect-ratio:auto;height:64px}
+.biz .ph.empty>span{font-size:28px;line-height:1;display:block;transform:translateY(-2px)}
+/* ปุ่มเลือกไฟล์ให้เข้ากับปุ่มอื่นของระบบ */
+input[type=file]{font:inherit;font-size:13px;max-width:100%;color:var(--muted)}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;margin-right:10px;cursor:pointer}
+input[type=file]::file-selector-button:hover{border-color:var(--ink)}
+
+/* สมัครด้วยรหัส OTP ทางอีเมลสถาบัน */
+.otpbox{border:1px solid var(--line);background:var(--warm);border-radius:14px;padding:12px 14px;gap:10px}
+.otpbox input[name=otp]{letter-spacing:6px;font-size:20px;max-width:200px}
+
+/* ตั้งค่าการส่ง: เลือกผู้ให้บริการอีเมล */
+.provs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.prov{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--panel)}
+.prov>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.prov input{margin-top:4px;flex:none}
+.prov:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.howto{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;line-height:1.6}
+.card details>summary{cursor:pointer;font-weight:600;width:max-content;max-width:100%}
+.card details>summary:hover{text-decoration:underline}

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ตัวอย่างโพสต์ · Codera Media Plan</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff;--soft:#f4f4f1;--ink:#141414;--body:#3a3a36;--muted:#6b6b64;--line:#e6e6e1;--line-2:#c9c9c3;
+  --green:#9bd137;--on-green:#14200a;--hl:#D12A72;--hl-tint:#FBEEF2;
+  --sans:'Anuphan',system-ui,-apple-system,'Segoe UI',sans-serif;--head:'Kanit','Anuphan',sans-serif;
+  color-scheme:light;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--soft);color:var(--body);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+h1{font-family:var(--head);color:var(--ink);margin:0;line-height:1.25;font-weight:500;letter-spacing:-.01em;font-size:clamp(22px,4vw,30px);text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hl);outline-offset:3px;border-radius:8px}
+.nav{background:#fff;border-bottom:1px solid var(--line)}
+.nav .in{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:500;font-size:18px;color:var(--ink)}
+.brand svg{width:28px;height:28px}
+.badge{margin-left:auto;font-size:12px;font-weight:600;color:var(--hl);background:var(--hl-tint);border-radius:999px;padding:4px 10px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:28px 20px 56px}
+.head{text-align:center;display:grid;gap:8px;margin-bottom:20px}
+.when{font-size:14px;color:var(--muted)}
+.tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.tabs button{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs svg{width:16px;height:16px}
+.vid{max-width:390px;margin:18px auto 0}
+.vid video{width:100%;border-radius:16px;background:#000;display:block}
+.vid p{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 0}
+.foot{text-align:center;font-size:13px;color:var(--muted);margin-top:28px}
+.foot a{color:var(--ink)}
+.msg{background:#fff;border:1px solid var(--line);border-radius:22px;padding:36px 24px;text-align:center;color:var(--muted);max-width:440px;margin:40px auto}
+.msg b{display:block;font-family:var(--head);font-weight:500;color:var(--ink);font-size:22px;margin-bottom:6px}
+/* phone mock */
+.phone{max-width:390px;margin:0 auto;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.06);font-family:-apple-system,'Segoe UI',Roboto,'Anuphan',sans-serif;color:#050505}
+.ph-h{display:flex;align-items:center;gap:10px;padding:12px}
+.av{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid #e4e6eb;display:grid;place-items:center;flex:none}
+.av svg{width:30px;height:30px}
+.ph-h b{font-size:15px;display:block;line-height:1.2}
+.ph-h small{font-size:12px;color:#65676b}
+.ph-cap{padding:0 12px 10px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.more{color:#65676b;font-weight:600;cursor:pointer;background:none;border:0;padding:0;font-size:inherit}
+.fbgrid{display:grid;gap:2px;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+.fbgrid img{width:100%;height:100%;object-fit:cover;object-position:top}
+.fbgrid .big{grid-column:1/-1;aspect-ratio:4/5}
+.fbgrid .sm{aspect-ratio:1/1;position:relative}
+.fbgrid .sm3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;grid-column:1/-1}
+.fbgrid .sm3 div{aspect-ratio:1/1;position:relative;overflow:hidden}
+.plus{position:absolute;inset:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:600}
+.fb-act{display:flex;justify-content:space-around;border-top:1px solid #e4e6eb;margin:8px 12px 0;padding:6px 0 10px;color:#65676b;font-size:14px;font-weight:600}
+.fb-cnt{display:flex;justify-content:space-between;padding:8px 12px 0;font-size:13px;color:#65676b}
+.ig-media{position:relative;aspect-ratio:4/5;background:#000;overflow:hidden}
+.ig-media img{width:100%;height:100%;object-fit:cover}
+.ig-n{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+.ig-arr{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);border:0;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.ig-dots{display:flex;justify-content:center;gap:4px;padding:8px 0 2px}
+.ig-dots i{width:6px;height:6px;border-radius:50%;background:#c7c7c7}
+.ig-dots i.on{background:#0095f6}
+.ig-act{display:flex;gap:14px;padding:6px 12px;align-items:center}
+.ig-act svg{width:24px;height:24px}
+.ig-cap{padding:0 12px 14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.ig-cap b{font-weight:600}
+.line{background:#8CABD9;padding:14px 10px 18px;display:flex;flex-direction:column;gap:8px;min-height:420px}
+.line .top{background:#fff;margin:-14px -10px 6px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;border-bottom:1px solid #e4e6eb}
+.line .top .av{width:32px;height:32px}.line .top .av svg{width:24px;height:24px}
+.lmsg{display:flex;gap:8px;align-items:flex-start}
+.lmsg .av{width:34px;height:34px}.lmsg .av svg{width:24px;height:24px}
+.lb{background:#fff;border-radius:18px;padding:10px 13px;font-size:14px;line-height:1.5;max-width:82%;white-space:pre-wrap;word-break:break-word}
+.limg{border-radius:16px;overflow:hidden;width:72%;max-width:250px}
+.limg img{width:100%;height:auto}
+.ltime{font-size:10px;color:#2d3e5c;align-self:flex-end}
+.lnote{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+.pvnote{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+.empty{border:1px dashed var(--line-2);border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="nav"><div class="in">
+  <a class="brand" href="/"><svg viewBox="-210 -210 420 420" aria-hidden="true"><circle r="196.5" fill="none" stroke="#A3D3FC" stroke-width="25"/><circle r="132" fill="none" stroke="#C8EE8F" stroke-width="24"/><circle r="55.5" fill="none" stroke="#E0A6B5" stroke-width="25"/></svg>Codera Solutions</a>
+  <span class="badge">ตัวอย่างโพสต์</span>
+</div></header>
+<main>
+  <div class="msg" id="boot">กำลังโหลดตัวอย่างโพสต์…</div>
+  <div class="msg" id="gone" hidden><b>ลิงก์นี้ใช้ไม่ได้</b>ลิงก์อาจถูกยกเลิก หรือโพสต์ถูกเอาออกจากแผนแล้ว ขอลิงก์ใหม่จากทีมที่ส่งมา</div>
+  <div id="post" hidden>
+    <div class="head"><div class="when" id="when"></div><h1 id="title"></h1></div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" data-ch="fb"><svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</button>
+      <button type="button" role="tab" data-ch="ig"><svg viewBox="0 0 24 24" fill="none" stroke="#E1306C" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#E1306C"/></svg>Instagram</button>
+      <button type="button" role="tab" data-ch="line"><svg viewBox="0 0 24 24" fill="#06C755"><path d="M12 3C6.5 3 2 6.6 2 11c0 4 3.5 7.3 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s6-3.5 8.2-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>LINE</button>
+    </div>
+    <div id="pv" role="tabpanel"></div>
+    <div class="vid" id="vid" hidden></div>
+  </div>
+  <p class="foot">ตัวอย่างนี้ยังไม่ใช่โพสต์จริง จัดทำโดย <a href="/">Codera Solutions</a></p>
+</main>
+<script>
+(function(){
+'use strict';
+var API='https://hegvgpqqtbzzgoiquryz.supabase.co/functions/v1/media-plan-share';
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var LOGO='<svg viewBox="-210 -210 420 420"><circle r="196.5" fill="none" stroke="#A3D3FC" stroke-width="25"/><circle r="132" fill="none" stroke="#C8EE8F" stroke-width="24"/><circle r="55.5" fill="none" stroke="#E0A6B5" stroke-width="25"/></svg>';
+var MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+var MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+var DOW=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+function pd(s){var a=String(s||'').split('-');return a.length===3?new Date(+a[0],+a[1]-1,+a[2]):null}
+var T=new URLSearchParams(location.search).get('t')||'';
+var D=null,P=null,L=[],idx=0,ch='fb';
+function gone(){$('#boot').hidden=true;$('#gone').hidden=false}
+function capHtml(t,limit){
+  t=t||'';if(t.length<=limit)return esc(t);
+  return '<span class="cs">'+esc(t.slice(0,limit).replace(/\s+\S*$/,''))+'… <button class="more" type="button">ดูเพิ่มเติม</button></span><span class="cf" hidden>'+esc(t)+'</span>';
+}
+function draw(){
+  document.querySelectorAll('#tabs [data-ch]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.ch===ch)});
+  var G=D.page||{},cap=P.caption||'',when=pd(P.date),vid=P.format==='video',h='';
+  var name=G.name||D.client||'';
+  var stamp=when?when.getDate()+' '+MON[when.getMonth()]+' เวลา '+esc(P.time||'')+' น. · 🌐':'';
+  var media=function(u){return u?'<img src="'+esc(u)+'" alt="">':'<div style="aspect-ratio:9/16;background:#141414;color:#fff;display:grid;place-items:center;font-size:14px">▶ คลิป 9:16</div>'};
+  if(ch==='fb'){
+    var g='';
+    if(vid||!L.length)g=(L.length||vid)?media(L[0]):'';
+    else if(L.length===1)g='<img src="'+esc(L[0])+'" alt="" style="width:100%;aspect-ratio:4/5;object-fit:cover">';
+    else{
+      var rest=L.slice(1,4);
+      g='<div class="fbgrid"><div class="big"><img src="'+esc(L[0])+'" alt=""></div><div class="sm3" style="grid-template-columns:repeat('+rest.length+',1fr)">'+rest.map(function(u,k){return '<div><img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:cover;object-position:top">'+(k===rest.length-1&&L.length>4?'<span class="plus">+'+(L.length-4)+'</span>':'')+'</div>'}).join('')+'</div></div>';
+    }
+    h='<div class="phone"><div class="ph-h"><span class="av">'+LOGO+'</span><span><b>'+esc(name)+'</b><small>'+stamp+'</small></span></div><div class="ph-cap">'+capHtml(cap,180)+'</div>'+g+'<div class="fb-cnt"><span>👍 ถูกใจ</span><span>ความคิดเห็น · แชร์</span></div><div class="fb-act"><span>ถูกใจ</span><span>แสดงความคิดเห็น</span><span>ส่งข้อความ</span></div></div><p class="pvnote">ตัวอย่างหน้าตาบนฟีด Facebook มือถือ</p>';
+  } else if(ch==='ig'){
+    var u=L[Math.min(idx,L.length-1)]||L[0];
+    h='<div class="phone"><div class="ph-h"><span class="av">'+LOGO+'</span><span><b>'+esc(G.handle||name)+'</b><small>'+esc(name)+'</small></span></div><div class="ig-media">'+(u?'<img src="'+esc(u)+'" alt="">':media(null))+(L.length>1?'<span class="ig-n">'+(idx+1)+'/'+L.length+'</span><button class="ig-arr" style="left:8px" data-g="-1" aria-label="ก่อนหน้า">‹</button><button class="ig-arr" style="right:8px" data-g="1" aria-label="ถัดไป">›</button>':'')+'</div>'+(L.length>1?'<div class="ig-dots">'+L.map(function(_,k){return '<i'+(k===idx?' class="on"':'')+'></i>'}).join('')+'</div>':'')+'<div class="ig-act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3 11 14M22 3l-7 18-4-7-7-4z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:auto"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div><div class="ig-cap"><b>'+esc(G.handle||'')+'</b> '+capHtml(cap,110)+'</div></div><p class="pvnote">ตัวอย่างหน้าตาบนฟีด Instagram (ภาพ 4:5)</p>';
+  } else {
+    var short=cap.split('\n\n'),body=cap.length>420?short.slice(0,3).join('\n\n'):cap;
+    h='<div class="phone"><div class="line"><div class="top"><span class="av">'+LOGO+'</span>'+esc(name)+'</div>'+(L[0]||vid?'<div class="lmsg"><span class="av">'+LOGO+'</span><div class="limg">'+media(L[0])+'</div><span class="ltime">'+esc(P.time||'')+'</span></div>':'')+(body?'<div class="lmsg"><span class="av">'+LOGO+'</span><div class="lb">'+esc(body)+'</div><span class="ltime">'+esc(P.time||'')+'</span></div>':'')+'</div></div><p class="pvnote">ตัวอย่างบรอดแคสต์ LINE OA'+(G.line?' '+esc(G.line):'')+'</p>';
+  }
+  $('#pv').innerHTML=h;
+  $('#pv').querySelectorAll('.more').forEach(function(b){b.onclick=function(){var w=b.closest('.cs');w.hidden=true;w.nextElementSibling.hidden=false}});
+  $('#pv').querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){idx=(idx+(+b.dataset.g)+L.length)%L.length;draw()}});
+}
+if(!/^[A-Za-z0-9_-]{20,64}$/.test(T))return gone();
+fetch(API+'?t='+encodeURIComponent(T)).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+  D=d;P=d.post||{};
+  var f=function(i){return API+'?t='+encodeURIComponent(T)+'&f='+i};
+  for(var i=0;i<(P.images|0);i++)L.push(f(i));
+  var w=pd(P.date);
+  $('#when').textContent=(w?DOW[w.getDay()]+' '+w.getDate()+' '+MS[w.getMonth()]+' '+(w.getFullYear()+543):'')+(P.time?' · '+P.time+' น.':'')+(d.client?' · '+d.client:'');
+  $('#title').textContent=(P.id?P.id+' · ':'')+(P.title||'');
+  document.title=(P.title||'ตัวอย่างโพสต์')+' · ตัวอย่างโพสต์';
+  var chs=P.channels&&P.channels.length?P.channels:['fb','ig'];ch=chs[0];
+  document.querySelectorAll('#tabs [data-ch]').forEach(function(b){b.hidden=chs.indexOf(b.dataset.ch)<0;b.onclick=function(){ch=b.dataset.ch;draw()}});
+  if(P.video!=null){$('#vid').hidden=false;$('#vid').innerHTML='<video controls playsinline preload="metadata" src="'+esc(f(P.video))+'"></video><p>คลิปของโพสต์นี้</p>'}
+  draw();
+  $('#boot').hidden=true;$('#post').hidden=false;
+}).catch(gone);
+})();
+</script>
+</body>
+</html>
