@@ -65,7 +65,7 @@ p{margin:0}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px;color:var(--ink);white-space:nowrap}
 .logo{width:28px;height:28px;flex:none}
 .links{display:flex;gap:4px;margin-left:auto}
-.links a{font-size:15px;color:var(--body);text-decoration:none;padding:8px 12px;border-radius:8px;transition:background .25s}
+.links a{white-space:nowrap;font-size:15px;color:var(--body);text-decoration:none;padding:8px 12px;border-radius:8px;transition:background .25s}
 .links a:hover{background:var(--soft);color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:16px;padding:11px 20px;border-radius:999px;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap;transition:transform .25s var(--ease),background .25s,box-shadow .3s}
 .btn:active{transform:scale(.98)}
@@ -239,62 +239,23 @@ button.work-cover{border:0;padding:0;cursor:zoom-in;width:100%}
 .phone-meta b{display:block;font-weight:600}
 .phone-meta span{color:rgba(255,255,255,.6);font-size:.85em}
 .phone-home{position:absolute;bottom:1.4%;left:50%;transform:translateX(-50%);width:34%;height:4px;border-radius:4px;background:rgba(255,255,255,.85)}
-/* promo card, separate from the reel */
-.promo-strip{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;background:var(--green);color:var(--on-green);border-radius:22px;padding:22px 28px}
-.promo-strip .badge{display:inline-block;font-size:12px;font-weight:700;background:var(--on-green);color:var(--green);border-radius:999px;padding:3px 10px;margin-bottom:6px}
-.promo-strip h3{color:var(--on-green);font-size:22px}
-.promo-strip p{font-size:15px;margin-top:2px}
-.promo-strip p s{opacity:.65}
-.promo-strip .acts{display:flex;flex-wrap:wrap;gap:10px}
-.promo-strip .btn-ink{background:var(--on-green);color:#fff}
-.promo-strip .btn-out{border-color:rgba(20,32,10,.35);color:var(--on-green);background:transparent}
-@media (max-width:560px){ .promo-strip{padding:20px} .promo-strip .acts,.promo-strip .btn{width:100%} }
-/* promo motion: pieces from client work (characters, bottle, logo) plus video-editor bits, looping behind the offer */
-.promo-strip{position:relative;overflow:hidden;isolation:isolate;min-height:260px;padding:32px 36px}
-.promo-strip::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--green) 0,var(--green) 40%,rgba(155,209,55,.6) 54%,rgba(155,209,55,0) 66%)}
-.promo-strip{display:block}
-.promo-body{position:relative;max-width:46%}
-.promo-strip .acts{margin-top:18px}
-.promo-stage{position:absolute;z-index:-2;top:0;right:0;bottom:0;width:56%;pointer-events:none;background:radial-gradient(60% 75% at 62% 55%,#fff6e0 0,#ffe7b8 45%,rgba(255,231,184,0) 72%)}
-.promo-stage>*{position:absolute;display:block}
-.ps-p{width:auto;max-width:none;filter:drop-shadow(0 10px 14px rgba(20,32,10,.25));animation:psIn .7s var(--ease) both,psBob 3.6s ease-in-out infinite}
-.ps-mom{height:64%;left:47%;bottom:16%;animation-delay:.1s,.8s}
-.ps-pech{height:44%;left:31%;bottom:16%;animation-delay:.25s,1.2s}
-.ps-ploy{height:44%;left:61%;bottom:16%;animation-delay:.4s,.5s}
-.ps-bottle{height:56%;left:80%;bottom:18%;animation-delay:.55s,1.6s;--r:6deg}
-.ps-mark{height:22%;left:16%;top:12%;animation:psIn .7s var(--ease) .7s both,psSpin 14s linear infinite}
-.ps-play{left:22%;bottom:36%;width:46px;height:46px;border-radius:50%;background:#fff;display:grid!important;place-items:center;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:psPulse 2s ease-out infinite}
-.ps-play svg{width:18px;height:18px;margin-left:3px;fill:#111}
-.ps-rec{top:10%;right:6%;font:700 11px/1 var(--mono);color:#fff;background:#111;border-radius:999px;padding:6px 10px 6px 22px}
-.ps-rec::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ff3b30;animation:psBlink 1.2s steps(2) infinite}
-.ps-chip{font:700 11px/1 var(--mono);color:var(--on-green);background:#fff;border-radius:8px;padding:6px 9px;box-shadow:0 6px 14px -8px rgba(20,32,10,.5);animation:psFloat 5s ease-in-out infinite}
-.ps-chip.c1{top:13%;left:44%}
-.ps-chip.c2{top:30%;right:4%;animation-delay:-1.6s}
-.ps-chip.c3{top:36%;left:30%;animation-delay:-3s;background:#111;color:var(--green)}
-.ps-tl{left:12%;right:6%;bottom:7%;height:22px;border-radius:8px;background:rgba(17,17,17,.82);overflow:hidden}
-.ps-tl::before{content:"";position:absolute;inset:6px 8px;background:repeating-linear-gradient(90deg,#ff8a1e 0 34px,transparent 34px 38px,#9bd137 38px 70px,transparent 70px 74px,#4fb3c6 74px 104px,transparent 104px 108px);border-radius:3px;opacity:.9}
-.ps-tl i{position:absolute;top:0;bottom:0;left:8px;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);animation:psHead 6s linear infinite}
-.ps-wave{right:8%;bottom:26%;display:flex!important;align-items:flex-end;gap:3px;height:28px}
-.ps-wave i{width:4px;height:100%;border-radius:2px;background:#111;transform-origin:bottom;animation:psWave 1s ease-in-out infinite}
-.ps-wave i:nth-child(2){animation-delay:-.2s}.ps-wave i:nth-child(3){animation-delay:-.45s}.ps-wave i:nth-child(4){animation-delay:-.1s}.ps-wave i:nth-child(5){animation-delay:-.65s}.ps-wave i:nth-child(6){animation-delay:-.3s}
-.ps-heart{right:16%;bottom:30%;color:#ff4d6d;font-size:20px;line-height:1;opacity:0;animation:psHeart 3s ease-out infinite}
-.ps-heart.h2{right:12%;animation-delay:1s;font-size:15px}.ps-heart.h3{right:20%;animation-delay:2s;font-size:17px}
-@keyframes psIn{from{opacity:0;transform:translateY(24px) scale(.8)}to{opacity:1;transform:none}}
-@keyframes psBob{50%{transform:translateY(-8px) rotate(var(--r,-2deg))}}
-@keyframes psSpin{to{transform:rotate(360deg)}}
-@keyframes psPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
-@keyframes psBlink{50%{opacity:0}}
-@keyframes psFloat{50%{transform:translateY(-7px)}}
-@keyframes psHead{to{left:calc(100% - 10px)}}
-@keyframes psWave{50%{transform:scaleY(.3)}}
-@keyframes psHeart{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-70px) scale(1.1)}}
-@media (max-width:760px){
-  .promo-strip{padding:210px 20px 22px}
-  .promo-strip::before{background:linear-gradient(180deg,rgba(155,209,55,0) 0,rgba(155,209,55,0) 150px,var(--green) 205px)}
-  .promo-stage{width:auto;left:0;bottom:auto;height:220px}
-  .promo-body{max-width:none}
-}
-@media (prefers-reduced-motion:reduce){ .promo-stage *,.promo-stage *::before{animation:none!important;opacity:1} }
+/* แพ็ก 990 / 7 วัน */
+.p990{border:1px solid var(--line);border-radius:28px;overflow:hidden;background:#fff}
+.p990-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 36px;align-items:center;background:var(--green);color:var(--on-green);padding:32px 36px}
+.p990-top .n{font-size:clamp(64px,9vw,104px);font-weight:700;line-height:.95;letter-spacing:-.03em}
+.p990-top .n small{display:block;font-size:20px;letter-spacing:0;line-height:1.5}
+.p990-top h2{color:var(--on-green);font-size:clamp(26px,3.2vw,36px)}
+.p990-top p{margin-top:6px}
+.p990-top .btn{background:var(--on-green);color:#fff}
+.p990-get{list-style:none;margin:0;padding:28px 36px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;border-bottom:1px solid var(--line)}
+.p990-get b{display:block;color:var(--ink);font-size:24px;line-height:1.3}
+.p990-get li{font-size:15px;line-height:1.5}
+.p990-days{list-style:none;margin:0;padding:28px 36px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.p990-days b{display:inline-block;background:var(--green-tint);color:#3f650a;border-radius:8px;padding:2px 10px;font-size:15px}
+.p990-days li{font-size:15px;line-height:1.55;color:var(--ink)}
+.p990-days span{display:block;margin-top:6px}
+.p990-note{padding:18px 36px;background:var(--soft);font-size:15px;color:var(--body)}
+@media (max-width:860px){.p990-top{grid-template-columns:1fr;padding:26px 22px;gap:14px}.p990-get{grid-template-columns:1fr 1fr;padding:22px}.p990-days{grid-template-columns:1fr;padding:22px;gap:14px}.p990-days li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:start}.p990-days span{margin:0}.p990-days b{text-align:center}.p990-note{padding:18px 22px}}
 /* launch reel: plays on its own, muted and looping, at its real 9:16 ratio */
 .work-reel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;padding:28px 36px;background:#0b0d0a;color:#fff;border-top:1px solid var(--line)}
 .work-reel h3{color:#fff;font-size:24px;margin-top:6px}
@@ -504,10 +465,8 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
 .q-trio{position:absolute;right:max(24px,calc(50% - 640px));bottom:16px;width:clamp(180px,17vw,250px);height:auto;pointer-events:none}
 @media (max-width:1100px){.q-trio{position:static;display:block;margin:0 auto 8px;width:170px}}
 #work .work-grid{align-content:center;align-items:start}
-@media (min-width:761px){#work .promo-strip{min-height:200px;padding:24px 28px}}
 #work .wshot .ph{aspect-ratio:4/3}
 #work .wshot b{font-size:14px}
-#work .promo-strip{max-width:960px;margin-inline:auto}
 .work-reel{background:#FAFAF7;color:var(--ink)}
 .work-reel h3{color:var(--ink)}
 .work-reel p{color:var(--muted)}
@@ -518,13 +477,6 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
 .foot-cta h2 em{color:var(--hl)}
 .foot-cta p{color:var(--muted)}
 .foot-cta::after{content:"";position:absolute;right:28px;bottom:-12px;width:clamp(120px,22%,240px);aspect-ratio:652/745;background:url(/assets/ci/bunny-fly.webp) center/contain no-repeat}
-.promo-strip{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,20,20,.06)}
-.promo-strip::before{background:linear-gradient(90deg,#fff 0,#fff 40%,rgba(255,255,255,.6) 54%,rgba(255,255,255,0) 66%)!important}
-@media (max-width:760px){.promo-strip::before{background:linear-gradient(180deg,rgba(255,255,255,0) 0,rgba(255,255,255,0) 150px,#fff 205px)!important}}
-.promo-strip h3{color:var(--ink)}
-.promo-strip .badge{background:var(--green);color:var(--on-green)}
-.promo-strip .btn-ink{background:var(--green);color:var(--on-green)}
-.promo-strip .btn-out{border-color:var(--line-2);color:var(--ink)}
 @media (max-width:600px){.foot-cta{padding:30px 22px 200px}.foot-cta::after{right:50%;transform:translateX(50%);width:170px}}
 </style>
 <script src="/assets/net.js" defer></script>
@@ -535,8 +487,8 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
   <div class="wrap">
     <a class="brand" href="/"><svg class="logo" viewBox="0 0 440 440" aria-hidden="true"><g fill="none" stroke-width="26"><circle cx="220" cy="220" r="194" stroke="#A3D3FC"/><circle cx="220" cy="220" r="130" stroke="#C8EE8F"/><circle cx="220" cy="220" r="56" stroke="#E0A6B5"/></g></svg>Codera Solutions</a>
     <nav class="links" aria-label="เมนู">
-      <a href="/">หน้าหลัก</a>
       <a href="#queue">คิวร้าน</a>
+      <a href="#pack990">แพ็ก 990</a>
       <a href="#work">ผลงานจริง</a>
       <a href="#finished" data-fin-link hidden>จบโครงการ</a>
       <a href="#reviews" data-reviews-link hidden>รีวิว</a>
@@ -569,6 +521,7 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
         <span class="cnt"><b id="c-doing">0</b>กำลังทำ</span>
         <span class="cnt g"><b id="c-done">0</b>เสร็จแล้ว</span>
         <span class="cnt" id="c-pend-wrap" hidden><b id="c-pend">0</b>รอคัด</span>
+        <span class="cnt g" id="c-free4-wrap" hidden><b id="c-free4">0</b>ลงชื่อรับ 4 โพสต์ฟรี</span>
       </div>
       <span class="updated">อัปเดตล่าสุด <span class="mono" id="updated">—</span></span>
     </div>
@@ -595,6 +548,21 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
     </div>
   </section>
 
+  <section class="sec" id="pack990" aria-labelledby="h-990" style="padding-top:8px;scroll-margin-top:70px">
+    <div class="wrap">
+      <article class="p990">
+        <div class="p990-top">
+          <div class="n">990<small>บาท / 7 วัน</small></div>
+          <div><h2 id="h-990">ตรวจและปรับเพจ จบใน 7 วัน</h2><p>สำหรับเจ้าของธุรกิจที่อยากลองทำงานกับเราก่อน ครบ 7 วันแล้วไม่บังคับต่อ</p></div>
+          <a class="btn" href="https://line.me/R/oaMessage/@codera.th/?%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A%20%E0%B8%AA%E0%B8%99%E0%B9%83%E0%B8%88%E0%B9%81%E0%B8%9E%E0%B9%87%E0%B8%81%20990%20/%207%20%E0%B8%A7%E0%B8%B1%E0%B8%99" target="_blank" rel="noopener">ทักไลน์ เริ่ม 990</a>
+        </div>
+        <ul class="p990-get" aria-label="สิ่งที่ได้ในแพ็ก 990"><li><b>3 จุด</b>แผนปรับเพจ จากการเช็กเพจเบื้องต้น</li><li><b>4 ชิ้น</b>โพสต์พร้อมยิงแอด</li><li><b>1 ตัว</b>คลิปแนวตั้ง</li><li><b>1 แคมเปญ</b>แอด Meta ตั้งให้พร้อมเปิด</li><li><b>30 นาที</b>นัดส่งงานวันที่ 7</li></ul>
+        <ol class="p990-days" aria-label="ขั้นตอน 7 วัน"><li><b>วันที่ 1</b><span>กรอกฟอร์ม และเพิ่มทีมเป็นพาร์ตเนอร์เพจ ไม่ต้องให้รหัส</span></li><li><b>วันที่ 2</b><span>ทีมเช็กเพจ ส่งรายงาน 1 หน้า รอคุณอนุมัติ</span></li><li><b>วันที่ 3–5</b><span>เลือกแบบภาพ แล้วทีมทำโพสต์ 4 ชิ้นและคลิป 1 ตัว</span></li><li><b>วันที่ 6</b><span>คุณตรวจงาน แก้ได้ไม่เกิน 2 ครั้ง แล้วอนุมัติแอด</span></li><li><b>วันที่ 7</b><span>นัดส่งงาน ดูสิ่งที่แก้และตัวเลขแรกด้วยกัน</span></li></ol>
+        <p class="p990-note">ราคานี้ไม่รวมค่าแอด คุณจ่ายให้ Meta โดยตรงผ่านบัญชีโฆษณาของคุณเอง</p>
+      </article>
+    </div>
+  </section>
+
   <section class="sec" id="work" aria-labelledby="h-work" style="padding-top:8px;scroll-margin-top:70px">
     <div class="wrap">
       <div class="head"><span class="eyebrow">ผลงานจริง · ลูกค้ารายแรก</span><h2 class="h2" id="h-work">ทำเสร็จแล้ว ลองกดเข้าไปดูของจริงได้เลย</h2></div>
@@ -608,7 +576,7 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
               <li>ตั้งค่า LINE OA พร้อมใช้: ริชเมนู ข้อความต้อนรับ การ์ดราคา และขั้นตอนสั่งซื้อ</li>
               <li>หน้าเพจ Facebook: รูปโปรไฟล์ ปก และโพสต์เปิดตัว 5 ภาพ</li>
               <li>แผนคอนเทนต์ 1 เดือนลงเพจ 20 โพสต์ พร้อมภาพและแคปชัน</li>
-              <li>รีลเปิดตัว 1 คลิป สำหรับ Reels และ TikTok (แถมฟรีในแพ็ก 2,990)</li>
+              <li>รีลเปิดตัว 1 คลิป สำหรับ Reels และ TikTok</li>
             </ul>
             <div class="work-acts">
               <a class="btn btn-line2" href="https://line.me/R/ti/p/@142fcshb" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M45 200 24 232V56a8 8 0 0 1 8-8h192a8 8 0 0 1 8 8v128a8 8 0 0 1-8 8H56Z"/><line x1="88" y1="104" x2="168" y2="104"/><line x1="88" y1="136" x2="144" y2="136"/></svg>ดู LINE OA จริง @142fcshb</a>
@@ -633,11 +601,6 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
           <button type="button" class="wshot" data-set="plan"><span class="ph"><img src="/assets/work/twin-orange/plan.webp" alt="ตัวอย่างโพสต์ น้ำส้มคั้น 1 แก้ว ต้นทุนจริงเท่าไหร่" width="720" height="900" loading="lazy"></span><b>แผนเดือนแรก<small>20 โพสต์ใน 4 สัปดาห์ · ดูตัวอย่าง 4 โพสต์</small></b><i class="cnt2">4</i></button>
         </div>
       </article>
-      <aside class="promo-strip" aria-label="โปรโมชัน">
-        <div class="promo-stage" aria-hidden="true"><img class="ps-p ps-mark" src="/assets/work/twin-orange/parts/mark.webp" alt="" width="266" height="180"><img class="ps-p ps-pech" src="/assets/work/twin-orange/parts/pech.webp" alt="" width="253" height="360"><img class="ps-p ps-mom" src="/assets/work/twin-orange/parts/mom.webp" alt="" width="129" height="360"><img class="ps-p ps-ploy" src="/assets/work/twin-orange/parts/ploy.webp" alt="" width="252" height="360"><img class="ps-p ps-bottle" src="/assets/work/twin-orange/parts/bottle.webp" alt="" width="119" height="360"><span class="ps-play"><svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg></span><span class="ps-rec">REC</span><span class="ps-chip c1">Reels</span><span class="ps-chip c2">TikTok</span><span class="ps-chip c3">9:16</span><span class="ps-wave"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="ps-heart">♥</span><span class="ps-heart h2">♥</span><span class="ps-heart h3">♥</span><span class="ps-tl"><i></i></span></div>
-        <div class="promo-body"><span class="badge">โปรโมชัน</span><h3>สมัครแพ็ก 2,990 แถมรีลเปิดตัวฟรี 1 คลิป</h3><p>ทีมทำได้ทั้งภาพและวิดีโอ <s>ปกติคลิปละ 990 บาท</s></p></div>
-        <div class="acts promo-body"><a class="btn btn-ink" href="https://line.me/R/oaMessage/@codera.th/?%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A%20%E0%B8%AA%E0%B8%99%E0%B9%83%E0%B8%88%20Eco%20Pack%202%2C990%20%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B9%81%E0%B8%96%E0%B8%A1%E0%B8%A3%E0%B8%B5%E0%B8%A5%E0%B9%80%E0%B8%9B%E0%B8%B4%E0%B8%94%E0%B8%95%E0%B8%B1%E0%B8%A7" target="_blank" rel="noopener">ทักไลน์รับโปร</a><a class="btn btn-out" href="/#pilot">ดูแพ็กเกจ</a></div>
-      </aside>
     </div>
   </section>
   <dialog class="wbox" id="wbox" aria-labelledby="wbox-t">
@@ -756,6 +719,8 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--hl)}
     var counts={'c-all':Q.length,'c-doing':Q.filter(function(r){return r.step>=2&&r.step<=5;}).length,'c-done':Q.filter(function(r){return r.step===6;}).length};
     Object.keys(counts).forEach(function(id){ document.getElementById(id).textContent=counts[id]; });
     var pend=+data.pending||0; if(pend>0){ document.getElementById('c-pend').textContent=pend; document.getElementById('c-pend-wrap').hidden=false; }
+    /* free4 = จำนวนคนที่ส่งฟอร์ม 4 โพสต์ฟรีจริง ยังไม่มีค่านี้ในข้อมูล = ไม่แสดง */
+    var free4=+data.free4||0; if(free4>0){ document.getElementById('c-free4').textContent=free4; document.getElementById('c-free4-wrap').hidden=false; }
 
     var list=document.getElementById('list');
     function render(term){
