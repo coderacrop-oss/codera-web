@@ -96,7 +96,11 @@
   const sent = { get() { try { return JSON.parse(localStorage.getItem(SENT)); } catch (e) { return null; } }, set(v) { try { v ? localStorage.setItem(SENT, JSON.stringify(v)) : localStorage.removeItem(SENT); } catch (e) { /* ไม่เป็นไร */ } } };
   const until = o => o.free_until ? `ถึง ${thDate(o.free_until)} หรือจนกว่าจะเต็ม` : 'จนกว่าจะเต็ม';
 
-  const PAIN = ['ภาพสวย แต่เหมือนร้านอื่น', 'เจนกี่ที สีก็ไม่ซ้ำเดิม', 'มีรูปสินค้า แต่ทำโฆษณาไม่เป็น', 'ถึงวันลง ค่อยคิดโพสต์'];
+  const PAIN = [
+    ['ภาพสวย', 'แต่เหมือนร้านอื่น', 'same', ['ร้าน ก', 'ร้าน ข', 'ร้านเรา'].map(t => `<span><img src="q-same.jpg" alt="" width="400" height="500" loading="lazy"><b>${t}</b></span>`).join('')],
+    ['เจนใหม่ทุกครั้ง', 'สีเปลี่ยนทุกครั้ง', 'hue', '<img src="q-hue.jpg" alt="" width="420" height="420" loading="lazy">'.repeat(4)],
+    ['มีรูปสินค้า', 'แต่คิดคำไม่ออก', 'word', '<img src="q-pack.jpg" alt="" width="560" height="560" loading="lazy"><i>พาดหัว<u></u></i>'],
+    ['ถึงวันลง', 'เพิ่งนั่งคิดโพสต์', 'cal', Array.from({ length: 12 }, (_, i) => i === 6 ? '<b>วันนี้</b>' : `<span class="${i < 6 ? 'past' : ''}">${i + 9}</span>`).join('')]];
   const TURN = [['สั่งแล้วรอลุ้น', 'บอก AI ได้ว่าอยากได้ภาพแบบไหน'], ['ไม่ชอบก็เจนใหม่', 'รู้ว่าพลาดตรงไหน แก้ทีละจุด'], ['สีและฟอนต์เปลี่ยนทุกโพสต์', 'ทุกโพสต์เป็นร้านเดียวกัน'], ['คิดโพสต์วันต่อวัน', 'มีแผนครบทั้งเดือน']];
   const HAVE = [['l2', 'แบรนด์บุ๊ค', 'big'], ['l4', '4 โพสต์เปิดเพจ', ''], ['l5', 'แผนโพสต์ทั้งเดือน', ''], ['cert', 'ใบประกาศ', '']];
   const SHORT = ['ข้อมูลร้านครบ 1 ไฟล์', 'จุดขาย 1 ประโยค', 'ไฟล์สี ฟอนต์ และฉลาก', 'ภาพ 4 ภาพ พร้อมใส่ข้อความ', 'แนะนำตัว สินค้า ของจริง และราคา', 'แผนโพสต์พร้อมแคปชัน', 'โพสต์แรกที่ตั้งเวลาแล้ว'];
@@ -114,7 +118,7 @@
       <div class="slide" id="slide" style="--x:${cut}%"><img id="s-a" src="a-${BRANDS[brand].k}.jpg" alt="ภาพหลังแก้" width="900" height="1125"><img id="s-b" src="b-${BRANDS[brand].k}.jpg" alt="ภาพก่อนแก้" width="900" height="1125"><span class="l">ก่อน</span><span class="r">หลัง</span><i></i><input type="range" min="4" max="96" value="${cut}" aria-label="เลื่อนเทียบภาพก่อนและหลัง"></div>
       <div class="under"><div class="tabs" role="group" aria-label="เลือกแบรนด์">${BRANDS.map((x, i) => `<button data-brand="${i}" aria-pressed="${i === brand}"><img src="a-${x.k}.jpg" alt="" width="44" height="55">${x.n}</button>`).join('')}</div>
       <p class="fine">ตัวอย่างโดยทีม Codera ภาพมี AI ช่วยสร้าง กล้วยนอนแดดและกร้วมเป็นแบรนด์สมมติ</p></div></div></section>
-    <section id="fit" class="fit"><div class="wrap"><h2>คอร์สนี้สำหรับร้านที่</h2><ul class="pain">${PAIN.map(t => `<li>${t}</li>`).join('')}</ul></div></section>
+    <section id="fit" class="fit"><div class="wrap"><h2>ทำโพสต์เอง <em>เจอแบบนี้ไหม</em></h2><ul class="pain">${PAIN.map(([a, b, k, h]) => `<li><div class="px ${k}" aria-hidden="true">${h}</div><p><span>${a}</span> <span>${b}</span></p></li>`).join('')}</ul></div></section>
     <section class="turn"><div class="wrap"><h2>เรียนจบแล้ว <em>เปลี่ยนแบบนี้</em></h2><div class="tb"><div class="th" aria-hidden="true"><span>ก่อนเรียน</span><span>หลังเรียน</span></div>${TURN.map(([a, b]) => `<div class="tr"><p><span class="vh">ก่อนเรียน </span>${a}</p><p><span class="vh">หลังเรียน </span>${b}</p></div>`).join('')}</div></div></section>
     <section id="lessons"><div class="wrap"><div class="lh"><h2><span>ทำตามทีละขั้น</span> <span><em>ได้งานทุกบท</em></span></h2></div>
       <div class="steps"><div class="view" aria-hidden="true">${LESSONS.map((l, i) => `<img src="l${l.id}.jpg" alt="" class="${i ? '' : 'on'}" width="1120" height="840">`).join('')}</div>
