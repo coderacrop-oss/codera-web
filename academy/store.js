@@ -52,10 +52,10 @@
       async withdrawReview() { const s = read(); patch({ student: { ...s.student, review_ok: false } }); },
       async file(name) {
         const r = await fetch('f/' + name); if (!r.ok) throw new Error('no file');
-        const data = await r.text();
+        const data = await r.blob();
         const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
         if (dl) { await dl.save({ filename: name, data }); return; }
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/markdown' })); a.download = name; a.click();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; a.click();
       },
       async team() {
         const s = read(), me = s.student, out = { students: [...sampleStudents], lessons: [...sampleLessons], feedback: [...sampleFeedback], consults: [] };
