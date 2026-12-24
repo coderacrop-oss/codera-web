@@ -102,7 +102,27 @@
     ['มีรูปสินค้า', 'แต่คิดคำไม่ออก', 'word', '<img src="q-pack.jpg" alt="" width="560" height="560" loading="lazy"><i>พาดหัว<u></u></i>'],
     ['ถึงวันลง', 'เพิ่งนั่งคิดโพสต์', 'cal', Array.from({ length: 12 }, (_, i) => i === 6 ? '<b>วันนี้</b>' : `<span class="${i < 6 ? 'past' : ''}">${i + 9}</span>`).join('')]];
   const TURN = [['สั่งแล้วรอลุ้น', 'บอก AI ได้ว่าอยากได้ภาพแบบไหน'], ['ไม่ชอบก็เจนใหม่', 'รู้ว่าพลาดตรงไหน แก้ทีละจุด'], ['สีและฟอนต์เปลี่ยนทุกโพสต์', 'ทุกโพสต์เป็นร้านเดียวกัน'], ['คิดโพสต์วันต่อวัน', 'มีแผนครบทั้งเดือน']];
-  const HAVE = [['l2', 'แบรนด์บุ๊ค', 'big'], ['l4', '4 โพสต์เปิดเพจ', ''], ['l5', 'แผนโพสต์ทั้งเดือน', ''], ['cert', 'ใบประกาศ', '']];
+  const HAVE = [['l2', 'แบรนด์บุ๊ค', 'big', 'book'], ['six', '6 โพสต์เปิดเพจ', '', 'six'], ['l5', 'แผนทั้งเดือน', '', 'plan'], ['cert', 'ใบประกาศ', '', 'cert']];
+  /* ของข้างในแต่ละการ์ด: ภาพ กับคำอธิบายสั้น */
+  const SETCAP = ['ภาพแรกทำให้อยากปัด', 'ซองคาบรอยต่อ ชวนปัดต่อ', 'หนึ่งภาพ พูดเรื่องเดียว', 'เล่าให้เห็นตอนที่ได้กิน', 'ตอบคนที่กลัวกินไม่หมด', 'ภาพสุดท้ายบอกวิธีสั่ง'];
+  const GAL = {
+    book: ['แบรนด์บุ๊ค', [['gb1', 'ตัวละครและภาพของแบรนด์'], ['gb2', 'ชื่อแบรนด์'], ['gb3', 'สีที่ใช้ได้'], ['gb4', 'หน้าตาสินค้า'], ['gb5', 'ฉลากด้านหลัง']]],
+    six: ['6 โพสต์เปิดเพจ', [['six1', '1 แนะนำตัว'], ['six2', '2 เรื่องที่ลูกค้าเจอ'], ['six3', '3 สินค้าหลัก'], ['set1', '4 ตอบเรื่องที่ลังเล', 'set'], ['six5', '5 ให้เห็นของจริง'], ['six6', '6 ราคาและวิธีซื้อ']]],
+    set: ['โพสต์ชุด ปัดดู 6 ภาพ', SETCAP.map((t, i) => ['set' + (i + 1), t])],
+    plan: ['แผนโพสต์ทั้งเดือน', [['gp1', 'เปิดมาเห็นว่าเหลืองานอะไร'], ['gp2', 'แผนรายสัปดาห์'], ['gp3', 'เปิดแต่ละโพสต์ มีภาพและแคปชัน']]],
+    cert: ['ใบประกาศ และสรุปผลงาน', [['gc1', 'ใบประกาศชื่อคุณ'], ['gw1', 'จำนวนโพสต์ที่คุณวาง'], ['gw2', 'ภาพแรกเทียบกับตอนนี้'], ['gw3', 'แบรนด์คุณเป็นสายไหน'], ['gw4', 'แชร์ลงสตอรีได้']]]
+  };
+  const gal = (k, n = 0) => {
+    const d = $('#gal'), files = k === 'files', [t, L] = files ? ['ไฟล์เครื่องมือที่ได้', []] : GAL[k];
+    d.className = files ? 'list' : ''; d.innerHTML = `<div class="gh"><h2>${t}</h2><button data-act="gclose" aria-label="ปิด">✕</button></div>` + (files
+      ? `<div class="gf" tabindex="0">${LESSONS.map(l => `<h3>${no(l)}</h3><ul>${[...l.files, ...l.unlock].map(f => `<li>${fileName(f)}</li>`).join('')}</ul>`).join('')}<p>โหลดได้ในห้องเรียน ตอนเรียนถึงบทนั้น</p></div>`
+      : `<div class="gt" tabindex="0" role="group" aria-label="${t} ปัดดูได้">${L.map(([i, c, s]) => `<figure><img src="${i}.jpg" alt="${c}"><figcaption>${c}${s ? ` <button data-gal="${s}">ดูทั้งชุด 6 ภาพ</button>` : ''}</figcaption></figure>`).join('')}</div>
+        <div class="gn"><button data-gstep="-1" aria-label="ภาพก่อนหน้า">ก่อนหน้า</button><span aria-live="polite"></span><button data-gstep="1" aria-label="ภาพถัดไป">ถัดไป</button></div>`);
+    if (!d.open) { d.showModal(); document.documentElement.style.overflow = 'hidden'; }
+    const w = $('.gt', d); if (w) { w.scrollLeft = n * w.clientWidth; w.onscroll = gpos; gpos(); }
+  };
+  const gpos = () => { const w = $('#gal .gt'); if (!w) return; const n = Math.round(w.scrollLeft / w.clientWidth), m = w.children.length, b = document.querySelectorAll('#gal [data-gstep]');
+    $('#gal .gn span').textContent = `${n + 1} จาก ${m}`; b[0].disabled = !n; b[1].disabled = n === m - 1; };
   const SHORT = ['ข้อมูลร้านครบ 1 ไฟล์', 'จุดขาย 1 ประโยค', 'ไฟล์สี ฟอนต์ และฉลาก', 'ภาพ 4 ภาพ พร้อมใส่ข้อความ', 'แนะนำตัว สินค้า ของจริง และราคา', 'แผนโพสต์พร้อมแคปชัน', 'โพสต์แรกที่ตั้งเวลาแล้ว'];
 
   function home() {
@@ -124,8 +144,9 @@
       <div class="steps"><div class="view" aria-hidden="true">${LESSONS.map((l, i) => `<img src="l${l.id}.jpg" alt="" class="${i ? '' : 'on'}" width="1120" height="840">`).join('')}</div>
       <div class="hop" role="group" aria-label="เลือกบท">${LESSONS.map((l, i) => `<button type="button" data-hop="${i}" aria-label="${no(l)}" ${i ? '' : 'aria-current="true"'}>${i || 'เริ่ม'}</button>`).join('')}</div>
       <ol class="path" tabindex="-1">${LESSONS.map((l, i) => `<li class="${i ? '' : 'on'}"><img src="l${l.id}.jpg" alt="" width="1120" height="840" loading="lazy"><p class="n">${no(l)}</p><h3>${l.t}</h3><p class="g">ได้ ${SHORT[i]}</p><p class="u">${l.use}</p></li>`).join('')}</ol></div></div></section>
-    <section id="get" class="soft"><div class="wrap"><h2>เรียนครบ <em>ได้ของชุดนี้</em></h2><div class="have">${HAVE.map(([i, a, c]) => `<figure class="${c}"><img src="${i}.jpg" alt="" width="1120" height="840" loading="lazy"><figcaption>${a}</figcaption></figure>`).join('')}
-      <div class="kit"><b>${LESSONS.reduce((n, l) => n + l.files.length + l.unlock.length, 0)}</b><p>ไฟล์เครื่องมือ ใช้ทำเดือนต่อไปได้เลย</p></div></div></div></section>
+    <section id="get" class="soft"><div class="wrap"><h2>เรียนครบ <em>ได้ของชุดนี้</em></h2><div class="have">${HAVE.map(([i, a, c, g]) => `<button type="button" class="it ${c}" data-gal="${g}"><img src="${i}.jpg" alt="" width="1120" height="840" loading="lazy"><span>${a}</span></button>`).join('')}
+      <button type="button" class="kit" data-gal="files"><b>${LESSONS.reduce((n, l) => n + l.files.length + l.unlock.length, 0)}</b><span>ไฟล์เครื่องมือ</span></button>
+      <div class="sw"><div class="swt" tabindex="0" role="group" aria-label="โพสต์ชุด 6 ภาพ ปัดดูได้">${SETCAP.map((t, i) => `<button type="button" data-gal="set" data-n="${i}" aria-label="เปิดภาพที่ ${i + 1} ${t}"><img src="set${i + 1}.jpg" alt="" width="800" height="1000" loading="lazy"></button>`).join('')}</div><p><b>โพสต์ชุด</b> ปัดดูต่อกัน 6 ภาพ</p></div></div></div></section>
     <section class="prep"><div class="wrap"><h2>ก่อนเรียน มีแค่ 3 อย่าง</h2><ul class="need"><li><b>สินค้า 1 ชิ้น</b>ยังไม่มีโลโก้ก็เริ่มได้</li><li><b>คอมที่มี Chrome</b>มือถือดูคลิปได้</li><li><b>บัญชี Google และ Claude</b>แบบฟรีเรียนได้ครบ</li></ul></div></section>
     <section class="buy" id="price"><div class="wrap two"><div class="tag">${free ? `<h2>เรียนฟรี</h2><p class="big">${until(o)}</p><p class="full">ราคาเต็ม ${price}</p>` : `<h2>${price}</h2><p class="big">จ่ายครั้งเดียว</p>`}
         <ul class="inc"><li>คลิปสอน 7 ช่วง</li><li>ไฟล์เครื่องมือทุกบท</li><li>ติดตรงไหน ถามทาง LINE</li></ul></div>
@@ -288,6 +309,9 @@
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
     if (b.dataset.brand) { brand = +b.dataset.brand; $('#cmp').innerHTML = compare(); $('#s-a').src = `a-${BRANDS[brand].k}.jpg`; $('#s-b').src = `b-${BRANDS[brand].k}.jpg`; document.querySelectorAll('[data-brand]').forEach((x, i) => x.setAttribute('aria-pressed', i === brand)); }
     else if (b.dataset.hop) { const w = $('.path'), k = w.children; w.scrollTo({ left: k[+b.dataset.hop].offsetLeft - k[0].offsetLeft, behavior: 'smooth' }); }
+    else if (b.dataset.gal) gal(b.dataset.gal, +b.dataset.n || 0);
+    else if (a === 'gclose') $('#gal').close();
+    else if (b.dataset.gstep) { const w = $('#gal .gt'); w.scrollBy({ left: b.dataset.gstep * w.clientWidth, behavior: 'smooth' }); }
     else if (a === 'deal') { held = Date.now() + 6000; deal(1); }
     else if (b.dataset.les) { open = b.dataset.les; render(); }
     else if (b.dataset.file) busy(b, async () => { try { await S.file(b.dataset.file); toast('เริ่มดาวน์โหลดแล้ว'); } catch (x) { toast('ยังโหลดไฟล์ไม่ได้ ลองกดอีกครั้ง'); } });
@@ -303,7 +327,9 @@
     else if (a === 'full') { S.demo.toggleFull(); render(true); }
     else if (a === 'reset') { S.demo.reset(); sent.set(null); open = null; try { Object.keys(sessionStorage).filter(k => k.startsWith(DK)).forEach(k => sessionStorage.removeItem(k)); } catch (x) { /* ไม่เป็นไร */ } go('home'); toast('ล้างข้อมูลตัวอย่างแล้ว'); }
   });
-  window.addEventListener('hashchange', () => render());
+  $('#gal').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+  $('#gal').addEventListener('click', e => { if (e.target.id === 'gal') e.target.close(); });
+  window.addEventListener('hashchange', () => { if ($('#gal').open) $('#gal').close(); render(); });
   if (S.demo) $('#demo').hidden = false;
   if (S.mode === 'supabase') { let n; try { n = sessionStorage.getItem('academy-next'); sessionStorage.removeItem('academy-next'); } catch (e) { /* ไม่เป็นไร */ } if (n && !location.hash) history.replaceState(null, '', location.pathname + n); }
   render();
