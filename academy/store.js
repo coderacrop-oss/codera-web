@@ -2,7 +2,6 @@
    <html data-source="demo">     เก็บในเบราว์เซอร์นี้เท่านั้น ใช้ดูตัวอย่าง
    <html data-source="supabase"> ใช้จริงบนเว็บ ทุกอย่างผ่านฟังก์ชัน academy_* ใน supabase/academy.sql */
 (function () {
-  const SEATS = 10;
 
   function demoStore() {
     const KEY = 'codera-academy-demo';
@@ -14,7 +13,10 @@
     const sampleStudents = [
       ['ตัวอย่าง ก', 'ร้านขนมปัง', 7], ['ตัวอย่าง ข', 'ร้านกาแฟ', 7], ['ตัวอย่าง ค', 'เสื้อผ้ามือสอง', 6],
       ['ตัวอย่าง ง', 'สบู่ทำเอง', 4], ['ตัวอย่าง จ', 'ร้านก๋วยเตี๋ยว', 2]
-    ].map(([name, shop, done], i) => ({ id: 's' + i, email: `sample${i + 1}@example.com`, name, shop, sells: shop, contact: 'LINE ตัวอย่าง', status: 'confirmed', done, review_ok: true }));
+    ].map(([name, shop, done], i) => ({ id: 's' + i, email: `sample${i + 1}@example.com`, name, shop, sells: shop, contact: 'LINE ตัวอย่าง', status: 'confirmed', plan: 'free', done, review_ok: true }));
+    const waiting = { id: 'w1', email: 'sample6@example.com', name: 'ตัวอย่าง ฉ', shop: '', sells: 'น้ำพริก', contact: 'LINE ตัวอย่าง', status: 'pending', plan: 'free', done: 0, review_ok: false };
+    const OFFER = { total: 10, free_until: '2027-01-31', full_price: 2990 };
+    const today = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
     const L = ['0', '1', '2', '3', '4', '5', '6'];
     const how = { 0: 'aabaa', 1: 'aaaba', 2: 'aabb', 3: 'bcab', 4: 'aab', 5: 'bab', 6: 'ab' };
     const sampleLessons = L.flatMap(l => [...how[l]].map((c, i) => ({
@@ -28,26 +30,22 @@
 
     return {
       mode: 'demo',
-      async me() { const s = read(); return s.email ? { email: s.email } : null; },
-      async login() { patch({ email: 'student@example.com' }); return 'in'; },
-      async logout() { patch({ email: null }); },
-      async seats() {
-        const s = read(), used = s.full ? SEATS : (s.student && s.student.status === 'confirmed' ? 1 : 0);
-        return { total: SEATS, left: SEATS - used, open: true };
+      async me() { const s = read(); return s.in ? { email: s.in } : null; },
+      async login() { const s = read(); patch({ in: s.student ? s.student.email : 'visitor@example.com' }); return 'in'; },
+      async logout() { patch({ in: null }); },
+      async offer() {
+        const s = read(), o = { ...OFFER, ...s.offer }, used = s.full ? o.total : (s.student && s.student.status === 'confirmed' && s.student.plan === 'free' ? 1 : 0);
+        const left = Math.max(0, o.total - used);
+        return { ...o, left, open: true, plan: left > 0 && (!o.free_until || today() <= o.free_until) ? 'free' : 'paid' };
       },
-      async join(f) {
-        const s = read();
-        if (s.student) return s.student.status;
-        const status = s.full ? 'waitlist' : 'confirmed';
-        patch({ student: { ...f, email: s.email, status, review_ok: true } });
-        return status;
-      },
+      async saveOffer(o) { patch({ offer: o }); },
+      async join(f) { const { plan } = await this.offer(); patch({ student: { ...f, email: f.email.toLowerCase(), plan, status: 'pending', review_ok: false }, in: null }); },
       async room() {
         const s = read();
-        return { student: s.student || null, progress: s.progress || {}, feedback: s.feedback || null, consult: s.consult || null, videos: {} };
+        return { student: s.student && s.student.email === s.in ? s.student : null, progress: s.progress || {}, feedback: s.feedback || null, consult: s.consult || null, videos: {} };
       },
       async saveLesson(id, d) { const s = read(), p = s.progress || {}; patch({ progress: { ...p, [id]: { ...p[id], ...d } } }); },
-      async sendFeedback(d) { patch({ feedback: d }); },
+      async sendFeedback(d) { const s = read(); patch({ feedback: d, student: { ...s.student, review_ok: !!d.review_ok } }); },
       async askConsult(d) { patch({ consult: d }); },
       async withdrawReview() { const s = read(); patch({ student: { ...s.student, review_ok: false } }); },
       async file(name) {
@@ -58,17 +56,21 @@
         const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; a.click();
       },
       async team() {
-        const s = read(), me = s.student, out = { students: [...sampleStudents], lessons: [...sampleLessons], feedback: [...sampleFeedback], consults: [] };
+        const s = read(), me = s.student, out = { students: [waiting, ...sampleStudents], lessons: [...sampleLessons], feedback: sampleFeedback.map(f => ({ ...f, plan: 'free', review_ok: true })), consults: [] };
         if (me) {
           const pr = Object.entries(s.progress || {});
           out.students.unshift({ ...me, id: 'me', done: pr.filter(([, v]) => v.follow).length });
           pr.filter(([, v]) => v.follow).forEach(([l, v]) => out.lessons.push({ lesson: l, name: me.name, follow: v.follow, stuck: v.stuck || '' }));
-          if (s.feedback) out.feedback.unshift({ ...s.feedback, name: me.name, shop: me.shop, review_ok: me.review_ok });
+          if (s.feedback) out.feedback.unshift({ ...s.feedback, name: me.name, shop: me.shop, plan: me.plan, review_ok: me.review_ok });
           if (s.consult) out.consults.unshift({ ...s.consult, name: me.name, contact: me.contact });
         }
         return out;
       },
-      async setStatus(id, status) { const s = read(); if (id === 'me') patch({ student: { ...s.student, status } }); else { const x = sampleStudents.find(v => v.id === id); if (x) x.status = status; } },
+      async setStatus(id, v) {
+        const d = v === 'free' || v === 'paid' ? { status: 'confirmed', plan: v } : { status: v };
+        if (id === 'me') patch({ student: { ...read().student, ...d } }); else { const x = [waiting, ...sampleStudents].find(q => q.id === id); if (x) Object.assign(x, d); }
+      },
+      async setEmail(id, email) { if (id === 'me') patch({ student: { ...read().student, email: email.toLowerCase() } }); else waiting.email = email; },
       demo: { isFull: () => !!read().full, toggleFull() { patch({ full: !read().full }); }, reset() { write({}); } }
     };
   }
@@ -81,13 +83,13 @@
     return {
       mode: 'supabase',
       async me() { const { data } = await sb.auth.getSession(); return data.session ? { email: data.session.user.email } : null; },
-      async login(kind, email) {
+      async login() {
         try { sessionStorage.setItem('academy-next', location.hash); } catch (e) { /* ไม่เป็นไร */ }
-        if (kind === 'google') { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back() } }); if (error) throw error; return 'redirect'; }
-        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back() } }); if (error) throw error; return 'sent';
+        const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back(), queryParams: { prompt: 'select_account' } } }); if (error) throw error; return 'redirect';
       },
       async logout() { await sb.auth.signOut(); },
-      seats: () => rpc('academy_seats'),
+      offer: () => rpc('academy_offer'),
+      saveOffer: o => rpc('academy_save_offer', { p: o }),
       join: f => rpc('academy_join', { p: f }),
       room: () => rpc('academy_room'),
       saveLesson: (id, d) => rpc('academy_save_lesson', { p_lesson: id, p: d }),
@@ -99,7 +101,8 @@
         location.assign(data.signedUrl);
       },
       team: () => rpc('academy_team'),
-      setStatus: (id, status) => rpc('academy_set_status', { p_id: id, p_status: status })
+      setStatus: (id, status) => rpc('academy_set_status', { p_id: id, p_status: status }),
+      setEmail: (id, email) => rpc('academy_set_email', { p_id: id, p_email: email })
     };
   }
 

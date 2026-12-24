@@ -1,28 +1,28 @@
--- Codera Academy: ลงทะเบียน 10 ที่ ห้องเรียน ฟีดแบ็คหลังเรียน และหน้าทีม
+-- Codera Academy: ใบสมัคร (ไม่ต้องล็อกอิน) ทีมยืนยัน แล้วเข้าห้องเรียนด้วย Google
 -- รันครั้งเดียวใน SQL Editor ของโปรเจกต์ dera-ai (เพิ่มอย่างเดียว ไม่แตะข้อมูลเดิม)
 -- ต้องรัน media-plan-review.sql มาก่อน เพราะใช้ is_media_plan_admin() ตรวจว่าเป็นทีม Codera
 
 create table if not exists public.academy_settings(
   id boolean primary key default true check (id),
   seats int not null default 10 check (seats >= 0),
-  is_open boolean not null default true
+  is_open boolean not null default true,
+  free_until date default '2027-01-31', -- ว่างไว้ = ฟรีจนกว่าจะเต็ม
+  full_price int not null default 2990 check (full_price > 0)
 );
 insert into public.academy_settings(id) values (true) on conflict do nothing;
 
 create table if not exists public.academy_students(
   id uuid primary key default gen_random_uuid(),
-  email text not null unique check (email = lower(email)),
+  email text not null unique check (email = lower(email) and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(email) <= 200),
   name text not null check (char_length(name) between 1 and 60),
   shop text check (char_length(shop) <= 80),
   sells text not null check (char_length(sells) between 1 and 200),
   contact text not null check (char_length(contact) between 1 and 80),
   hope text check (char_length(hope) <= 500),
-  skill text check (skill in ('never','some','often')),
-  status text not null check (status in ('confirmed','waitlist','cancelled')),
-  round int not null default 1,
-  terms_version text not null,
-  terms_at timestamptz not null default now(),
-  review_ok boolean not null,
+  plan text not null check (plan in ('free','paid')),
+  status text not null default 'pending' check (status in ('pending','confirmed','cancelled')),
+  confirmed_at timestamptz,
+  review_ok boolean not null default false, -- เป็นจริงเมื่อผู้เรียนติ๊กอนุญาตเองในแบบความเห็น
   review_withdrawn_at timestamptz,
   created_at timestamptz not null default now()
 );
@@ -90,36 +90,32 @@ language sql stable security definer set search_path to '' as $$
   where s.email = lower(auth.jwt()->>'email') and (not p_confirmed or s.status = 'confirmed');
 $$;
 
-create or replace function public.academy_seats() returns jsonb
+-- ข้อเสนอบนหน้าเว็บ: ฟรีถึงวันที่กำหนดหรือจนกว่าจะเต็ม จากนั้นราคาเต็ม (นับวันตามเวลาไทย)
+create or replace function public.academy_offer() returns jsonb
 language sql stable security definer set search_path to '' as $$
-  select jsonb_build_object('total', c.seats, 'open', c.is_open, 'left', case when c.is_open then
-    greatest(0, c.seats - (select count(*) from public.academy_students s where s.status='confirmed' and s.round=1)) else 0 end)
-  from public.academy_settings c;
+  select jsonb_build_object('total', c.seats, 'open', c.is_open, 'free_until', c.free_until, 'full_price', c.full_price, 'left', l.n,
+    'plan', case when l.n > 0 and (c.free_until is null or (now() at time zone 'Asia/Bangkok')::date <= c.free_until) then 'free' else 'paid' end)
+  from public.academy_settings c cross join lateral (
+    select greatest(0, c.seats - count(*)) as n from public.academy_students s where s.status='confirmed' and s.plan='free') l;
 $$;
 
-create or replace function public.academy_join(p jsonb) returns text
+-- ใบสมัครจากหน้าเว็บ: ไม่ตอบกลับว่าอีเมลนี้เคยสมัครหรือยัง เพื่อไม่ให้ใครใช้เช็กข้อมูลคนอื่น
+create or replace function public.academy_join(p jsonb) returns void
 language plpgsql volatile security definer set search_path to '' as $$
-declare v_email text := lower(coalesce(auth.jwt()->>'email','')); v_status text; v_cfg public.academy_settings; v_used int;
 begin
-  if v_email = '' then raise exception 'login required'; end if;
-  if coalesce(p->>'ok_review','') <> 'true' or coalesce(p->>'ok_terms','') <> 'true' then raise exception 'terms required'; end if;
-  -- ล็อกแถวตั้งค่า: คนกดพร้อมกันต้องเข้าคิวทีละคน ที่นั่งจึงไม่เกิน
-  select * into v_cfg from public.academy_settings for update;
-  select s.status into v_status from public.academy_students s where s.email = v_email;
-  if found then return v_status; end if;
-  select count(*) into v_used from public.academy_students s where s.status='confirmed' and s.round=1;
-  v_status := case when v_cfg.is_open and v_used < v_cfg.seats then 'confirmed' else 'waitlist' end;
-  insert into public.academy_students(email,name,shop,sells,contact,hope,skill,status,terms_version,review_ok)
-  values (v_email, btrim(p->>'name'), nullif(btrim(p->>'shop'),''), btrim(p->>'sells'), btrim(p->>'contact'),
-    nullif(btrim(p->>'hope'),''), p->>'skill', v_status, '2026-12-25', true);
-  return v_status;
+  if coalesce(p->>'website','') <> '' then return; end if; -- ช่องล่อบอต
+  if not (select is_open from public.academy_settings) then raise exception 'closed'; end if;
+  if (select count(*) from public.academy_students s where s.created_at > now() - interval '1 hour') >= 100 then raise exception 'busy'; end if;
+  insert into public.academy_students(email,name,sells,contact,hope,plan)
+  values (lower(btrim(p->>'email')), btrim(p->>'name'), btrim(p->>'sells'), btrim(p->>'contact'), nullif(btrim(p->>'hope'),''), public.academy_offer()->>'plan')
+  on conflict (email) do nothing;
 end $$;
 
 create or replace function public.academy_room() returns jsonb
 language sql stable security definer set search_path to '' as $$
   with me as (select * from public.academy_students s where s.id = public.academy_student_id(false))
   select jsonb_build_object(
-    'student', (select jsonb_build_object('name',name,'shop',shop,'contact',contact,'status',status,'review_ok',review_ok) from me),
+    'student', (select jsonb_build_object('name',name,'shop',shop,'contact',contact,'status',status,'plan',plan,'review_ok',review_ok) from me),
     'progress', coalesce((select jsonb_object_agg(g.lesson, jsonb_build_object('answer',g.answer,'follow',g.follow,'stuck',g.stuck))
       from public.academy_progress g join me on me.id=g.student_id), '{}'),
     'feedback', (select to_jsonb(f) - 'student_id' from public.academy_feedback f join me on me.id=f.student_id),
@@ -150,6 +146,7 @@ begin
   insert into public.academy_feedback(student_id,"like",follow,best,fix,change,made,review,show,link,photo_ok)
   values (v_id,(p->>'like')::int,(p->>'follow')::int,p->>'best',p->>'fix',btrim(p->>'change'),nullif(btrim(p->>'made'),''),
     btrim(p->>'review'),p->>'show',nullif(btrim(p->>'link'),''),coalesce((p->>'photo_ok')::boolean,false));
+  update public.academy_students set review_ok = coalesce((p->>'review_ok')::boolean,false) where id = v_id;
 end $$;
 
 create or replace function public.academy_ask_consult(p jsonb) returns void
@@ -169,30 +166,48 @@ $$;
 create or replace function public.academy_team() returns jsonb
 language plpgsql stable security definer set search_path to '' as $$
 begin
-  if not public.is_media_plan_admin() then return null; end if;
+  if public.is_media_plan_admin() is not true then return null; end if;
   return jsonb_build_object(
     'students', coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'email',s.email,'name',s.name,'shop',s.shop,'sells',s.sells,'contact',s.contact,
-        'hope',s.hope,'status',s.status,'done',(select count(*) from public.academy_progress g where g.student_id=s.id and g.follow is not null)) order by s.created_at)
+        'hope',s.hope,'status',s.status,'plan',s.plan,'done',(select count(*) from public.academy_progress g where g.student_id=s.id and g.follow is not null)) order by s.created_at)
       from public.academy_students s),'[]'),
     'lessons', coalesce((select jsonb_agg(jsonb_build_object('lesson',g.lesson,'name',s.name,'follow',g.follow,'stuck',coalesce(g.stuck,'')))
       from public.academy_progress g join public.academy_students s on s.id=g.student_id where g.follow is not null),'[]'),
-    -- ถอนสิทธิ์แล้ว ข้อความรีวิวและภาพไม่ถูกส่งออกมาเลย
-    'feedback', coalesce((select jsonb_agg((to_jsonb(f) - 'student_id') || jsonb_build_object('name',s.name,'shop',s.shop,'review_ok',s.review_ok)
+    -- ไม่ได้อนุญาตหรือถอนสิทธิ์แล้ว ข้อความรีวิวและภาพไม่ถูกส่งออกมาเลย
+    'feedback', coalesce((select jsonb_agg((to_jsonb(f) - 'student_id') || jsonb_build_object('name',s.name,'shop',s.shop,'plan',s.plan,'review_ok',s.review_ok)
         || case when s.review_ok then '{}'::jsonb else '{"review":null,"link":null,"photo_ok":false}'::jsonb end order by f.created_at desc)
       from public.academy_feedback f join public.academy_students s on s.id=f.student_id),'[]'),
     'consults', coalesce((select jsonb_agg(jsonb_build_object('topic',c.topic,'when',c."when",'name',s.name,'contact',s.contact) order by c.created_at)
       from public.academy_consults c join public.academy_students s on s.id=c.student_id),'[]'));
 end $$;
 
+-- ทีมกดยืนยัน: free = ให้เรียนฟรี, paid = ชำระแล้ว ทั้งสองแบบเปิดห้องเรียนทันที
 create or replace function public.academy_set_status(p_id uuid, p_status text) returns void
 language plpgsql volatile security definer set search_path to '' as $$
 declare v_cfg public.academy_settings;
 begin
-  if not public.is_media_plan_admin() then raise exception 'team only'; end if;
-  select * into v_cfg from public.academy_settings for update;
-  if p_status='confirmed' and (select count(*) from public.academy_students s where s.status='confirmed' and s.round=1 and s.id<>p_id) >= v_cfg.seats
+  if public.is_media_plan_admin() is not true then raise exception 'team only'; end if;
+  if p_status not in ('free','paid','pending','cancelled') then raise exception 'bad status'; end if;
+  select * into v_cfg from public.academy_settings for update; -- กันสองคนกดยืนยันที่สุดท้ายพร้อมกัน
+  if p_status='free' and (select count(*) from public.academy_students s where s.status='confirmed' and s.plan='free' and s.id<>p_id) >= v_cfg.seats
     then raise exception 'full'; end if;
-  update public.academy_students set status=p_status where id=p_id;
+  update public.academy_students set status = case when p_status in ('free','paid') then 'confirmed' else p_status end,
+    plan = case when p_status in ('free','paid') then p_status else plan end,
+    confirmed_at = case when p_status in ('free','paid') then coalesce(confirmed_at, now()) end where id=p_id;
+end $$;
+
+create or replace function public.academy_set_email(p_id uuid, p_email text) returns void
+language plpgsql volatile security definer set search_path to '' as $$
+begin
+  if public.is_media_plan_admin() is not true then raise exception 'team only'; end if;
+  update public.academy_students set email = lower(btrim(p_email)) where id=p_id;
+end $$;
+
+create or replace function public.academy_save_offer(p jsonb) returns void
+language plpgsql volatile security definer set search_path to '' as $$
+begin
+  if public.is_media_plan_admin() is not true then raise exception 'team only'; end if;
+  update public.academy_settings set seats=(p->>'total')::int, free_until=(p->>'free_until')::date, full_price=(p->>'full_price')::int where id;
 end $$;
 
 create or replace function public.academy_can_read_file(p_name text) returns boolean
@@ -204,13 +219,13 @@ language sql stable security definer set search_path to '' as $$
 $$;
 
 -- Supabase ให้สิทธิ์ anon เรียกฟังก์ชันใหม่อัตโนมัติ จึงถอนก่อนแล้วให้เฉพาะที่ต้องใช้
-revoke all on function public.academy_student_id(boolean), public.academy_seats(), public.academy_join(jsonb), public.academy_room(),
+revoke all on function public.academy_student_id(boolean), public.academy_offer(), public.academy_join(jsonb), public.academy_room(),
   public.academy_save_lesson(text,jsonb), public.academy_send_feedback(jsonb), public.academy_ask_consult(jsonb), public.academy_withdraw_review(),
-  public.academy_team(), public.academy_set_status(uuid,text), public.academy_can_read_file(text) from public, anon, authenticated;
-grant execute on function public.academy_seats() to anon, authenticated;
-grant execute on function public.academy_join(jsonb), public.academy_room(), public.academy_save_lesson(text,jsonb), public.academy_send_feedback(jsonb),
+  public.academy_team(), public.academy_set_status(uuid,text), public.academy_set_email(uuid,text), public.academy_save_offer(jsonb), public.academy_can_read_file(text) from public, anon, authenticated;
+grant execute on function public.academy_offer(), public.academy_join(jsonb) to anon, authenticated;
+grant execute on function public.academy_room(), public.academy_save_lesson(text,jsonb), public.academy_send_feedback(jsonb),
   public.academy_ask_consult(jsonb), public.academy_withdraw_review(), public.academy_team(), public.academy_set_status(uuid,text),
-  public.academy_can_read_file(text) to authenticated;
+  public.academy_set_email(uuid,text), public.academy_save_offer(jsonb), public.academy_can_read_file(text) to authenticated;
 
 -- ไฟล์เรียนอยู่ใน bucket ส่วนตัว โหลดได้เฉพาะคนที่มีสิทธิ์
 insert into storage.buckets(id, name, public) values ('academy','academy',false) on conflict (id) do nothing;

@@ -5,31 +5,31 @@
 
   /* บทเรียน ชื่อ ผลที่ได้ และคำถามก่อนรับไฟล์ */
   const LESSONS = [
-    { id: '0', t: 'เตรียมเครื่องและข้อมูลสินค้า', kim: 'ต่อ Claude กับ Google Drive แล้วตอบข้อมูลกล้วยตากทีละข้อ', get: 'เครื่องพร้อมใช้ ข้อมูลร้าน 10 ช่อง และรูปสินค้า 3 มุม',
+    { id: '0', t: 'เตรียมเครื่องและข้อมูลสินค้า', kim: 'ต่อ Claude กับ Google Drive แล้วตอบข้อมูลกล้วยตากทีละข้อ', get: 'เครื่องพร้อมใช้ ข้อมูลร้าน 10 ช่อง และรูปสินค้า 3 มุม', use: 'แนบได้ทุกแชท ไม่ต้องเล่าใหม่',
       clip: ['ต่อ Claude กับ Google Drive และเตรียม Chrome', 'ตอบข้อมูลกล้วยตาก แล้วเทียบคำตอบของ Claude ก่อนและหลัง'],
       todo: ['ให้ Claude พาเตรียมเครื่องด้วยไฟล์ในบทนี้', 'ตอบข้อมูลร้าน 10 ช่อง ข้อไหนไม่รู้ให้เขียนว่ายังไม่รู้', 'ถ่ายสินค้าจริง หน้าตรง มุมเฉียง และใกล้จนเห็นผิว'],
       ask: 'ข้อมูลข้อไหนทำให้ Claude ตอบเรื่องร้านคุณได้ตรงขึ้น เพราะอะไร', files: ['setup-session.md'], unlock: ['unlock-0.md'] },
-    { id: '1', t: 'หาจุดที่ต่าง และสไตล์ที่ใช่', kim: 'ดูกล้วยตาก 12 รายการ แล้วพบว่ายังไม่มีใครทำให้เห็นความหนึบ', get: 'จุดขาย 1 ประโยค และสไตล์ภาพของร้าน 1 แบบ',
+    { id: '1', t: 'หาจุดที่ต่าง และสไตล์ที่ใช่', kim: 'ดูกล้วยตาก 12 รายการ แล้วพบว่ายังไม่มีใครทำให้เห็นความหนึบ', get: 'จุดขาย 1 ประโยค และสไตล์ภาพของร้าน 1 แบบ', use: 'ใช้เป็นหลักตอนเขียนทุกโพสต์',
       clip: ['ดูคู่แข่ง จดคำที่ทุกคนพูดซ้ำ แล้วหาช่องว่าง', 'แกะภาพที่ชอบ เก็บวิธีคิดมาใช้ โดยไม่ลอกหน้าตา'],
       todo: ['ดูสินค้าแบบเดียวกัน 5 ราย และของที่ลูกค้าใช้แทน 2 อย่าง', 'เติมประโยค ลูกค้าอยากได้อะไร เราทำได้เพราะอะไร', 'คัดภาพที่ชอบ 15 ภาพ เขียนเหตุผลภาพละไม่เกิน 2 ข้อ'],
       ask: 'ถ้าใส่ชื่อคู่แข่งแทนชื่อร้านคุณ ประโยคนี้ยังใช้ได้ไหม เพราะอะไร', files: ['new-brand.md', 'look-and-fix.md'], unlock: ['unlock-1.md'] },
-    { id: '2', t: 'ทำแบรนด์บุ๊คและฉลาก', kim: 'เลือกสี ตัวอักษร และตัวการ์ตูน แล้วเอาไปทำซองจริงทั้งหน้าและหลัง', get: 'สไลด์แบรนด์บุ๊ค ไฟล์สีและฟอนต์ และฉลากถ้ายังไม่มี',
+    { id: '2', t: 'ทำแบรนด์บุ๊คและฉลาก', kim: 'เลือกสี ตัวอักษร และตัวการ์ตูน แล้วเอาไปทำซองจริงทั้งหน้าและหลัง', get: 'สไลด์แบรนด์บุ๊ค ไฟล์สีและฟอนต์ และฉลากถ้ายังไม่มี', use: 'ใครทำต่อก็ได้สีเดียวกัน',
       clip: ['เปลี่ยนสีทีละจุด แล้วดูผลบนโพสต์', 'ทำสไลด์แบรนด์บุ๊คและฉลากหน้าหลัง เว้นช่องที่ยังไม่มีข้อมูล'],
       todo: ['บอกสีหลัก และสีนั้นมาจากอะไรในร้าน', 'ลอง 2 ชุดสี กับ 2 ฟอนต์', 'เลือกจุดเด่น 1 อย่างที่จะเห็นทุกโพสต์'],
       ask: 'ถ้าปิดโลโก้ อะไร 2 อย่างที่ยังบอกว่าเป็นร้านคุณ', files: ['label.md'], unlock: ['unlock-2.md', 'brand-book.md'] },
-    { id: '3', t: 'ทำภาพแรก แล้วแก้ทีละเรื่อง', kim: 'แก้ภาพ 8 รอบให้ดูทุกคำสั่ง รอบไหนแย่ลงก็ย้อนกลับ', get: 'ภาพสินค้า 3 ภาพ และวิธีสั่งแก้ที่ใช้ซ้ำได้',
+    { id: '3', t: 'ทำภาพแรก แล้วแก้ทีละเรื่อง', kim: 'แก้ภาพ 8 รอบให้ดูทุกคำสั่ง รอบไหนแย่ลงก็ย้อนกลับ', get: 'ภาพสินค้า 3 ภาพ และวิธีสั่งแก้ที่ใช้ซ้ำได้', use: 'สินค้าใหม่ก็ใช้วิธีเดิมได้',
       clip: ['คิดภาพ 10 ช่อง แล้วทำใน Gemini พร้อมแนบรูปสินค้า', 'แก้ 8 รอบ ตั้งแต่กล้วยการ์ตูนจนเห็นกล้วยออกจากซอง'],
       todo: ['ดู 8 ภาพตัวอย่าง ลองทายก่อนว่าควรแก้อะไร', 'เติม 10 ช่อง แล้วทำภาพแรกของร้านคุณ', 'แก้รอบละ 1 เรื่อง และเก็บทุกฉบับ'],
       ask: 'ภาพแรกกับภาพสุดท้ายต่างกันตรงไหน และรอบไหนที่คุณย้อนกลับ', files: ['improve-step-by-step.md', 'improve-steps.jpg'], unlock: ['unlock-3.md'] },
-    { id: '4', t: 'วางตัวหนังสือ ให้ไม่ซ้ำกัน', kim: 'ทำสินค้าเดียวเป็น 7 โพสต์ แต่ละใบเล่าคนละเรื่อง', get: 'โพสต์พร้อมลง 3 ใบ ที่หน้าตาไม่ซ้ำกัน',
+    { id: '4', t: 'วางตัวหนังสือ ให้ไม่ซ้ำกัน', kim: 'ทำสินค้าเดียวเป็น 7 โพสต์ แต่ละใบเล่าคนละเรื่อง', get: 'โพสต์พร้อมลง 3 ใบ ที่หน้าตาไม่ซ้ำกัน', use: 'เปลี่ยนสินค้า แล้วทำชุดใหม่ได้',
       clip: ['พาดหัวเดียวกัน วาง 3 แบบ แล้วแก้แบบที่อ่านยาก', 'เปลี่ยนมุมเล่าของกล้วยตาก ให้ 7 โพสต์ไม่ซ้ำ'],
       todo: ['ร่างในกระดาษ 2 แบบ', 'ย่อภาพให้เท่าในมือถือ แล้วเทียบกัน', 'ทำให้ครบ 3 ใบ ใช้การวางคนละแบบ'],
       ask: 'ตาไปที่ไหนก่อน ที่สอง และที่สาม แล้วคำไหนบอกว่าคุยกับใคร', files: [], unlock: ['unlock-4.md'] },
-    { id: '5', t: 'วางแผนทั้งเดือนในคอนโซล', kim: 'วาง 24 โพสต์ใน 8 สัปดาห์ เริ่มจากโพสต์เปิดตัว 6 ใบ', get: 'แผนรายโพสต์พร้อมแคปชัน และคอนโซลของร้านคุณ',
+    { id: '5', t: 'วางแผนทั้งเดือนในคอนโซล', kim: 'วาง 24 โพสต์ใน 8 สัปดาห์ เริ่มจากโพสต์เปิดตัว 6 ใบ', get: 'แผนรายโพสต์พร้อมแคปชัน และคอนโซลของร้านคุณ', use: 'เดือนหน้าใช้ไฟล์เดิมวางแผนต่อ',
       clip: ['แนบสินค้ากับแบรนด์บุ๊ค ให้ Claude วางแผนและใส่ในคอนโซล', 'แก้แคปชัน คำชวน และช่องทางติดต่อให้ชัด'],
       todo: ['คิดเอง 3 โพสต์ก่อนใช้ AI', 'บอกจำนวนโพสต์ต่อเดือนที่ทำไหวจริง', 'ตรวจพาดหัว คำชวน และช่องทางติดต่อทุกโพสต์'],
       ask: 'หยิบโพสต์ที่ชอบ 1 อัน เปลี่ยนคำตอบข้อไหนจะได้โพสต์ใหม่ที่ยังเป็นร้านคุณ', files: [], unlock: ['unlock-5.md', 'product-plan.md', 'work-console.html'] },
-    { id: '6', t: 'เปิดเพจ ลงโพสต์แรก และรวมงาน', kim: 'ตรวจเพจ IG และ LINE ให้พร้อม ตั้งเวลาโพสต์ แล้วเปิด Codera Wrap', get: 'โพสต์แรกที่ตั้งเวลาแล้ว งานครบใน Drive และใบประกาศ',
+    { id: '6', t: 'เปิดเพจ ลงโพสต์แรก และรวมงาน', kim: 'ตรวจเพจ IG และ LINE ให้พร้อม ตั้งเวลาโพสต์ แล้วเปิด Codera Wrap', get: 'โพสต์แรกที่ตั้งเวลาแล้ว งานครบใน Drive และใบประกาศ', use: 'มีรายการตรวจก่อนลงทุกครั้ง',
       clip: ['ให้ Claude กรอกแคปชัน เราใส่ภาพเอง เปิดป้าย AI แล้วค่อยอนุมัติ', 'รวมงานเข้า Drive รับใบประกาศ และดู Codera Wrap'],
       todo: ['ตรวจเพจ IG และ LINE ว่าพร้อมไหม', 'ลองกรอก 1 โพสต์ เปิดป้าย AI แล้วตรวจก่อนอนุมัติ', 'ทักร้านจากอีกเครื่อง ดูว่ามีคนตอบ'],
       ask: 'Claude ต้องหยุดรอคุณตรงไหน และก่อนอนุมัติต้องตรวจอะไร', files: ['page-check.md'], unlock: ['unlock-6.md', 'finish-course.md', 'thank-you.html'] }
@@ -41,29 +41,29 @@
   const fileName = f => FILE[f] || 'ผู้ช่วยของ' + (f === 'unlock-0.md' ? 'ช่วงเตรียมร้าน' : 'บทที่ ' + f[7]);
   const no = l => l.id === '0' ? 'ก่อนเริ่ม' : 'บทที่ ' + l.id;
   const FOLLOW = { self: 'ทำได้เอง', stuck: 'ทำได้ แต่มีจุดที่ติด', cannot: 'ยังทำไม่ได้' };
-  const TERMS = [
-    ['เรียนฟรี และขอความเห็นตรง ๆ', 'เรียนจบแล้วช่วยตอบแบบสอบถาม ไม่ชอบก็บอกได้ ไม่มีผลกับการเรียนหรือการปรึกษา'],
-    ['Codera นำรีวิวไปลงเพจได้', 'ใช้ข้อความที่คุณเขียนในช่องรีวิวเท่านั้น ไม่แก้ความหมาย และบอกคนอ่านว่าคุณได้เรียนฟรี'],
-    ['คุณเลือกได้ว่าจะแสดงชื่อแบบไหน', 'แสดงชื่อร้าน ชื่อเล่น หรือไม่แสดงชื่อ ส่วนภาพผลงานจะใช้เมื่อคุณอนุญาตเพิ่มเท่านั้น'],
-    ['เปลี่ยนใจได้', 'กดถอนสิทธิ์ใช้รีวิวในห้องเรียน หรือทัก LINE @codera.th เราจะลบโพสต์ที่ใช้รีวิวของคุณ'],
-    ['ไฟล์ใช้กับร้านของคุณ', 'ใช้ทำงานให้ร้านตัวเองได้เต็มที่ ขอไม่นำไฟล์และคลิปไปขายหรือแจกต่อ']
-  ];
-
   /* แบรนด์ที่ใช้เทียบก่อนและหลัง */
   const WALL = [['k1', 'h4', 'p1', 'k2', 'h2'], ['h3', 'p5', 'k3', 't1', 'k4'], ['p3', 'k5', 'h6', 'p7', 'h1']];
   const BRANDS = [
-    { n: 'กล้วยนอนแดด', k: 'banana', c: '#0a5bff', b: 'น่ารัก แต่ไม่รู้ว่าขายกล้วยตาก', a: 'เห็นซอง เห็นจำนวน เห็นราคา' },
-    { n: 'กร้วม', k: 'krum', c: '#c4170c', b: 'น่ากิน แต่เป็นของร้านไหนก็ได้', a: 'ปิดราคาก็ยังรู้ว่าเป็นกร้วม' },
-    { n: 'หาย', k: 'haai', c: '#0b57c4', b: 'มีแค่ขวดเปล่า ยังไม่มีชื่อ', a: 'อ่านชื่อแล้วรู้ว่าขวดนี้ทำอะไร' }
+    { n: 'กล้วยนอนแดด', k: 'banana', c: '#0a5bff', b: 'ไม่รู้ว่าขายอะไร', a: 'เห็นซอง เห็นราคา' },
+    { n: 'กร้วม', k: 'krum', c: '#c4170c', b: 'เป็นของร้านไหนก็ได้', a: 'เห็นแล้วรู้ว่าเป็นกร้วม' },
+    { n: 'หาย', k: 'haai', c: '#0b57c4', b: 'มีแค่ขวดเปล่า', a: 'รู้ทันทีว่าใช้ทำอะไร' }
   ];
   let brand = 0;
-  const compare = () => { const x = BRANDS[brand]; return `<div class="duel" style="--c:${x.c}"><figure class="b"><figcaption><b>ภาพแรก</b><span>${x.b}</span></figcaption><img src="b-${x.k}.jpg" width="900" height="1125" alt="ภาพแรกของ${x.n}"></figure>
-      <figure class="a"><img src="a-${x.k}.jpg" width="900" height="1125" alt="ภาพของ${x.n}หลังใช้เครื่องมือในคอร์ส"><figcaption><b>หลังใช้เครื่องมือ</b><span>${x.a}</span></figcaption></figure></div>`; };
+  const compare = () => { const x = BRANDS[brand]; return `<div class="duel" style="--c:${x.c}"><figure class="b"><figcaption><b>ก่อน</b><span>${x.b}</span></figcaption><img src="b-${x.k}.jpg" width="900" height="1125" alt="ภาพแรกของ${x.n}"></figure>
+      <figure class="a"><img src="a-${x.k}.jpg" width="900" height="1125" alt="ภาพของ${x.n}หลังใช้เครื่องมือในคอร์ส"><figcaption><b>หลัง</b><span>${x.a}</span></figcaption></figure></div>`; };
 
   let view = '', data = {}, open = null;
-  let seen = null;
-  const watch = () => { if (seen) seen.disconnect(); const L = [...document.querySelectorAll('.path li')]; if (!L.length || !('IntersectionObserver' in window)) return;
-    seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const n = +e.target.dataset.i; L.forEach((x, i) => x.classList.toggle('on', i === n)); document.querySelectorAll('.view img').forEach((x, i) => x.classList.toggle('on', i === n)); }), { rootMargin: '-45% 0px -54% 0px' }); L.forEach(x => seen.observe(x)); };
+  /* ภาพตามขั้น: วัดตำแหน่งเอง เพราะ rootMargin ของ IntersectionObserver ใช้ไม่ได้เมื่อหน้าอยู่ใน iframe ข้ามโดเมน */
+  let tick = 0;
+  const watch = () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => {
+    const L = [...document.querySelectorAll('.path li')], bar = $('#bar'), form = $('#join'), hero = $('.hero');
+    if (bar) bar.classList.toggle('on', !!hero && hero.getBoundingClientRect().bottom < 0 && form.getBoundingClientRect().top > innerHeight);
+    if (!L.length) return;
+    const box = $('.view').getBoundingClientRect(), mid = box.height ? box.top + box.height / 2 : innerHeight / 2;
+    const far = L.map(x => { const r = x.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid); }), n = far.indexOf(Math.min(...far));
+    [L, [...document.querySelectorAll('.view img')]].forEach(g => g.forEach((x, i) => x.classList.toggle('on', i === n)));
+  }); };
+  window.addEventListener('scroll', watch, { passive: true }); window.addEventListener('resize', watch);
   const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
   const field = (id, label, o = {}) => `<div class="fld"><label for="${id}">${label}${o.opt ? ' <small>ไม่บังคับ</small>' : ''}</label>${o.hint ? `<p class="hint" id="${id}-h">${o.hint}</p>` : ''}${o.area
@@ -79,75 +79,77 @@
   const vals = f => { const o = {}; [...f.elements].forEach(e => { if (!e.name) return; if (e.type === 'checkbox') o[e.name] = e.checked; else if (e.type === 'radio') { if (e.checked) o[e.name] = e.value; } else o[e.name] = e.value.trim(); }); return o; };
   const fill = f => { const d = draft.get(f.dataset.form); Object.entries(d).forEach(([k, v]) => { [...f.elements].filter(e => e.name === k).forEach(e => { if (e.type === 'checkbox') e.checked = v; else if (e.type === 'radio') e.checked = e.value === v; else e.value = v; }); }); };
 
-  /* ---------- หน้าเปิดรับ ---------- */
-  const seatLine = s => !s ? 'รับรอบแรก 10 คน' : s.left > 0 ? `เหลือ ${s.left} จาก ${s.total} ที่` : 'เต็มแล้ว ลงชื่อรอได้';
-  const seatDots = s => `<span class="dots" aria-hidden="true">${Array.from({ length: s ? s.total : 10 }, (_, i) => `<i class="${s && i < s.total - s.left ? 'x' : ''}"></i>`).join('')}</span>`;
+  /* ---------- หน้าขายและฟอร์มสมัคร ---------- */
+  const TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const thDate = d => { const [y, m, x] = d.split('-').map(Number); return `${x} ${TH[m - 1]} ${y + 543}`; };
+  const baht = n => Number(n).toLocaleString('en-US') + ' บาท';
+  const SENT = 'academy-sent';
+  const sent = { get() { try { return JSON.parse(localStorage.getItem(SENT)); } catch (e) { return null; } }, set(v) { try { v ? localStorage.setItem(SENT, JSON.stringify(v)) : localStorage.removeItem(SENT); } catch (e) { /* ไม่เป็นไร */ } } };
+  const until = o => o.free_until ? `ถึง ${thDate(o.free_until)} หรือจนกว่าจะเต็ม` : 'จนกว่าจะเต็ม';
+
+  const PAIN = ['ภาพสวย แต่เหมือนร้านอื่น', 'เจนกี่ที สีก็ไม่ซ้ำเดิม', 'มีรูปสินค้า แต่ทำโฆษณาไม่เป็น', 'ถึงวันลง ค่อยคิดโพสต์'];
+  const TURN = [['สั่งแล้วรอลุ้น', 'บอก AI ได้ว่าอยากได้ภาพแบบไหน'], ['ไม่ชอบก็เจนใหม่', 'รู้ว่าพลาดตรงไหน แก้ทีละจุด'], ['สีและฟอนต์เปลี่ยนทุกโพสต์', 'ทุกโพสต์เป็นร้านเดียวกัน'], ['คิดโพสต์วันต่อวัน', 'มีแผนครบทั้งเดือน']];
+  const HAVE = [['l2', 'แบรนด์บุ๊ค', 'big'], ['l4', 'โพสต์พร้อมลง 3 ใบ', ''], ['l5', 'แผนโพสต์ทั้งเดือน', ''], ['cert', 'ใบประกาศ', '']];
+  const SHORT = ['ข้อมูลร้านครบ 1 ไฟล์', 'จุดขาย 1 ประโยค', 'ไฟล์สี ฟอนต์ และฉลาก', 'ภาพสินค้า 3 ภาพ', 'โพสต์พร้อมลง 3 ใบ', 'แผนโพสต์พร้อมแคปชัน', 'โพสต์แรกที่ตั้งเวลาแล้ว'];
+
   function home() {
-    const s = data.seats, mine = data.room && data.room.student, cta = mine ? ['learn', 'เข้าห้องเรียน'] : ['join', s && s.left < 1 ? 'ลงชื่อรอ' : 'ลงทะเบียนเรียนฟรี'];
+    const o = data.offer || {}, free = o.plan !== 'paid', st = data.room && data.room.student, cta = st ? ['learn', 'เข้าห้องเรียน'] : ['join', free ? 'สมัครเรียนฟรี' : 'สมัครเรียน'];
+    const price = o.full_price ? baht(o.full_price) : '';
     return `<section class="hero"><div class="wrap">
-      <div class="copy"><p class="kick">Codera Academy รอบแรก เรียนฟรี</p>
-        <h1><span>ทำภาพโพสต์เอง</span> <span>ให้คนจำ<em>ร้านคุณ</em>ได้</span></h1>
-        <p class="lead">เรียนทำแบรนด์และภาพโพสต์ด้วย AI <span>ทำตามทีละขั้น</span>กับสินค้าของคุณเอง <span>ไม่ต้องเคย</span>ทำกราฟิกมาก่อน</p>
-        <div class="row"><a class="btn green lg" href="#${cta[0]}">${cta[1]}</a><a class="btn ghost lg" href="#compare">ดูก่อนและหลัง</a></div>
-        <p class="seat">${seatDots(s)}<b>${seatLine(s)}</b></p></div></div>
+      <div class="copy"><h1><span>เรียนทำภาพ AI</span> <span>ให้เป็น<em>แบรนด์คุณ</em></span></h1>
+        ${free ? `<p class="deal"><b>เรียนฟรี</b><span>${until(o)}</span></p>` : `<p class="deal"><b>${price}</b><span>จ่ายครั้งเดียว</span></p>`}
+        <a class="btn green lg" href="#${cta[0]}">${cta[1]}</a>${free ? `<p class="seat"><span>รับ ${o.total || 10} คน</span><span>ราคาเต็ม ${price}</span></p>` : ''}</div></div>
       <div class="wall" role="img" aria-label="ภาพโพสต์ของกร้วม หาย กล้วยนอนแดด และ Twin Orange Juice">${WALL.map(c => `<div>${[...c, ...c].map(i => `<img src="${i}.jpg" alt="" width="520" height="650">`).join('')}</div>`).join('')}</div></section>
-    <section class="cmp" id="compare"><h2 class="vh">ภาพแรก เทียบกับหลังใช้เครื่องมือในคอร์ส</h2><div id="cmp">${compare()}</div>
-      <div class="wrap under"><div class="tabs" role="group" aria-label="เลือกแบรนด์">${BRANDS.map((x, i) => `<button data-brand="${i}" aria-pressed="${i === brand}"><img src="a-${x.k}.jpg" alt="" width="44" height="55">${x.n}</button>`).join('')}</div>
-      <p class="fine">งานตัวอย่างของทีม Codera ยังไม่ใช่ผลงานนักเรียน กล้วยนอนแดดและกร้วมเป็นแบรนด์สมมติ ภาพมี AI ช่วยสร้าง</p></div></section>
-    <section id="lessons"><div class="wrap"><div class="lh"><h2><span>เริ่มจากสินค้า 1 ชิ้น</span> <span>จบที่<em>โพสต์แรกของร้าน</em></span></h2><p class="sub">คิมทำแบรนด์กล้วยตากให้ดูทุกขั้น คุณทำตามกับสินค้าของตัวเอง</p></div>
+    <section class="cmp" id="compare"><div class="wrap"><h2>สินค้าเดิม <em>ภาพใหม่</em></h2><div id="cmp">${compare()}</div>
+      <div class="under"><div class="tabs" role="group" aria-label="เลือกแบรนด์">${BRANDS.map((x, i) => `<button data-brand="${i}" aria-pressed="${i === brand}"><img src="a-${x.k}.jpg" alt="" width="44" height="55">${x.n}</button>`).join('')}</div>
+      <p class="fine">ตัวอย่างโดยทีม Codera ภาพมี AI ช่วยสร้าง กล้วยนอนแดดและกร้วมเป็นแบรนด์สมมติ</p></div></div></section>
+    <section id="fit" class="fit"><div class="wrap"><h2>คอร์สนี้สำหรับร้านที่</h2><ul class="pain">${PAIN.map(t => `<li>${t}</li>`).join('')}</ul></div></section>
+    <section class="turn"><div class="wrap"><h2>เรียนจบแล้ว <em>เปลี่ยนแบบนี้</em></h2><div class="tb"><div class="th" aria-hidden="true"><span>ก่อนเรียน</span><span>หลังเรียน</span></div>${TURN.map(([a, b]) => `<div class="tr"><p><span class="vh">ก่อนเรียน </span>${a}</p><p><span class="vh">หลังเรียน </span>${b}</p></div>`).join('')}</div></div></section>
+    <section id="lessons"><div class="wrap"><div class="lh"><h2><span>ทำตามทีละขั้น</span> <span><em>ได้งานทุกบท</em></span></h2></div>
       <div class="steps"><div class="view" aria-hidden="true">${LESSONS.map((l, i) => `<img src="l${l.id}.jpg" alt="" class="${i ? '' : 'on'}" width="1120" height="840">`).join('')}</div>
-      <ol class="path">${LESSONS.map((l, i) => `<li data-i="${i}" class="${i ? '' : 'on'}"><img src="l${l.id}.jpg" alt="" width="1120" height="840" loading="lazy"><p class="n">${l.id === '0' ? 'ก่อนเริ่ม' : 'บทที่ ' + l.id}</p><h3>${l.t}</h3><dl><div><dt>คิมทำให้ดู</dt><dd>${l.kim}</dd></div><div><dt>คุณได้</dt><dd>${l.get}</dd></div></dl></li>`).join('')}</ol></div></div></section>
-    <section class="soft"><div class="wrap two"><div><h2>รอบแรกนี้ เราดูแล<em>ทีละคน</em></h2><p class="sub">รับ 10 คน เพราะอยากรู้ว่าแต่ละคนติดตรงไหน แล้วเอาไปแก้คอร์สให้ดีขึ้น</p>
-        <img class="trio" src="trio-fly.webp" alt="" loading="lazy"></div>
-      <div class="give"><div><h3>คุณได้</h3><ul><li>คลิปสอนและไฟล์ครบทุกบท ไม่มีค่าใช้จ่าย</li><li>ปรึกษาเรื่องร้านของคุณกับทีม Codera เป็นการส่วนตัว</li><li>ใบประกาศเมื่อเรียนจบ</li></ul></div>
-        <div><h3>เราขอ</h3><ul><li>ลองทำจริงกับร้านหรือสินค้าของคุณ</li><li>บอกตรง ๆ ว่าชอบไหม ทำตามได้ไหม</li><li>ให้ Codera นำรีวิวไปลงเพจได้</li></ul></div></div></div></section>
-    <section><div class="wrap two"><div><h2>ก่อนเรียน เตรียมแค่นี้</h2></div><ul class="need">
-      <li><b>คอมพิวเตอร์ที่มี Google Chrome</b>ดูคลิปบนมือถือได้ แต่ตอนทำต้องใช้คอม</li>
-      <li><b>บัญชี Google และบัญชี Claude</b>แบบฟรีเรียนได้ครบทุกบท ถ้าอยากให้ Claude ช่วยกดใน Chrome ต้องใช้แพ็กเสียเงินของ Claude</li>
-      <li><b>รูปสินค้าจริง 3 มุม</b>ถ่ายด้วยมือถือได้ ยังไม่มีสินค้าก็เริ่มจากไอเดียได้</li></ul></div></section>
-    <section class="soft"><div class="wrap two"><div><h2>คำถามที่น่าจะสงสัย</h2></div><div class="faq">
-      <details><summary>ฟรีจริงไหม มีค่าอะไรเพิ่มไหม</summary><p>ค่าเรียน ไฟล์ และการปรึกษารอบนี้ฟรี ไม่ต้องใส่บัตร ถ้าเลือกใช้ Claude แบบเสียเงินหรือยิงโฆษณา คุณจ่ายกับผู้ให้บริการนั้นเอง</p></details>
-      <details><summary>ถ้าไม่ชอบ ต้องรีวิวว่าดีไหม</summary><p>ไม่ต้องครับ เขียนตามจริงได้เลย จุดที่ไม่ชอบช่วยเรามากที่สุด</p></details>
-      <details><summary>ถ้าคนเต็มแล้ว</summary><p>ลงชื่อรอไว้ได้ ถ้ามีที่ว่างทีมจะติดต่อตามช่องทางที่คุณให้ไว้</p></details>
-      <details><summary>เรียนจบแล้วร้านจะขายดีขึ้นแน่ไหม</summary><p>เรารับประกันยอดขายไม่ได้ แต่คุณจะมีภาพ แผนโพสต์ และวิธีทำต่อเองทุกเดือน</p></details></div></div></section>
-    <section><div class="wrap"><div class="end"><h2>${s && s.left < 1 ? 'รอบนี้เต็มแล้ว ลงชื่อรอไว้ได้' : '<span>เอาสินค้าของคุณมา</span> <span>แล้วเริ่มทำด้วยกัน</span>'}</h2><a class="btn green lg" href="#${cta[0]}">${cta[1]}</a></div></div></section>`;
+      <ol class="path">${LESSONS.map((l, i) => `<li class="${i ? '' : 'on'}"><img src="l${l.id}.jpg" alt="" width="1120" height="840" loading="lazy"><p class="n">${no(l)}</p><h3>${l.t}</h3><p class="g">ได้ ${SHORT[i]}</p><p class="u">${l.use}</p></li>`).join('')}</ol></div></div></section>
+    <section id="get" class="soft"><div class="wrap"><h2>เรียนครบ <em>ได้ของชุดนี้</em></h2><div class="have">${HAVE.map(([i, a, c]) => `<figure class="${c}"><img src="${i}.jpg" alt="" width="1120" height="840" loading="lazy"><figcaption>${a}</figcaption></figure>`).join('')}
+      <div class="kit"><b>${LESSONS.reduce((n, l) => n + l.files.length + l.unlock.length, 0)}</b><p>ไฟล์เครื่องมือ ใช้ทำเดือนต่อไปได้เลย</p></div></div></div></section>
+    <section class="prep"><div class="wrap"><h2>ก่อนเรียน มีแค่ 3 อย่าง</h2><ul class="need"><li><b>สินค้า 1 ชิ้น</b>ยังไม่มีโลโก้ก็เริ่มได้</li><li><b>คอมที่มี Chrome</b>มือถือดูคลิปได้</li><li><b>บัญชี Google และ Claude</b>แบบฟรีเรียนได้ครบ</li></ul></div></section>
+    <section class="buy" id="price"><div class="wrap two"><div class="tag">${free ? `<h2>เรียนฟรี</h2><p class="big">${until(o)}</p><p class="full">ราคาเต็ม ${price}</p>` : `<h2>${price}</h2><p class="big">จ่ายครั้งเดียว</p>`}
+        <ul class="inc"><li>คลิปสอน 7 ช่วง</li><li>ไฟล์เครื่องมือทุกบท</li><li>ติดตรงไหน ถามทาง LINE</li></ul></div>
+      <div class="card" id="join">${form(o, free, st)}</div></div></section>
+    <section><div class="wrap two"><h2>ถามบ่อย</h2><div class="faq">
+      <details><summary>สมัครแล้วเริ่มเรียนยังไง</summary><p>ทีมติดต่อกลับเพื่อยืนยัน${free ? '' : 'และแจ้งวิธีชำระ'} แล้วคุณเข้าเรียนด้วย Google</p></details>
+      <details><summary>มีค่าอะไรเพิ่มไหม</summary><p>เรียนด้วย Claude และ Gemini แบบฟรีได้ ถ้าอยากให้ Claude ช่วยกดใน Chrome ต้องใช้แพ็กเสียเงินของ Claude</p></details>
+      <details><summary>ภาพจะเหมือน Codera ไหม</summary><p>ไม่เหมือน คุณใช้สี สินค้า และคำพูดของร้านตัวเอง</p></details>
+      <details><summary>มีสอนทำวิดีโอไหม</summary><p>ไม่มี คอร์สนี้สอนเฉพาะภาพ</p></details>
+      <details><summary>เรียนแล้วขายดีขึ้นแน่ไหม</summary><p>เรารับประกันยอดขายไม่ได้ แต่คุณจะทำภาพและแผนโพสต์เองได้</p></details></div></div></section>
+    ${st ? '' : `<div id="bar"><p>${free ? `<b>เรียนฟรี</b>${o.free_until ? 'ถึง ' + thDate(o.free_until) : 'จนกว่าจะเต็ม'}` : `<b>${price}</b>จ่ายครั้งเดียว`}</p><a class="btn green" href="#join">${free ? 'สมัคร' : 'สมัครเรียน'}</a></div>`}`;
   }
 
-  /* ---------- ลงทะเบียน ---------- */
-  const loginBox = why => `<div class="card narrow"><h1>เข้าสู่ระบบ</h1><p class="sub">${why}</p>
-    <button class="btn ink wide" data-act="google">เข้าด้วย Google</button>
-    <form data-form="mail" class="or"><p>หรือรับลิงก์ทางอีเมล</p>${field('mail-to', 'อีเมล', { type: 'email', ac: 'email' })}<button class="btn ghost wide">ส่งลิงก์เข้าเรียน</button></form><p class="msg" id="msg" role="status"></p></div>`;
-  function join() {
-    const st = data.room && data.room.student;
-    if (st) return status(st);
-    const steps = i => `<ol class="prog">${['เข้าสู่ระบบ', 'เล่าเรื่องร้าน', 'ยืนยันเงื่อนไข'].map((t, k) => `<li class="${k < i ? 'ok' : k === i ? 'now' : ''}">${t}</li>`).join('')}</ol>`;
-    if (!data.me) return `<section class="page"><div class="wrap">${steps(0)}${loginBox('ใช้เก็บที่นั่งและความคืบหน้าของคุณ เราไม่โพสต์อะไรแทนคุณ')}</div></section>`;
-    return `<section class="page"><div class="wrap">${steps(1)}<div class="card narrow"><h1>${data.seats && data.seats.left < 1 ? 'ลงชื่อรอ' : 'ลงทะเบียนเรียน'}</h1><p class="sub">${esc(data.me.email)} <button class="link" data-act="logout">เปลี่ยนบัญชี</button></p>
-      <form data-form="join">
+  /* ---------- ฟอร์มสมัคร ไม่ต้องล็อกอิน ทีมยืนยันก่อนจึงเข้าเรียนได้ ---------- */
+  function form(o, free, st) {
+    if (st) return statusBox(st);
+    const s = sent.get();
+    if (s) return `<div class="mid"><img class="bun2" src="bunny-fly.webp" alt=""><h2>ได้รับแล้ว ${esc(s.name)}</h2><p class="sub">ทีมจะติดต่อทาง ${esc(s.contact)} ยืนยันแล้วเข้าเรียนด้วย ${esc(s.email)}</p><a class="btn green wide" href="${LINE}" target="_blank" rel="noopener">ทัก LINE ให้ทีมเห็นเร็วขึ้น</a><button class="link" data-act="again">สมัครให้อีกคน</button></div>`;
+    if (o.open === false) return `<div class="mid"><h2>พักรับสมัครชั่วคราว</h2><p class="sub">ทักไว้ก่อนได้ ทีมจะแจ้งเมื่อเปิดอีกครั้ง</p><a class="btn ink" href="${LINE}" target="_blank" rel="noopener">ทัก LINE</a></div>`;
+    return `<h2>${free ? 'สมัครเรียนฟรี' : 'สมัครเรียน'}</h2><form data-form="join">
         ${field('name', 'ชื่อที่อยากให้เรียก', { ac: 'nickname', max: 60 })}
-        ${field('shop', 'ชื่อร้านหรือแบรนด์', { opt: 1, max: 80, hint: 'ยังไม่มีชื่อ เว้นไว้ได้' })}
-        ${field('sells', 'ขายอะไร', { max: 200, hint: 'เช่น กล้วยตากแยกซอง ขายในตลาดนัด' })}
-        ${field('contact', 'LINE ID หรือเบอร์โทร', { max: 80, hint: 'ใช้นัดปรึกษาและแจ้งเรื่องคอร์สนี้' })}
-        ${field('hope', 'เรียนจบแล้วอยากทำอะไรได้', { area: 2, max: 500 })}
-        ${radios('skill', 'เคยใช้ AI ทำภาพไหม', [['never', 'ยังไม่เคย'], ['some', 'เคยลอง'], ['often', 'ใช้อยู่แล้ว']], '')}
-        <div class="terms"><h2>เงื่อนไขก่อนเรียน</h2><ol>${TERMS.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ol>
-          ${checkbox('ok_review', '<b>ฉันอนุญาตให้ Codera นำรีวิวที่ฉันเขียนไปลงเพจและสื่อของ Codera</b> ตามเงื่อนไขข้างบน', true)}
-          ${checkbox('ok_terms', 'ฉันอ่านเงื่อนไขครบแล้ว และจะลองทำพร้อมตอบแบบสอบถามหลังเรียน', true)}
-          <details><summary>เราเก็บข้อมูลอะไร</summary><p>เก็บอีเมล ชื่อ ช่องทางติดต่อ ข้อมูลร้าน ความคืบหน้า และความเห็นของคุณ เพื่อจัดการเรียน นัดปรึกษา และปรับปรุงคอร์ส ผู้เห็นข้อมูลคือทีม Codera เท่านั้น ยกเว้นรีวิวที่คุณอนุญาตให้ลงเพจ ขอดู แก้ หรือลบข้อมูลได้ทาง LINE @codera.th ผู้ดูแลข้อมูลคือ บริษัท โคเดรา โซลูชันส์ จำกัด</p></details></div>
-        <button class="btn green lg wide">${data.seats && data.seats.left < 1 ? 'ลงชื่อรอ' : 'ยืนยันและจองที่'}</button><p class="msg" id="msg" role="status"></p>
-      </form></div></div></section>`;
+        ${field('contact', 'LINE ID หรือเบอร์โทร', { max: 80 })}
+        ${field('email', 'อีเมล Google', { type: 'email', ac: 'email', max: 200, hint: 'ใช้อีเมลนี้เข้าเรียน เช่น name@gmail.com' })}
+        ${field('sells', 'ขายอะไรอยู่ หรืออยากขายอะไร', { max: 200 })}
+        ${field('hope', 'อยากทำอะไรได้หลังเรียนจบ', { opt: 1, area: 2, max: 500 })}
+        <div class="hp" aria-hidden="true"><label for="website">เว้นว่างไว้</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <button class="btn green lg wide">${free ? 'ส่งใบสมัคร' : 'ส่งใบสมัคร แล้วรอทีมแจ้งวิธีชำระ'}</button><p class="msg" id="msg" role="status"></p>
+        <details class="pv"><summary>เราใช้ข้อมูลนี้ทำอะไร</summary><p>ใช้ติดต่อ ยืนยันสิทธิ์ และดูแลการเรียน เห็นเฉพาะทีม Codera ขอดู แก้ หรือลบได้ทาง LINE @codera.th ผู้ดูแลข้อมูลคือ บริษัท โคเดรา โซลูชันส์ จำกัด</p></details></form>`;
   }
-  function status(st) {
-    if (st.status === 'waitlist') return `<section class="page"><div class="wrap"><div class="card narrow mid"><h1>ลงชื่อรอแล้ว</h1><p class="sub">ถ้ามีที่ว่าง ทีมจะติดต่อทาง ${esc(st.contact)}</p><a class="btn ghost" href="#home">กลับหน้าแรก</a></div></div></section>`;
-    if (st.status === 'cancelled') return `<section class="page"><div class="wrap"><div class="card narrow mid"><h1>ที่นั่งนี้ถูกยกเลิกแล้ว</h1><p class="sub">ถ้าเข้าใจผิด ทัก LINE @codera.th ได้เลย</p><a class="btn ink" href="${LINE}" target="_blank" rel="noopener">ทัก LINE</a></div></div></section>`;
-    return `<section class="page"><div class="wrap"><div class="card narrow mid"><img class="bun2" src="bunny-fly.webp" alt=""><h1>จองที่แล้ว ${esc(st.name)}</h1><p class="sub">เริ่มจากเตรียมข้อมูลร้านได้เลย ทำไม่จบในวันเดียวก็กลับมาต่อได้</p><a class="btn green lg" href="#learn">เข้าห้องเรียน</a></div></div></section>`;
-  }
+  const loginBox = why => `<div class="card narrow mid"><h1>เข้าเรียน</h1><p class="sub">${why}</p><button class="btn ink wide" data-act="google">เข้าด้วย Google</button><p class="hint">ยังไม่ได้สมัคร <a href="#join">กรอกฟอร์มสมัคร</a></p><p class="msg" id="msg" role="status"></p></div>`;
+  const statusBox = st => st.status === 'confirmed' ? `<div class="mid"><img class="bun2" src="bunny-fly.webp" alt=""><h2>เข้าเรียนได้แล้ว ${esc(st.name)}</h2><a class="btn green lg" href="#learn">เข้าห้องเรียน</a></div>`
+    : st.status === 'cancelled' ? `<div class="mid"><h2>ใบสมัครนี้ถูกยกเลิกแล้ว</h2><p class="sub">ถ้าเข้าใจผิด ทัก LINE @codera.th ได้เลย</p><a class="btn ink" href="${LINE}" target="_blank" rel="noopener">ทัก LINE</a></div>`
+    : `<div class="mid"><img class="bun2" src="bunny-fly.webp" alt=""><h2>รอทีมยืนยัน</h2><p class="sub">ทีมจะติดต่อทาง ${esc(st.contact)} ยืนยันแล้วเปิดหน้านี้ใหม่ ห้องเรียนจะเปิดให้เอง</p><a class="btn green" href="${LINE}" target="_blank" rel="noopener">ทัก LINE</a></div>`;
+  const status = st => `<section class="page"><div class="wrap"><div class="card narrow">${statusBox(st)}</div></div></section>`;
 
   /* ---------- ห้องเรียน ---------- */
   const guard = () => {
-    if (!data.me) return `<section class="page"><div class="wrap">${loginBox('ใช้บัญชีเดียวกับตอนลงทะเบียน')}</div></section>`;
+    if (!data.me) return `<section class="page"><div class="wrap">${loginBox('สำหรับคนที่สมัครแล้ว ใช้อีเมล Google ที่กรอกไว้ตอนสมัคร')}</div></section>`;
     const st = data.room && data.room.student;
-    if (!st) return `<section class="page"><div class="wrap"><div class="card narrow mid"><h1>บัญชีนี้ยังไม่ได้ลงทะเบียน</h1><p class="sub">${esc(data.me.email)}</p><a class="btn green" href="#join">ลงทะเบียน</a></div></div></section>`;
+    if (!st) return `<section class="page"><div class="wrap"><div class="card narrow mid"><h1>ไม่พบการสมัครของอีเมลนี้</h1><p class="sub">${esc(data.me.email)}<br>ถ้าสมัครด้วยอีเมลอื่น ให้เข้าใหม่ด้วยอีเมลนั้น</p><div class="row c"><button class="btn ghost" data-act="google">ใช้บัญชีอื่น</button><a class="btn green" href="#join">สมัครเรียน</a></div></div></div></section>`;
     return st.status === 'confirmed' ? '' : status(st);
   };
   const video = id => /^[\w-]{11}$/.test(id || '') ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="คลิปสอน" allow="fullscreen; encrypted-media" allowfullscreen loading="lazy"></iframe></div>` : '';
@@ -173,9 +175,9 @@
   }
 
   /* ---------- หลังเรียน ---------- */
-  const showName = (d, st) => d.show === 'shop' ? (st.shop || st.name) : d.show === 'name' ? st.name : 'ผู้เรียนรอบแรก';
-  const cardHtml = (t, n) => `<blockquote class="quote"><p>${esc(t) || 'รีวิวของคุณจะขึ้นตรงนี้'}</p><footer>${esc(n)}<small>ได้เรียนฟรีในรอบทดลอง</small></footer></blockquote>`;
-  const SHARE = 'ภาพนี้เราทำเองกับคอร์สรอบแรกของ Codera Academy\nเริ่มจากสินค้าจริงของร้าน แล้วปรับทีละขั้น';
+  const showName = (d, st) => d.show === 'shop' ? (st.shop || st.name) : d.show === 'name' ? st.name : 'ผู้เรียน';
+  const cardHtml = (t, n, free) => `<blockquote class="quote"><p>${esc(t) || 'รีวิวของคุณจะขึ้นตรงนี้'}</p><footer>${esc(n)}${free === false ? '' : '<small>ได้เรียนฟรี</small>'}</footer></blockquote>`;
+  const SHARE = 'ภาพนี้เราทำเองกับคอร์สของ Codera Academy\nเริ่มจากสินค้าจริงของร้าน แล้วปรับทีละขั้น';
   function feedback() {
     const g = guard(); if (g) return g;
     const r = data.room, st = r.student, f = r.feedback;
@@ -188,17 +190,17 @@
         ${radios('fix', 'บทไหนควรแก้ก่อน', opt, '', 'lessons')}
         ${field('change', 'ถ้าแก้ได้เรื่องเดียว อยากให้แก้อะไร', { area: 3 })}
         ${field('made', 'ได้อะไรกลับไปใช้กับร้านแล้วบ้าง', { opt: 1, area: 2 })}
-        <div class="terms"><h2>รีวิวที่ให้ Codera ลงเพจ</h2><p class="hint">เราใช้เฉพาะข้อความในช่องนี้</p>
+        <div class="terms"><h2>เล่าให้คนที่กำลังลังเลฟัง</h2>
           ${field('review', 'เขียนด้วยคำของคุณเอง', { area: 3, max: 600, hint: 'ก่อนเรียนติดเรื่องอะไร ตอนนี้ทำอะไรได้ และใครน่าจะเหมาะกับคอร์สนี้' })}
           ${radios('show', 'ให้แสดงชื่อแบบไหน', [['shop', 'ชื่อร้าน'], ['name', 'ชื่อที่เรียก'], ['anon', 'ไม่แสดงชื่อ']], '')}
-          <p class="lbl">คนบนเพจจะเห็นแบบนี้</p><div id="pre">${cardHtml('', 'ผู้เรียนรอบแรก')}</div>
+          ${checkbox('review_ok', 'ให้ Codera นำข้อความนี้ไปลงเพจได้ <small>ไม่บังคับ</small>', false)}<p class="lbl">ถ้าลงเพจ คนจะเห็นแบบนี้</p><div id="pre">${cardHtml('', 'ผู้เรียน', st.plan === 'free')}</div>
           ${field('link', 'ลิงก์โพสต์หรือภาพที่ทำ', { opt: 1, type: 'url', max: 500 })}
           ${checkbox('photo_ok', 'ให้ Codera ใช้ภาพผลงานจากลิงก์นี้ลงเพจด้วย <small>ไม่บังคับ</small>', false)}</div>
         <button class="btn green lg wide">ส่งความเห็น</button><p class="msg" id="msg" role="status"></p></form></div></div></section>`;
     return `<section class="page"><div class="wrap after"><div class="thx"><img class="bun2" src="trio-fly.webp" alt=""><h1>ขอบคุณ ${esc(st.name)}</h1><p class="sub">เราจะอ่านทุกคำ แล้วเอาไปแก้คอร์สรอบถัดไป</p></div>
-      <div class="grid2"><div class="card"><h2>นัดปรึกษากับทีม Codera</h2>${r.consult ? `<p>ได้รับคำขอแล้ว ทีมจะติดต่อทาง ${esc(st.contact)}</p><p class="hint">เรื่องที่อยากคุย: ${esc(r.consult.topic)}</p>` : `<p class="hint">สำหรับนักเรียนรอบแรก คุยเรื่องร้านของคุณโดยตรง ไม่มีค่าใช้จ่าย</p><form data-form="con">${field('topic', 'อยากคุยเรื่องอะไร', { area: 3 })}${field('when', 'วันและเวลาที่สะดวก', { hint: 'เช่น วันธรรมดา หลังหกโมงเย็น' })}<button class="btn ink wide">ขอนัดปรึกษา</button></form>`}</div>
+      <div class="grid2"><div class="card"><h2>นัดปรึกษากับทีม Codera</h2>${r.consult ? `<p>ได้รับคำขอแล้ว ทีมจะติดต่อทาง ${esc(st.contact)}</p><p class="hint">เรื่องที่อยากคุย: ${esc(r.consult.topic)}</p>` : `<p class="hint">คุยเรื่องร้านของคุณโดยตรง ไม่มีค่าใช้จ่าย</p><form data-form="con">${field('topic', 'อยากคุยเรื่องอะไร', { area: 3 })}${field('when', 'วันและเวลาที่สะดวก', { hint: 'เช่น วันธรรมดา หลังหกโมงเย็น' })}<button class="btn ink wide">ขอนัดปรึกษา</button></form>`}</div>
         <div class="card"><h2>อวดงานที่ทำเอง</h2><p class="hint">ลงในเพจหรือหน้าของคุณได้เลย ถ้าอยากให้เราเห็น แปะลิงก์ส่งมาทาง LINE</p><pre class="cap">${SHARE}</pre><button class="btn ghost wide" data-act="copyshare">คัดลอกข้อความ</button><p class="hint">ภาพที่ทำหรือแก้ด้วย AI ต้องเปิด "เพิ่มป้าย AI" ก่อนโพสต์บน Facebook และ Instagram</p></div></div>
-      <div class="card"><h2>รีวิวของคุณ</h2>${cardHtml(f.review, showName(f, st))}${st.review_ok === false ? '<p>ถอนสิทธิ์ใช้รีวิวแล้ว ทีมจะไม่นำไปลงเพจ</p>' : '<button class="link" data-act="withdraw">ถอนสิทธิ์ใช้รีวิวนี้</button>'}</div></div></section>`;
+      <div class="card"><h2>รีวิวของคุณ</h2>${cardHtml(f.review, showName(f, st), st.plan === 'free')}${!st.review_ok ? '<p>เห็นเฉพาะทีม Codera ไม่นำไปลงเพจ</p>' : '<button class="link" data-act="withdraw">ถอนสิทธิ์ใช้รีวิวนี้</button>'}</div></div></section>`;
   }
 
   /* ---------- ทีม ---------- */
@@ -210,38 +212,40 @@
     const per = LESSONS.map(l => { const x = T.lessons.filter(v => v.lesson === l.id); return { l, n: x.length, c: { self: 0, stuck: 0, cannot: 0, ...x.reduce((a, v) => (a[v.follow] = (a[v.follow] || 0) + 1, a), {}) }, notes: x.filter(v => v.stuck) }; });
     const hard = per.filter(p => p.n > 1).sort((a, b) => (b.c.stuck + 2 * b.c.cannot) / b.n - (a.c.stuck + 2 * a.c.cannot) / a.n)[0];
     const hardN = hard ? hard.c.stuck + hard.c.cannot : 0;
-    const ST = { confirmed: 'ได้ที่แล้ว', waitlist: 'รอที่ว่าง', cancelled: 'ยกเลิก' };
-    return `<section class="page"><div class="wrap"><h1>${hardN ? `<span>แก้${no(hard.l)} ก่อน</span> <span>มีคนติด ${hardN} จาก ${hard.n} คน</span>` : 'ยังไม่มีคนติด'}</h1>${S.mode === 'demo' ? '<p class="sub">ข้อมูลจำลองทั้งหมด ยกเว้นสิ่งที่คุณเพิ่งกรอกในเครื่องนี้</p>' : ''}
-      <dl class="nums"><div><dt>ได้ที่แล้ว</dt><dd>${conf.length}<small> / 10</small></dd></div><div><dt>เรียนครบ</dt><dd>${conf.filter(s => +s.done === 7).length}<small> คน</small></dd></div><div><dt>ชอบ</dt><dd>${avg('like')}<small> / 5</small></dd></div><div><dt>ทำตามได้</dt><dd>${avg('follow')}<small> / 5</small></dd></div></dl>
+    const ST = { pending: 'รอยืนยัน', free: 'เรียนฟรี', paid: 'ชำระแล้ว', cancelled: 'ยกเลิก' }, wait = T.students.filter(s => s.status === 'pending'), c = data.offer || {};
+    return `<section class="page"><div class="wrap"><h1>${wait.length ? `มีคนสมัครรอยืนยัน ${wait.length} คน` : hardN ? `<span>แก้${no(hard.l)} ก่อน</span> <span>มีคนติด ${hardN} จาก ${hard.n} คน</span>` : 'ยังไม่มีคนติด'}</h1>${S.mode === 'demo' ? '<p class="sub">ข้อมูลจำลองทั้งหมด ยกเว้นสิ่งที่คุณเพิ่งกรอกในเครื่องนี้</p>' : ''}
+      <div class="card"><h2>รอยืนยัน</h2><p class="hint">คุยกับผู้สมัครก่อน แล้วกดปุ่มที่ตรงกับเขา หลังกดเขาจะเข้าเรียนด้วย Google ได้ทันที</p><div class="studs">${wait.map(s => `<div class="st w"><div><b>${esc(s.name)}</b><small>${esc(s.sells || s.shop)}</small></div><div><small>ติดต่อ</small>${esc(s.contact)}</div><div class="em"><small>อีเมล Google</small>${esc(s.email)} <button class="link" data-mail="${esc(s.id)}">แก้</button></div><div class="acts"><button class="btn green sm" data-ok="${esc(s.id)}" data-plan="free">ให้เรียนฟรี</button><button class="btn ghost sm" data-ok="${esc(s.id)}" data-plan="paid">ชำระแล้ว</button></div></div>`).join('') || '<p>ไม่มีคนรอ</p>'}</div></div>
+      <dl class="nums"><div><dt>เรียนฟรี</dt><dd>${conf.filter(s => s.plan === 'free').length}<small> / ${c.total || 10}</small></dd></div><div><dt>ชำระแล้ว</dt><dd>${conf.filter(s => s.plan === 'paid').length}<small> คน</small></dd></div><div><dt>เรียนครบ</dt><dd>${conf.filter(s => +s.done === 7).length}<small> คน</small></dd></div><div><dt>ชอบ</dt><dd>${avg('like')}<small> / 5</small></dd></div></dl>
       <div class="card"><h2>แต่ละบททำตามได้ไหม</h2><p class="key"><span class="self">ทำได้เอง</span><span class="stuck">มีจุดติด</span><span class="cannot">ทำไม่ได้</span></p>
         <div class="bars">${per.map(p => `<div class="br"><b>${no(p.l)}<small>${p.l.t}</small></b><div class="sb" role="img" aria-label="ทำได้เอง ${p.c.self} มีจุดติด ${p.c.stuck} ทำไม่ได้ ${p.c.cannot}">${['self', 'stuck', 'cannot'].filter(k => p.c[k]).map(k => `<i class="${k}" style="flex:${p.c[k]}">${p.c[k]}</i>`).join('') || '<em>ยังไม่มีคนตอบ</em>'}</div>${p.notes.length ? `<ul>${p.notes.map(n => `<li>${esc(n.stuck)} <small>${esc(n.name)}</small></li>`).join('')}</ul>` : ''}</div>`).join('')}</div></div>
       <div class="grid2"><div class="card"><h2>อยากให้แก้</h2><ul class="says">${T.feedback.map(f => `<li>${esc(f.change)}<small>${esc(f.name)} อยากให้แก้${no(LESSONS[+f.fix] || LESSONS[0])}</small></li>`).join('') || '<li>ยังไม่มีความเห็น</li>'}</ul></div>
         <div class="card"><h2>ขอนัดปรึกษา</h2><ul class="says">${T.consults.map(c => `<li>${esc(c.topic)}<small>${esc(c.name)} สะดวก ${esc(c.when)} ติดต่อ ${esc(c.contact)}</small></li>`).join('') || '<li>ยังไม่มีคนขอ</li>'}</ul></div></div>
-      <div class="card"><h2>รีวิวที่ลงเพจได้</h2><div class="revs">${T.feedback.filter(f => f.review_ok !== false).map((f, i) => `<div>${cardHtml(f.review, showName(f, f))}<p class="hint">${f.photo_ok ? 'ใช้ภาพผลงานได้' : 'ห้ามใช้ภาพผลงาน'}</p><button class="btn ghost sm" data-copyrev="${i}">คัดลอกไปทำโพสต์</button></div>`).join('') || '<p>ยังไม่มีรีวิว</p>'}</div></div>
-      <div class="card"><h2>รายชื่อผู้เรียน</h2><div class="studs">${T.students.map(s => `<div class="st"><div><b>${esc(s.name)}</b><small>${esc(s.sells || s.shop)}</small></div><div><small>ติดต่อ</small>${esc(s.contact)}</div><div><small>เรียนแล้ว</small>${+s.done || 0} จาก 7</div><div><label for="st-${esc(s.id)}"><small>สถานะ</small></label><select id="st-${esc(s.id)}" data-st="${esc(s.id)}">${Object.entries(ST).map(([k, t]) => `<option value="${k}" ${k === s.status ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`).join('')}</div></div></div></section>`;
+      <div class="card"><h2>รีวิวที่ลงเพจได้</h2><div class="revs">${T.feedback.filter(f => f.review_ok).map((f, i) => `<div>${cardHtml(f.review, showName(f, f), f.plan === 'free')}<p class="hint">${f.photo_ok ? 'ใช้ภาพผลงานได้' : 'ห้ามใช้ภาพผลงาน'}</p><button class="btn ghost sm" data-copyrev="${i}">คัดลอกไปทำโพสต์</button></div>`).join('') || '<p>ยังไม่มีรีวิว</p>'}</div></div>
+      <div class="card"><h2>รายชื่อผู้เรียน</h2><div class="studs">${T.students.map(s => `<div class="st"><div><b>${esc(s.name)}</b><small>${esc(s.sells || s.shop)}</small></div><div><small>ติดต่อ</small>${esc(s.contact)}</div><div><small>เรียนแล้ว</small>${+s.done || 0} จาก 7</div><div><label for="st-${esc(s.id)}"><small>สถานะ</small></label><select id="st-${esc(s.id)}" data-st="${esc(s.id)}">${Object.entries(ST).map(([k, t]) => `<option value="${k}" ${k === (s.status === 'confirmed' ? s.plan : s.status) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`).join('')}</div></div>
+      <div class="card"><h2>ราคาและวันปิดรับบนหน้าเว็บ</h2><form data-form="cfg" class="cfg">${field('full_price', 'ราคาเต็ม (บาท)', { type: 'number', val: c.full_price })}${field('total', 'จำนวนที่เรียนฟรี', { type: 'number', val: c.total })}${field('free_until', 'เรียนฟรีถึงวันที่', { type: 'date', val: c.free_until, opt: 1 })}<button class="btn ink">บันทึก</button></form></div></div></section>`;
   }
 
   /* ---------- วาดหน้า ---------- */
-  const VIEWS = { home, join, learn, feedback, team };
+  const VIEWS = { home, learn, feedback, team }, SPOT = ['compare', 'fit', 'lessons', 'get', 'price', 'join'];
   let seq = 0;
   async function render(keep) {
     const h = location.hash.slice(1), v = VIEWS[h] ? h : 'home', n = ++seq, changed = v !== view;
     try {
-      const [me, seats] = await Promise.all([S.me(), S.seats().catch(() => null)]);
+      const [me, offer] = await Promise.all([S.me(), S.offer().catch(() => null)]);
       const room = me ? await S.room() : null, t = v === 'team' ? await S.team().catch(() => null) : null;
       if (n !== seq) return;
-      data = { me, seats, room, team: t };
-    } catch (e) { if (n !== seq) return; data = { me: null, seats: null, room: null }; toast('โหลดข้อมูลไม่สำเร็จ ลองเปิดหน้านี้ใหม่'); }
+      data = { me, offer, room, team: t };
+    } catch (e) { if (n !== seq) return; data = { me: null, offer: null, room: null }; toast('โหลดข้อมูลไม่สำเร็จ ลองเปิดหน้านี้ใหม่'); }
     view = v; main.innerHTML = VIEWS[v](); watch();
     main.querySelectorAll('form[data-form]').forEach(fill); preview();
     document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === v));
-    const ac = $('#acct'); const joined = data.room && data.room.student; ac.textContent = joined ? 'ห้องเรียน' : 'เข้าสู่ระบบ'; $('#out').hidden = !data.me;
-    if (h === 'lessons' || h === 'compare') { const s = $('#' + h); if (s) s.scrollIntoView(); } else if (changed || !keep) window.scrollTo(0, 0);
-    if (S.demo) $('#full').textContent = S.demo.isFull() ? 'กลับเป็นยังไม่เต็ม' : 'ลองตอนคนเต็ม';
+    const ac = $('#acct'); const joined = data.room && data.room.student; ac.textContent = joined ? 'ห้องเรียน' : 'เข้าเรียน'; $('#nj').hidden = !!joined; $('#out').hidden = !data.me;
+    if (SPOT.includes(h)) $('#' + h).scrollIntoView(); else if (changed || !keep) window.scrollTo(0, 0);
+    if (S.demo) $('#full').textContent = S.demo.isFull() ? 'กลับเป็นช่วงฟรี' : 'ดูตอนปิดรับฟรี';
   }
-  function preview() { const f = $('form[data-form=fb]'); if (!f) return; const d = vals(f); $('#pre').innerHTML = cardHtml(d.review, showName(d, data.room.student)); }
+  function preview() { const f = $('form[data-form=fb]'); if (!f) return; const d = vals(f); $('#pre').innerHTML = cardHtml(d.review, showName(d, data.room.student), data.room.student.plan === 'free'); }
   const copy = async t => { try { await navigator.clipboard.writeText(t); toast('คัดลอกแล้ว'); } catch (e) { toast('คัดลอกไม่ได้ ลองเลือกข้อความเอง'); } };
-  const busy = async (b, fn) => { if (b) b.disabled = true; try { await fn(); } catch (e) { const m = $('#msg'), t = /limit|rate/i.test(e.message || '') ? 'ขอลิงก์ถี่เกินไป รอสักครู่แล้วลองใหม่' : 'ยังบันทึกไม่ได้ ลองอีกครั้ง หรือทัก LINE @codera.th'; if (m) m.textContent = t; toast(t); } finally { if (b) b.disabled = false; } };
+  const busy = async (b, fn) => { if (b) b.disabled = true; try { await fn(); } catch (e) { const m = $('#msg'), t = /full/.test(e.message || '') ? 'ที่เรียนฟรีเต็มแล้ว เพิ่มจำนวนที่ด้านล่างก่อน' : /busy/.test(e.message || '') ? 'มีคนสมัครพร้อมกันเยอะ รอสักครู่แล้วลองใหม่' : 'ยังบันทึกไม่ได้ ลองอีกครั้ง หรือทัก LINE @codera.th'; if (m) m.textContent = t; toast(t); } finally { if (b) b.disabled = false; } };
 
   document.addEventListener('input', e => { const f = e.target.closest('form[data-form]'); if (f) { draft.set(f.dataset.form, vals(f)); if (f.dataset.form === 'fb') preview(); } });
   document.addEventListener('submit', e => {
@@ -250,9 +254,9 @@
     const blank = [...f.elements].find(x => x.required && x.type !== 'checkbox' && x.type !== 'radio' && !x.value.trim());
     if (blank) { blank.focus(); toast('ช่องนี้ยังว่างอยู่'); return; }
     busy(b, async () => {
-      if (k === 'mail') { const r = await S.login('mail', d['mail-to']); if (r === 'sent') $('#msg').textContent = 'ส่งลิงก์ไปที่อีเมลแล้ว เปิดลิงก์ในเบราว์เซอร์นี้'; else render(); return; }
-      if (k === 'join') await S.join(d);
-      else if (k === 'fb') await S.sendFeedback(d);
+      if (k === 'join') { await S.join(d); sent.set({ name: d.name, contact: d.contact, email: d.email }); draft.del(k); await render(true); $('#join').scrollIntoView(); return; }
+      if (k === 'cfg') { await S.saveOffer({ full_price: +d.full_price, total: +d.total, free_until: d.free_until || null }); draft.del(k); await render(true); toast('หน้าเว็บเปลี่ยนตามแล้ว'); return; }
+      if (k === 'fb') await S.sendFeedback(d);
       else if (k === 'con') await S.askConsult(d);
       else if (f.dataset.kind === 'ans') { await S.saveLesson(open, { answer: d.answer }); draft.del(k); await render(true); toast('เปิดไฟล์ผู้ช่วยให้แล้ว'); return; }
       else if (f.dataset.kind === 'fol') { const first = !(data.room.progress[open] || {}).follow; await S.saveLesson(open, { follow: d.follow, stuck: d.stuck }); draft.del(k); if (first && open === '6') return go('feedback'); if (first) open = String(+open + 1); return render(!first); }
@@ -265,13 +269,17 @@
     if (b.dataset.brand) { brand = +b.dataset.brand; $('#cmp').innerHTML = compare(); document.querySelectorAll('[data-brand]').forEach((x, i) => x.setAttribute('aria-pressed', i === brand)); }
     else if (b.dataset.les) { open = b.dataset.les; render(); }
     else if (b.dataset.file) busy(b, async () => { try { await S.file(b.dataset.file); toast('เริ่มดาวน์โหลดแล้ว'); } catch (x) { toast('ยังโหลดไฟล์ไม่ได้ ลองกดอีกครั้ง'); } });
+    else if (b.dataset.ok) busy(b, async () => { await S.setStatus(b.dataset.ok, b.dataset.plan); await render(true); toast('ยืนยันแล้ว เขาเข้าเรียนได้เลย'); });
+    else if (b.dataset.mail) { const x = data.team.students.find(v => v.id === b.dataset.mail); b.parentNode.innerHTML = `<label for="em-${esc(x.id)}"><small>อีเมล Google</small></label><input id="em-${esc(x.id)}" type="email" value="${esc(x.email)}"><button class="link" data-mailok="${esc(x.id)}">บันทึก</button>`; }
+    else if (b.dataset.mailok) busy(b, async () => { await S.setEmail(b.dataset.mailok, b.parentNode.querySelector('input').value.trim()); await render(true); toast('แก้อีเมลแล้ว'); });
+    else if (a === 'again') { sent.set(null); render(true).then(() => $('#join').scrollIntoView()); }
     else if (a === 'google') busy(b, async () => { if (await S.login('google') === 'in') await render(); });
     else if (a === 'logout') busy(b, async () => { await S.logout(); go('home'); });
     else if (a === 'copyshare') copy(SHARE);
     else if (a === 'withdraw') { if (b.dataset.sure) busy(b, async () => { await S.withdrawReview(); await render(true); }); else { b.dataset.sure = 1; b.textContent = 'กดอีกครั้งเพื่อยืนยันการถอนสิทธิ์'; } }
-    else if (b.dataset.copyrev) { const f = data.team.feedback.filter(x => x.review_ok !== false)[+b.dataset.copyrev]; copy(`ทำภาพโพสต์รีวิวจากข้อความนี้ ห้ามแก้คำรีวิว\n"${f.review}"\nชื่อที่แสดง: ${showName(f, f)}\nกำกับว่า: ได้เรียนฟรีในรอบทดลอง\nภาพผลงาน: ${f.photo_ok ? 'ใช้ได้ ' + (f.link || '') : 'ห้ามใช้'}`); }
+    else if (b.dataset.copyrev) { const f = data.team.feedback.filter(x => x.review_ok)[+b.dataset.copyrev]; copy(`ทำภาพโพสต์รีวิวจากข้อความนี้ ห้ามแก้คำรีวิว\n"${f.review}"\nชื่อที่แสดง: ${showName(f, f)}\n${f.plan === 'free' ? 'กำกับว่า: ได้เรียนฟรี' : 'ผู้เรียนที่จ่ายเงินเอง'}\nภาพผลงาน: ${f.photo_ok ? 'ใช้ได้ ' + (f.link || '') : 'ห้ามใช้'}`); }
     else if (a === 'full') { S.demo.toggleFull(); render(true); }
-    else if (a === 'reset') { S.demo.reset(); open = null; try { Object.keys(sessionStorage).filter(k => k.startsWith(DK)).forEach(k => sessionStorage.removeItem(k)); } catch (x) { /* ไม่เป็นไร */ } go('home'); toast('ล้างข้อมูลตัวอย่างแล้ว'); }
+    else if (a === 'reset') { S.demo.reset(); sent.set(null); open = null; try { Object.keys(sessionStorage).filter(k => k.startsWith(DK)).forEach(k => sessionStorage.removeItem(k)); } catch (x) { /* ไม่เป็นไร */ } go('home'); toast('ล้างข้อมูลตัวอย่างแล้ว'); }
   });
   window.addEventListener('hashchange', () => render());
   if (S.demo) $('#demo').hidden = false;
