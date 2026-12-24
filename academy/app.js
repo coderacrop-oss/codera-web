@@ -5,37 +5,37 @@
 
   /* บทเรียน ชื่อ ผลที่ได้ และคำถามก่อนรับไฟล์ */
   const LESSONS = [
-    { id: '0', t: 'เตรียมข้อมูลร้าน', get: 'ข้อมูลร้านครบ 10 ช่อง และรูปสินค้า 3 มุม',
-      clip: ['ตอบข้อมูลร้านทีละช่อง', 'ให้ Claude แนะนำสินค้าสองรอบ แล้วเทียบกัน'],
-      todo: ['ให้ Claude เขียนแนะนำสินค้า โดยบอกแค่ชื่อ', 'ตอบข้อมูลร้าน 10 ช่อง แล้วสั่งเรื่องเดิมอีกครั้ง', 'วางสองคำตอบข้างกัน'],
-      ask: 'ข้อมูลข้อไหนทำให้คำตอบรอบสองเป็นร้านคุณมากขึ้น เพราะอะไร', files: ['setup-session.md'], unlock: ['unlock-0.md'] },
-    { id: '1', t: 'ดูให้ออกว่าภาพสวยเพราะอะไร', get: 'สไตล์ภาพของร้าน 1 แบบ',
-      clip: ['ดูแสง สี และของในภาพทีละจุด', 'คัดภาพที่ชอบ แล้วเลือกสไตล์พร้อมเหตุผล'],
-      todo: ['คัดภาพที่ชอบให้เหลือ 15 ภาพ', 'เขียนเหตุผลภาพละไม่เกิน 2 ข้อ', 'ให้ Claude สรุป แล้วบอกข้อที่ไม่ใช่'],
-      ask: 'สไตล์ที่เลือกมาจากภาพไหน และอะไรที่ชอบดูแต่ไม่เอามาใช้กับร้าน', files: ['look-and-fix.md'], unlock: ['unlock-1.md'] },
-    { id: '2', t: 'ทำแบรนด์บุ๊ค', get: 'สี ฟอนต์ น้ำเสียง และจุดเด่นของร้าน',
-      clip: ['เปลี่ยนสีทีละหน้าที่ แล้วดูผลบนโพสต์', 'ปรับภาพเดิมทีละเรื่องจนใช้ได้'],
+    { id: '0', t: 'เตรียมเครื่องและข้อมูลสินค้า', kim: 'ต่อ Claude กับ Google Drive แล้วตอบข้อมูลกล้วยตากทีละข้อ', get: 'เครื่องพร้อมใช้ ข้อมูลร้าน 10 ช่อง และรูปสินค้า 3 มุม',
+      clip: ['ต่อ Claude กับ Google Drive และเตรียม Chrome', 'ตอบข้อมูลกล้วยตาก แล้วเทียบคำตอบของ Claude ก่อนและหลัง'],
+      todo: ['ให้ Claude พาเตรียมเครื่องด้วยไฟล์ในบทนี้', 'ตอบข้อมูลร้าน 10 ช่อง ข้อไหนไม่รู้ให้เขียนว่ายังไม่รู้', 'ถ่ายสินค้าจริง หน้าตรง มุมเฉียง และใกล้จนเห็นผิว'],
+      ask: 'ข้อมูลข้อไหนทำให้ Claude ตอบเรื่องร้านคุณได้ตรงขึ้น เพราะอะไร', files: ['setup-session.md'], unlock: ['unlock-0.md'] },
+    { id: '1', t: 'หาจุดที่ต่าง และสไตล์ที่ใช่', kim: 'ดูกล้วยตาก 12 รายการ แล้วพบว่ายังไม่มีใครทำให้เห็นความหนึบ', get: 'จุดขาย 1 ประโยค และสไตล์ภาพของร้าน 1 แบบ',
+      clip: ['ดูคู่แข่ง จดคำที่ทุกคนพูดซ้ำ แล้วหาช่องว่าง', 'แกะภาพที่ชอบ เก็บวิธีคิดมาใช้ โดยไม่ลอกหน้าตา'],
+      todo: ['ดูสินค้าแบบเดียวกัน 5 ราย และของที่ลูกค้าใช้แทน 2 อย่าง', 'เติมประโยค ลูกค้าอยากได้อะไร เราทำได้เพราะอะไร', 'คัดภาพที่ชอบ 15 ภาพ เขียนเหตุผลภาพละไม่เกิน 2 ข้อ'],
+      ask: 'ถ้าใส่ชื่อคู่แข่งแทนชื่อร้านคุณ ประโยคนี้ยังใช้ได้ไหม เพราะอะไร', files: ['new-brand.md', 'look-and-fix.md'], unlock: ['unlock-1.md'] },
+    { id: '2', t: 'ทำแบรนด์บุ๊คและฉลาก', kim: 'เลือกสี ตัวอักษร และตัวการ์ตูน แล้วเอาไปทำซองจริงทั้งหน้าและหลัง', get: 'สไลด์แบรนด์บุ๊ค ไฟล์สีและฟอนต์ และฉลากถ้ายังไม่มี',
+      clip: ['เปลี่ยนสีทีละจุด แล้วดูผลบนโพสต์', 'ทำสไลด์แบรนด์บุ๊คและฉลากหน้าหลัง เว้นช่องที่ยังไม่มีข้อมูล'],
       todo: ['บอกสีหลัก และสีนั้นมาจากอะไรในร้าน', 'ลอง 2 ชุดสี กับ 2 ฟอนต์', 'เลือกจุดเด่น 1 อย่างที่จะเห็นทุกโพสต์'],
-      ask: 'ถ้าปิดโลโก้ อะไร 2 อย่างที่ยังบอกว่าเป็นร้านคุณ', files: ['improve-step-by-step.md'], unlock: ['unlock-2.md', 'brand-book.md'] },
-    { id: '3', t: 'คิดภาพ แล้วสั่ง AI ทำ', get: 'ภาพสินค้า 3 ภาพ',
-      clip: ['คิดภาพทีละช่องจนครบ 10 ช่อง', 'แก้ภาพที่ยังไม่ผ่าน โดยแก้ครั้งละช่อง'],
-      todo: ['เขียนลูกค้า 1 คนเป็นเหตุการณ์จริง', 'เติม 10 ช่อง แล้วทำภาพใน Gemini พร้อมแนบรูปสินค้า', 'แก้รอบละ 1 ช่อง และเก็บทุกฉบับ'],
-      ask: 'ภาพแรกกับภาพสุดท้ายต่างกันที่ช่องไหน', files: [], unlock: ['unlock-3.md'] },
-    { id: '4', t: 'วางตัวหนังสือให้อ่านออก', get: 'โพสต์พร้อมลง 3 ภาพ',
-      clip: ['พาดหัวเดียวกัน วาง 3 แบบ', 'แก้แบบที่อ่านยากด้วยขนาด ตำแหน่ง และสี'],
-      todo: ['ร่างในกระดาษ 2 แบบ', 'ย่อภาพให้เท่าในมือถือ แล้วเทียบกัน', 'ทำให้ครบ 3 ภาพ'],
+      ask: 'ถ้าปิดโลโก้ อะไร 2 อย่างที่ยังบอกว่าเป็นร้านคุณ', files: ['label.md'], unlock: ['unlock-2.md', 'brand-book.md'] },
+    { id: '3', t: 'ทำภาพแรก แล้วแก้ทีละเรื่อง', kim: 'แก้ภาพ 8 รอบให้ดูทุกคำสั่ง รอบไหนแย่ลงก็ย้อนกลับ', get: 'ภาพสินค้า 3 ภาพ และวิธีสั่งแก้ที่ใช้ซ้ำได้',
+      clip: ['คิดภาพ 10 ช่อง แล้วทำใน Gemini พร้อมแนบรูปสินค้า', 'แก้ 8 รอบ ตั้งแต่กล้วยการ์ตูนจนเห็นกล้วยออกจากซอง'],
+      todo: ['ดู 8 ภาพตัวอย่าง ลองทายก่อนว่าควรแก้อะไร', 'เติม 10 ช่อง แล้วทำภาพแรกของร้านคุณ', 'แก้รอบละ 1 เรื่อง และเก็บทุกฉบับ'],
+      ask: 'ภาพแรกกับภาพสุดท้ายต่างกันตรงไหน และรอบไหนที่คุณย้อนกลับ', files: ['improve-step-by-step.md', 'improve-steps.jpg'], unlock: ['unlock-3.md'] },
+    { id: '4', t: 'วางตัวหนังสือ ให้ไม่ซ้ำกัน', kim: 'ทำสินค้าเดียวเป็น 7 โพสต์ แต่ละใบเล่าคนละเรื่อง', get: 'โพสต์พร้อมลง 3 ใบ ที่หน้าตาไม่ซ้ำกัน',
+      clip: ['พาดหัวเดียวกัน วาง 3 แบบ แล้วแก้แบบที่อ่านยาก', 'เปลี่ยนมุมเล่าของกล้วยตาก ให้ 7 โพสต์ไม่ซ้ำ'],
+      todo: ['ร่างในกระดาษ 2 แบบ', 'ย่อภาพให้เท่าในมือถือ แล้วเทียบกัน', 'ทำให้ครบ 3 ใบ ใช้การวางคนละแบบ'],
       ask: 'ตาไปที่ไหนก่อน ที่สอง และที่สาม แล้วคำไหนบอกว่าคุยกับใคร', files: [], unlock: ['unlock-4.md'] },
-    { id: '5', t: 'วางแผนโพสต์ทั้งเดือน', get: 'แผน 30 วัน พร้อมแคปชันและคำชวน',
-      clip: ['วางแผนทั้งเดือนจากสินค้าตัวเดียว', 'แก้คำชวนที่ Meta อาจลดการมองเห็น'],
-      todo: ['คิดเอง 3 โพสต์ก่อนใช้ AI', 'ให้ Claude หาโพสต์ที่ซ้ำกัน', 'ตรวจพาดหัว คำชวน และช่องทางติดต่อทุกโพสต์'],
-      ask: 'หยิบโพสต์ที่ชอบ 1 อัน เปลี่ยนคำตอบข้อไหนจะได้โพสต์ใหม่ที่ยังเป็นร้านคุณ', files: [], unlock: ['unlock-5.md', 'product-plan.md'] },
-    { id: '6', t: 'ให้ Claude เตรียมโพสต์', get: 'โพสต์สัปดาห์แรกที่ตั้งเวลาแล้ว',
-      clip: ['ให้ Claude กรอกโพสต์ แล้วเราตรวจก่อนอนุมัติ', 'เปิดป้าย AI ก่อนตั้งเวลา'],
-      todo: ['ตรวจเพจ IG และ LINE ว่าพร้อมไหม', 'ลองกรอก 1 โพสต์ แล้วตรวจก่อนอนุมัติ', 'ทักร้านจากอีกเครื่อง ดูว่ามีคนตอบ'],
-      ask: 'Claude ต้องหยุดรอคุณตรงไหน และก่อนอนุมัติต้องตรวจอะไร', files: ['page-check.md'], unlock: ['unlock-6.md', 'finish-course.md'] }
+    { id: '5', t: 'วางแผนทั้งเดือนในคอนโซล', kim: 'วาง 24 โพสต์ใน 8 สัปดาห์ เริ่มจากโพสต์เปิดตัว 6 ใบ', get: 'แผนรายโพสต์พร้อมแคปชัน และคอนโซลของร้านคุณ',
+      clip: ['แนบสินค้ากับแบรนด์บุ๊ค ให้ Claude วางแผนและใส่ในคอนโซล', 'แก้แคปชัน คำชวน และช่องทางติดต่อให้ชัด'],
+      todo: ['คิดเอง 3 โพสต์ก่อนใช้ AI', 'บอกจำนวนโพสต์ต่อเดือนที่ทำไหวจริง', 'ตรวจพาดหัว คำชวน และช่องทางติดต่อทุกโพสต์'],
+      ask: 'หยิบโพสต์ที่ชอบ 1 อัน เปลี่ยนคำตอบข้อไหนจะได้โพสต์ใหม่ที่ยังเป็นร้านคุณ', files: [], unlock: ['unlock-5.md', 'product-plan.md', 'work-console.html'] },
+    { id: '6', t: 'เปิดเพจ ลงโพสต์แรก และรวมงาน', kim: 'ตรวจเพจ IG และ LINE ให้พร้อม ตั้งเวลาโพสต์ แล้วเปิด Codera Wrap', get: 'โพสต์แรกที่ตั้งเวลาแล้ว งานครบใน Drive และใบประกาศ',
+      clip: ['ให้ Claude กรอกแคปชัน เราใส่ภาพเอง เปิดป้าย AI แล้วค่อยอนุมัติ', 'รวมงานเข้า Drive รับใบประกาศ และดู Codera Wrap'],
+      todo: ['ตรวจเพจ IG และ LINE ว่าพร้อมไหม', 'ลองกรอก 1 โพสต์ เปิดป้าย AI แล้วตรวจก่อนอนุมัติ', 'ทักร้านจากอีกเครื่อง ดูว่ามีคนตอบ'],
+      ask: 'Claude ต้องหยุดรอคุณตรงไหน และก่อนอนุมัติต้องตรวจอะไร', files: ['page-check.md'], unlock: ['unlock-6.md', 'finish-course.md', 'thank-you.html'] }
   ];
   const FILE = {
-    'setup-session.md': 'เตรียมเครื่องก่อนเรียน', 'look-and-fix.md': 'ภาพนี้ไม่ชอบเพราะอะไร', 'improve-step-by-step.md': 'ปรับภาพทีละขั้น',
+    'setup-session.md': 'เตรียมเครื่องก่อนเรียน', 'new-brand.md': 'เริ่มแบรนด์ใหม่จากสินค้า', 'label.md': 'ทำฉลากหน้าและหลัง', 'improve-steps.jpg': 'ภาพตัวอย่างการแก้ 8 รอบ', 'work-console.html': 'คอนโซลทำงานของร้าน', 'thank-you.html': 'สไลด์ขอบคุณและใบประกาศ', 'look-and-fix.md': 'ภาพนี้ไม่ชอบเพราะอะไร', 'improve-step-by-step.md': 'ปรับภาพทีละขั้น',
     'brand-book.md': 'ทำสไลด์แบรนด์บุ๊ค', 'product-plan.md': 'แผนโพสต์ทั้งเดือน', 'page-check.md': 'ตรวจหน้าร้านออนไลน์', 'finish-course.md': 'รวมงานและใบประกาศ'
   };
   const fileName = f => FILE[f] || 'ผู้ช่วยของ' + (f === 'unlock-0.md' ? 'ช่วงเตรียมร้าน' : 'บทที่ ' + f[7]);
@@ -49,7 +49,21 @@
     ['ไฟล์ใช้กับร้านของคุณ', 'ใช้ทำงานให้ร้านตัวเองได้เต็มที่ ขอไม่นำไฟล์และคลิปไปขายหรือแจกต่อ']
   ];
 
+  /* แบรนด์ที่ใช้เทียบก่อนและหลัง */
+  const WALL = [['k1', 'h4', 'p1', 'k2', 'h2'], ['h3', 'p5', 'k3', 't1', 'k4'], ['p3', 'k5', 'h6', 'p7', 'h1']];
+  const BRANDS = [
+    { n: 'กล้วยนอนแดด', k: 'banana', c: '#0a5bff', b: 'น่ารัก แต่ไม่รู้ว่าขายกล้วยตาก', a: 'เห็นซอง เห็นจำนวน เห็นราคา' },
+    { n: 'กร้วม', k: 'krum', c: '#c4170c', b: 'น่ากิน แต่เป็นของร้านไหนก็ได้', a: 'ปิดราคาก็ยังรู้ว่าเป็นกร้วม' },
+    { n: 'หาย', k: 'haai', c: '#0b57c4', b: 'มีแค่ขวดเปล่า ยังไม่มีชื่อ', a: 'อ่านชื่อแล้วรู้ว่าขวดนี้ทำอะไร' }
+  ];
+  let brand = 0;
+  const compare = () => { const x = BRANDS[brand]; return `<div class="duel" style="--c:${x.c}"><figure class="b"><figcaption><b>ภาพแรก</b><span>${x.b}</span></figcaption><img src="b-${x.k}.jpg" width="900" height="1125" alt="ภาพแรกของ${x.n}"></figure>
+      <figure class="a"><img src="a-${x.k}.jpg" width="900" height="1125" alt="ภาพของ${x.n}หลังใช้เครื่องมือในคอร์ส"><figcaption><b>หลังใช้เครื่องมือ</b><span>${x.a}</span></figcaption></figure></div>`; };
+
   let view = '', data = {}, open = null;
+  let seen = null;
+  const watch = () => { if (seen) seen.disconnect(); const L = [...document.querySelectorAll('.path li')]; if (!L.length || !('IntersectionObserver' in window)) return;
+    seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const n = +e.target.dataset.i; L.forEach((x, i) => x.classList.toggle('on', i === n)); document.querySelectorAll('.view img').forEach((x, i) => x.classList.toggle('on', i === n)); }), { rootMargin: '-45% 0px -54% 0px' }); L.forEach(x => seen.observe(x)); };
   const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
   const field = (id, label, o = {}) => `<div class="fld"><label for="${id}">${label}${o.opt ? ' <small>ไม่บังคับ</small>' : ''}</label>${o.hint ? `<p class="hint" id="${id}-h">${o.hint}</p>` : ''}${o.area
@@ -74,16 +88,15 @@
       <div class="copy"><p class="kick">Codera Academy รอบแรก เรียนฟรี</p>
         <h1><span>ทำภาพโพสต์เอง</span> <span>ให้คนจำ<em>ร้านคุณ</em>ได้</span></h1>
         <p class="lead">เรียนทำแบรนด์และภาพโพสต์ด้วย AI <span>ทำตามทีละขั้น</span>กับสินค้าของคุณเอง <span>ไม่ต้องเคย</span>ทำกราฟิกมาก่อน</p>
-        <div class="row"><a class="btn green lg" href="#${cta[0]}">${cta[1]}</a><a class="btn ghost lg" href="#lessons">ดูบทเรียน</a></div>
-        <p class="seat">${seatDots(s)}<b>${seatLine(s)}</b></p></div>
-      <div class="fan" role="img" aria-label="ภาพโพสต์สามภาพของแบรนด์ตัวอย่าง กล้วยนอนแดด"><img src="p5.jpg" alt=""><img src="p3.jpg" alt=""><img src="p1.jpg" alt=""><img class="bun" src="bunny-fly.webp" alt=""></div>
-    </div></section>
-    <section class="soft"><div class="wrap"><h2><span>ภาพแรกยังไม่ดีก็ได้</span> <span>เราสอนวิธี<em>แก้</em></span></h2>
-      <p class="sub">ทั้งหมดนี้เป็นแบรนด์เดียวกัน แก้ทีละเรื่องจนเห็นสินค้าและรู้ราคา</p>
-      <div class="steps">${[['s1', 'ภาพแรก', 'สีสวย แต่กล้วยยังไม่เหมือนของที่ขาย'], ['s4', 'ใส่คนและเวลา', 'คนทำงานเห็นแล้วรู้ว่าพูดกับเขา'], ['s8', 'ใส่สินค้าจริง', 'เห็นซอง เห็นกล้วย เห็นราคา']].map(([i, t, d]) => `<figure><img src="${i}.jpg" alt="${t}" loading="lazy"><figcaption><b>${t}</b>${d}</figcaption></figure>`).join('')}</div>
-      <p class="fine">กล้วยนอนแดดเป็นแบรนด์สมมติที่ใช้สอน ภาพทำด้วย AI</p></div></section>
-    <section id="lessons"><div class="wrap two"><div class="stick"><h2>7 ช่วง จบแล้วมี<em>แผนโพสต์ทั้งเดือน</em></h2><p class="sub">ดูคลิป ลองทำกับร้านตัวเอง แล้วรับไฟล์ผู้ช่วยของบทนั้น</p></div>
-      <ol class="path">${LESSONS.map(l => `<li><span class="n">${l.id === '0' ? 'เริ่ม' : l.id}</span><div><h3>${l.t}</h3><p>ได้ ${l.get}</p></div></li>`).join('')}</ol></div></section>
+        <div class="row"><a class="btn green lg" href="#${cta[0]}">${cta[1]}</a><a class="btn ghost lg" href="#compare">ดูก่อนและหลัง</a></div>
+        <p class="seat">${seatDots(s)}<b>${seatLine(s)}</b></p></div></div>
+      <div class="wall" role="img" aria-label="ภาพโพสต์ของกร้วม หาย กล้วยนอนแดด และ Twin Orange Juice">${WALL.map(c => `<div>${[...c, ...c].map(i => `<img src="${i}.jpg" alt="" width="520" height="650">`).join('')}</div>`).join('')}</div></section>
+    <section class="cmp" id="compare"><h2 class="vh">ภาพแรก เทียบกับหลังใช้เครื่องมือในคอร์ส</h2><div id="cmp">${compare()}</div>
+      <div class="wrap under"><div class="tabs" role="group" aria-label="เลือกแบรนด์">${BRANDS.map((x, i) => `<button data-brand="${i}" aria-pressed="${i === brand}"><img src="a-${x.k}.jpg" alt="" width="44" height="55">${x.n}</button>`).join('')}</div>
+      <p class="fine">งานตัวอย่างของทีม Codera ยังไม่ใช่ผลงานนักเรียน กล้วยนอนแดดและกร้วมเป็นแบรนด์สมมติ ภาพมี AI ช่วยสร้าง</p></div></section>
+    <section id="lessons"><div class="wrap"><div class="lh"><h2><span>เริ่มจากสินค้า 1 ชิ้น</span> <span>จบที่<em>โพสต์แรกของร้าน</em></span></h2><p class="sub">คิมทำแบรนด์กล้วยตากให้ดูทุกขั้น คุณทำตามกับสินค้าของตัวเอง</p></div>
+      <div class="steps"><div class="view" aria-hidden="true">${LESSONS.map((l, i) => `<img src="l${l.id}.jpg" alt="" class="${i ? '' : 'on'}" width="1120" height="840">`).join('')}</div>
+      <ol class="path">${LESSONS.map((l, i) => `<li data-i="${i}" class="${i ? '' : 'on'}"><img src="l${l.id}.jpg" alt="" width="1120" height="840" loading="lazy"><p class="n">${l.id === '0' ? 'ก่อนเริ่ม' : 'บทที่ ' + l.id}</p><h3>${l.t}</h3><dl><div><dt>คิมทำให้ดู</dt><dd>${l.kim}</dd></div><div><dt>คุณได้</dt><dd>${l.get}</dd></div></dl></li>`).join('')}</ol></div></div></section>
     <section class="soft"><div class="wrap two"><div><h2>รอบแรกนี้ เราดูแล<em>ทีละคน</em></h2><p class="sub">รับ 10 คน เพราะอยากรู้ว่าแต่ละคนติดตรงไหน แล้วเอาไปแก้คอร์สให้ดีขึ้น</p>
         <img class="trio" src="trio-fly.webp" alt="" loading="lazy"></div>
       <div class="give"><div><h3>คุณได้</h3><ul><li>คลิปสอนและไฟล์ครบทุกบท ไม่มีค่าใช้จ่าย</li><li>ปรึกษาเรื่องร้านของคุณกับทีม Codera เป็นการส่วนตัว</li><li>ใบประกาศเมื่อเรียนจบ</li></ul></div>
@@ -149,7 +162,7 @@
         <div class="lst">${LESSONS.map(x => `<button data-les="${x.id}" class="${x.id === l.id ? 'now' : ''} ${P[x.id] && P[x.id].follow ? 'ok' : ''}" ${x.id === l.id ? 'aria-current="true"' : ''}><i></i><span><small>${no(x)}</small>${x.t}</span></button>`).join('')}</div>
         <a class="btn ${done === 7 ? 'green' : 'ghost'} wide" href="#feedback">${r.feedback ? 'ดูความเห็นที่ส่งแล้ว' : 'ให้ความเห็นหลังเรียน'}</a></nav>
       <div class="les"><p class="kick">${no(l)}</p><h1>${l.t}</h1><p class="sub">จบบทนี้ได้ ${l.get}</p>
-        ${vid || `<div class="vid soon"><img src="p${+l.id + 1}.jpg" alt=""><div><b>คลิปบทนี้กำลังถ่าย</b><ul>${l.clip.map(c => `<li>${c}</li>`).join('')}</ul></div></div>`}
+        ${vid || `<div class="vid soon"><img src="l${l.id}.jpg" alt=""><div><b>คลิปบทนี้กำลังถ่าย</b><ul>${l.clip.map(c => `<li>${c}</li>`).join('')}</ul></div></div>`}
         <h2>ลองทำกับร้านคุณ</h2><ol class="todo">${l.todo.map(t => `<li>${t}</li>`).join('')}</ol>
         ${l.files.length ? `<h2>ไฟล์ที่ใช้ในบทนี้</h2><ul class="files">${files(l.files)}</ul>` : ''}
         <h2>เล่าสั้น ๆ แล้วรับไฟล์ผู้ช่วย</h2>
@@ -219,11 +232,11 @@
       if (n !== seq) return;
       data = { me, seats, room, team: t };
     } catch (e) { if (n !== seq) return; data = { me: null, seats: null, room: null }; toast('โหลดข้อมูลไม่สำเร็จ ลองเปิดหน้านี้ใหม่'); }
-    view = v; main.innerHTML = VIEWS[v]();
+    view = v; main.innerHTML = VIEWS[v](); watch();
     main.querySelectorAll('form[data-form]').forEach(fill); preview();
     document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === v));
     const ac = $('#acct'); const joined = data.room && data.room.student; ac.textContent = joined ? 'ห้องเรียน' : 'เข้าสู่ระบบ'; $('#out').hidden = !data.me;
-    if (h === 'lessons') { const s = $('#lessons'); if (s) s.scrollIntoView(); } else if (changed || !keep) window.scrollTo(0, 0);
+    if (h === 'lessons' || h === 'compare') { const s = $('#' + h); if (s) s.scrollIntoView(); } else if (changed || !keep) window.scrollTo(0, 0);
     if (S.demo) $('#full').textContent = S.demo.isFull() ? 'กลับเป็นยังไม่เต็ม' : 'ลองตอนคนเต็ม';
   }
   function preview() { const f = $('form[data-form=fb]'); if (!f) return; const d = vals(f); $('#pre').innerHTML = cardHtml(d.review, showName(d, data.room.student)); }
@@ -249,7 +262,8 @@
   document.addEventListener('change', e => { const i = e.target.dataset.st; if (i) busy(null, async () => { await S.setStatus(i, e.target.value); await render(true); toast('เปลี่ยนสถานะแล้ว'); }).then(() => 0); });
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
-    if (b.dataset.les) { open = b.dataset.les; render(); }
+    if (b.dataset.brand) { brand = +b.dataset.brand; $('#cmp').innerHTML = compare(); document.querySelectorAll('[data-brand]').forEach((x, i) => x.setAttribute('aria-pressed', i === brand)); }
+    else if (b.dataset.les) { open = b.dataset.les; render(); }
     else if (b.dataset.file) busy(b, async () => { try { await S.file(b.dataset.file); toast('เริ่มดาวน์โหลดแล้ว'); } catch (x) { toast('ยังโหลดไฟล์ไม่ได้ ลองกดอีกครั้ง'); } });
     else if (a === 'google') busy(b, async () => { if (await S.login('google') === 'in') await render(); });
     else if (a === 'logout') busy(b, async () => { await S.logout(); go('home'); });

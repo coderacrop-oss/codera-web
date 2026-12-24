@@ -68,11 +68,11 @@ create table if not exists public.academy_files(
 );
 insert into public.academy_files(name, lesson, need_answer) values
   ('setup-session.md','0',false),('unlock-0.md','0',true),
-  ('look-and-fix.md','1',false),('unlock-1.md','1',true),
-  ('improve-step-by-step.md','2',false),('unlock-2.md','2',true),('brand-book.md','2',true),
-  ('unlock-3.md','3',true),('unlock-4.md','4',true),
-  ('unlock-5.md','5',true),('product-plan.md','5',true),
-  ('page-check.md','6',false),('unlock-6.md','6',true),('finish-course.md','6',true)
+  ('new-brand.md','1',false),('look-and-fix.md','1',false),('unlock-1.md','1',true),
+  ('label.md','2',false),('unlock-2.md','2',true),('brand-book.md','2',true),
+  ('improve-step-by-step.md','3',false),('improve-steps.jpg','3',false),('unlock-3.md','3',true),('unlock-4.md','4',true),
+  ('unlock-5.md','5',true),('product-plan.md','5',true),('work-console.html','5',true),
+  ('page-check.md','6',false),('unlock-6.md','6',true),('finish-course.md','6',true),('thank-you.html','6',true)
 on conflict (name) do nothing;
 
 -- เปิด RLS โดยไม่มี policy: อ่านเขียนได้ผ่านฟังก์ชันด้านล่างเท่านั้น
