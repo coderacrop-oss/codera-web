@@ -48,7 +48,12 @@
     { n: 'กร้วม', k: 'krum', c: '#c4170c', b: 'เป็นของร้านไหนก็ได้', a: 'เห็นแล้วรู้ว่าเป็นกร้วม' },
     { n: 'หาย', k: 'haai', c: '#0b57c4', b: 'มีแค่ขวดเปล่า', a: 'รู้ทันทีว่าใช้ทำอะไร' }
   ];
-  let brand = 0;
+  /* กองภาพจอแรกบนมือถือ: ภาพ กับสีพื้นที่ทำให้ภาพเด่น */
+  const DECK = [['k1', '#ffc629', 'กร้วม'], ['p1', '#ff7a14', 'กล้วยนอนแดด'], ['h3', '#a3d3fc', 'หาย'], ['p5', '#0a5bff', 'กล้วยนอนแดด'], ['k5', '#ffd9c2', 'กร้วม']];
+  let brand = 0, top = 0, cut = 50, held = 0;
+  const deal = d => { const e = $('.deck'); if (!e) return; top = (top + d + DECK.length) % DECK.length; e.style.setProperty('--d', DECK[top][1]);
+    [...e.children].forEach((c, i) => { c.dataset.p = (i - top + DECK.length) % DECK.length; }); };
+  setInterval(() => { if (!document.hidden && Date.now() > held && !matchMedia('(prefers-reduced-motion:reduce)').matches) deal(1); }, 2600);
   const compare = () => { const x = BRANDS[brand]; return `<div class="duel" style="--c:${x.c}"><figure class="b"><figcaption><b>ก่อน</b><span>${x.b}</span></figcaption><img src="b-${x.k}.jpg" width="900" height="1125" alt="ภาพแรกของ${x.n}"></figure>
       <figure class="a"><img src="a-${x.k}.jpg" width="900" height="1125" alt="ภาพของ${x.n}หลังใช้เครื่องมือในคอร์ส"><figcaption><b>หลัง</b><span>${x.a}</span></figcaption></figure></div>`; };
 
@@ -59,11 +64,15 @@
     const L = [...document.querySelectorAll('.path li')], bar = $('#bar'), form = $('#join'), hero = $('.hero');
     if (bar) bar.classList.toggle('on', !!hero && hero.getBoundingClientRect().bottom < 0 && form.getBoundingClientRect().top > innerHeight);
     if (!L.length) return;
+    if (matchMedia('(max-width:860px)').matches) {
+      const w = L[0].parentNode, n = w.scrollLeft + w.clientWidth > w.scrollWidth - 8 ? L.length - 1 : Math.round(w.scrollLeft / (L[1].offsetLeft - L[0].offsetLeft));
+      document.querySelectorAll('[data-hop]').forEach((x, i) => x.toggleAttribute('aria-current', i === n)); return;
+    }
     const box = $('.view').getBoundingClientRect(), mid = box.height ? box.top + box.height / 2 : innerHeight / 2;
     const far = L.map(x => { const r = x.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid); }), n = far.indexOf(Math.min(...far));
     [L, [...document.querySelectorAll('.view img')]].forEach(g => g.forEach((x, i) => x.classList.toggle('on', i === n)));
   }); };
-  window.addEventListener('scroll', watch, { passive: true }); window.addEventListener('resize', watch);
+  document.addEventListener('scroll', watch, { passive: true, capture: true }); window.addEventListener('resize', watch);
   const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
   const field = (id, label, o = {}) => `<div class="fld"><label for="${id}">${label}${o.opt ? ' <small>ไม่บังคับ</small>' : ''}</label>${o.hint ? `<p class="hint" id="${id}-h">${o.hint}</p>` : ''}${o.area
@@ -99,15 +108,18 @@
       <div class="copy"><h1><span>เรียนทำภาพ AI</span> <span>ให้เป็น<em>แบรนด์คุณ</em></span></h1>
         ${free ? `<p class="deal"><b>เรียนฟรี</b><span>${until(o)}</span></p>` : `<p class="deal"><b>${price}</b><span>จ่ายครั้งเดียว</span></p>`}
         <a class="btn green lg" href="#${cta[0]}">${cta[1]}</a>${free ? `<p class="seat"><span>รับ ${o.total || 10} คน</span><span>ราคาเต็ม ${price}</span></p>` : ''}</div></div>
+      <button class="deck" type="button" data-act="deal" style="--d:${DECK[top][1]}" aria-label="ดูภาพถัดไป">${DECK.map(([i, , n], k) => `<img src="${i}.jpg" alt="ภาพโพสต์ของ${n}" data-p="${(k - top + DECK.length) % DECK.length}" width="520" height="650">`).join('')}</button>
       <div class="wall" role="img" aria-label="ภาพโพสต์ของกร้วม หาย กล้วยนอนแดด และ Twin Orange Juice">${WALL.map(c => `<div>${[...c, ...c].map(i => `<img src="${i}.jpg" alt="" width="520" height="650">`).join('')}</div>`).join('')}</div></section>
     <section class="cmp" id="compare"><div class="wrap"><h2>สินค้าเดิม <em>ภาพใหม่</em></h2><div id="cmp">${compare()}</div>
+      <div class="slide" id="slide" style="--x:${cut}%"><img id="s-a" src="a-${BRANDS[brand].k}.jpg" alt="ภาพหลังแก้" width="900" height="1125"><img id="s-b" src="b-${BRANDS[brand].k}.jpg" alt="ภาพก่อนแก้" width="900" height="1125"><span class="l">ก่อน</span><span class="r">หลัง</span><i></i><input type="range" min="4" max="96" value="${cut}" aria-label="เลื่อนเทียบภาพก่อนและหลัง"></div>
       <div class="under"><div class="tabs" role="group" aria-label="เลือกแบรนด์">${BRANDS.map((x, i) => `<button data-brand="${i}" aria-pressed="${i === brand}"><img src="a-${x.k}.jpg" alt="" width="44" height="55">${x.n}</button>`).join('')}</div>
       <p class="fine">ตัวอย่างโดยทีม Codera ภาพมี AI ช่วยสร้าง กล้วยนอนแดดและกร้วมเป็นแบรนด์สมมติ</p></div></div></section>
     <section id="fit" class="fit"><div class="wrap"><h2>คอร์สนี้สำหรับร้านที่</h2><ul class="pain">${PAIN.map(t => `<li>${t}</li>`).join('')}</ul></div></section>
     <section class="turn"><div class="wrap"><h2>เรียนจบแล้ว <em>เปลี่ยนแบบนี้</em></h2><div class="tb"><div class="th" aria-hidden="true"><span>ก่อนเรียน</span><span>หลังเรียน</span></div>${TURN.map(([a, b]) => `<div class="tr"><p><span class="vh">ก่อนเรียน </span>${a}</p><p><span class="vh">หลังเรียน </span>${b}</p></div>`).join('')}</div></div></section>
     <section id="lessons"><div class="wrap"><div class="lh"><h2><span>ทำตามทีละขั้น</span> <span><em>ได้งานทุกบท</em></span></h2></div>
       <div class="steps"><div class="view" aria-hidden="true">${LESSONS.map((l, i) => `<img src="l${l.id}.jpg" alt="" class="${i ? '' : 'on'}" width="1120" height="840">`).join('')}</div>
-      <ol class="path">${LESSONS.map((l, i) => `<li class="${i ? '' : 'on'}"><img src="l${l.id}.jpg" alt="" width="1120" height="840" loading="lazy"><p class="n">${no(l)}</p><h3>${l.t}</h3><p class="g">ได้ ${SHORT[i]}</p><p class="u">${l.use}</p></li>`).join('')}</ol></div></div></section>
+      <div class="hop" role="group" aria-label="เลือกบท">${LESSONS.map((l, i) => `<button type="button" data-hop="${i}" aria-label="${no(l)}" ${i ? '' : 'aria-current="true"'}>${i || 'เริ่ม'}</button>`).join('')}</div>
+      <ol class="path" tabindex="-1">${LESSONS.map((l, i) => `<li class="${i ? '' : 'on'}"><img src="l${l.id}.jpg" alt="" width="1120" height="840" loading="lazy"><p class="n">${no(l)}</p><h3>${l.t}</h3><p class="g">ได้ ${SHORT[i]}</p><p class="u">${l.use}</p></li>`).join('')}</ol></div></div></section>
     <section id="get" class="soft"><div class="wrap"><h2>เรียนครบ <em>ได้ของชุดนี้</em></h2><div class="have">${HAVE.map(([i, a, c]) => `<figure class="${c}"><img src="${i}.jpg" alt="" width="1120" height="840" loading="lazy"><figcaption>${a}</figcaption></figure>`).join('')}
       <div class="kit"><b>${LESSONS.reduce((n, l) => n + l.files.length + l.unlock.length, 0)}</b><p>ไฟล์เครื่องมือ ใช้ทำเดือนต่อไปได้เลย</p></div></div></div></section>
     <section class="prep"><div class="wrap"><h2>ก่อนเรียน มีแค่ 3 อย่าง</h2><ul class="need"><li><b>สินค้า 1 ชิ้น</b>ยังไม่มีโลโก้ก็เริ่มได้</li><li><b>คอมที่มี Chrome</b>มือถือดูคลิปได้</li><li><b>บัญชี Google และ Claude</b>แบบฟรีเรียนได้ครบ</li></ul></div></section>
@@ -247,6 +259,10 @@
   const copy = async t => { try { await navigator.clipboard.writeText(t); toast('คัดลอกแล้ว'); } catch (e) { toast('คัดลอกไม่ได้ ลองเลือกข้อความเอง'); } };
   const busy = async (b, fn) => { if (b) b.disabled = true; try { await fn(); } catch (e) { const m = $('#msg'), t = /full/.test(e.message || '') ? 'ที่เรียนฟรีเต็มแล้ว เพิ่มจำนวนที่ด้านล่างก่อน' : /busy/.test(e.message || '') ? 'มีคนสมัครพร้อมกันเยอะ รอสักครู่แล้วลองใหม่' : 'ยังบันทึกไม่ได้ ลองอีกครั้ง หรือทัก LINE @codera.th'; if (m) m.textContent = t; toast(t); } finally { if (b) b.disabled = false; } };
 
+  document.addEventListener('input', e => { const z = e.target.closest('.slide'); if (z) { cut = +e.target.value; z.style.setProperty('--x', cut + '%'); } });
+  let sx = null;
+  document.addEventListener('touchstart', e => { sx = e.target.closest('.deck') ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', e => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 30) { held = Date.now() + 6000; deal(d < 0 ? 1 : -1); } }, { passive: true });
   document.addEventListener('input', e => { const f = e.target.closest('form[data-form]'); if (f) { draft.set(f.dataset.form, vals(f)); if (f.dataset.form === 'fb') preview(); } });
   document.addEventListener('submit', e => {
     const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
@@ -266,7 +282,9 @@
   document.addEventListener('change', e => { const i = e.target.dataset.st; if (i) busy(null, async () => { await S.setStatus(i, e.target.value); await render(true); toast('เปลี่ยนสถานะแล้ว'); }).then(() => 0); });
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
-    if (b.dataset.brand) { brand = +b.dataset.brand; $('#cmp').innerHTML = compare(); document.querySelectorAll('[data-brand]').forEach((x, i) => x.setAttribute('aria-pressed', i === brand)); }
+    if (b.dataset.brand) { brand = +b.dataset.brand; $('#cmp').innerHTML = compare(); $('#s-a').src = `a-${BRANDS[brand].k}.jpg`; $('#s-b').src = `b-${BRANDS[brand].k}.jpg`; document.querySelectorAll('[data-brand]').forEach((x, i) => x.setAttribute('aria-pressed', i === brand)); }
+    else if (b.dataset.hop) { const w = $('.path'), k = w.children; w.scrollTo({ left: k[+b.dataset.hop].offsetLeft - k[0].offsetLeft, behavior: 'smooth' }); }
+    else if (a === 'deal') { held = Date.now() + 6000; deal(1); }
     else if (b.dataset.les) { open = b.dataset.les; render(); }
     else if (b.dataset.file) busy(b, async () => { try { await S.file(b.dataset.file); toast('เริ่มดาวน์โหลดแล้ว'); } catch (x) { toast('ยังโหลดไฟล์ไม่ได้ ลองกดอีกครั้ง'); } });
     else if (b.dataset.ok) busy(b, async () => { await S.setStatus(b.dataset.ok, b.dataset.plan); await render(true); toast('ยืนยันแล้ว เขาเข้าเรียนได้เลย'); });
