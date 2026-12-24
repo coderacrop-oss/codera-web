@@ -128,3 +128,8 @@ section{padding-block:52px}#demo .wrap{flex-wrap:nowrap;gap:14px;padding-block:0
 @media(max-width:600px){#gal{width:100vw;height:100dvh;border-radius:0}.sw p{font-size:17px;padding:10px 14px 14px}.swt button{flex-basis:58%}.kit span{font-size:17px}.gt figcaption{font-size:18px}}
 .have .it{display:flex;flex-direction:column;justify-content:flex-start}.have .it span{width:100%;margin-top:auto}.have .kit,.have .kit span{color:#fff}
 @media(max-width:1000px){.have .big{order:-2}.sw{order:-1}}
+
+/* Codera Wrap หลังเรียนจบ */
+.wcard{display:block;width:100%;border:0;border-radius:20px;background:#d12a72;color:#fff;padding:18px 20px;margin:14px 0;text-align:left;font:400 17px/1.4 Anuphan,sans-serif;cursor:pointer}.wcard b{display:block;font:500 21px/1.35 Kanit,sans-serif}.thx .wcard{max-width:420px;margin-inline:auto}
+.wr .gt figure{justify-content:center;padding:28px;gap:12px}.wr .gt p{margin:0;font-size:20px}.wr .gt h3{margin:0;font:500 30px/1.35 Kanit,sans-serif;color:inherit;overflow-wrap:anywhere}.wr .gt h3.xl{font-size:46px;line-height:1.25}.wr .big{font:500 min(56vw,300px)/.9 Kanit,sans-serif}.wr .btn{align-self:flex-start;margin-top:14px}
+.st small.wy{color:#3f6608;font-weight:600}.st small.wn{color:#a81f59;font-weight:600}.nums .wl{margin:4px 0 0;font-size:16px}

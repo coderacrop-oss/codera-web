@@ -104,13 +104,13 @@
   const TURN = [['สั่งแล้วรอลุ้น', 'บอก AI ได้ว่าอยากได้ภาพแบบไหน'], ['ไม่ชอบก็เจนใหม่', 'รู้ว่าพลาดตรงไหน แก้ทีละจุด'], ['สีและฟอนต์เปลี่ยนทุกโพสต์', 'ทุกโพสต์เป็นร้านเดียวกัน'], ['คิดโพสต์วันต่อวัน', 'มีแผนครบทั้งเดือน']];
   const HAVE = [['l2', 'แบรนด์บุ๊ค', 'big', 'book'], ['six', '6 โพสต์เปิดเพจ', '', 'six'], ['l5', 'แผนทั้งเดือน', '', 'plan'], ['cert', 'ใบประกาศ', '', 'cert']];
   /* ของข้างในแต่ละการ์ด: ภาพ กับคำอธิบายสั้น */
-  const SETCAP = ['ภาพแรกทำให้อยากปัด', 'ซองคาบรอยต่อ ชวนปัดต่อ', 'หนึ่งภาพ พูดเรื่องเดียว', 'เล่าให้เห็นตอนที่ได้กิน', 'ตอบคนที่กลัวกินไม่หมด', 'ภาพสุดท้ายบอกวิธีสั่ง'];
+  const SETCAP = ['ภาพแรกทำให้อยากปัด', 'เห็นเนื้อกล้วยใกล้ ๆ', 'ซองอยู่ในรถจริง ลายรับแสงไฟ', 'เล่าให้เห็นตอนที่ได้กิน', 'ตอบคนที่กลัวกินไม่หมด', 'ภาพสุดท้ายบอกวิธีสั่ง'];
   const GAL = {
     book: ['แบรนด์บุ๊ค', [['gb1', 'ตัวละครและภาพของแบรนด์'], ['gb2', 'ชื่อแบรนด์'], ['gb3', 'สีที่ใช้ได้'], ['gb4', 'หน้าตาสินค้า'], ['gb5', 'ฉลากด้านหลัง']]],
     six: ['6 โพสต์เปิดเพจ', [['six1', '1 แนะนำตัว'], ['six2', '2 เรื่องที่ลูกค้าเจอ'], ['six3', '3 สินค้าหลัก'], ['set1', '4 ตอบเรื่องที่ลังเล', 'set'], ['six5', '5 ให้เห็นของจริง'], ['six6', '6 ราคาและวิธีซื้อ']]],
     set: ['โพสต์ชุด ปัดดู 6 ภาพ', SETCAP.map((t, i) => ['set' + (i + 1), t])],
     plan: ['แผนโพสต์ทั้งเดือน', [['gp1', 'เปิดมาเห็นว่าเหลืองานอะไร'], ['gp2', 'แผนรายสัปดาห์'], ['gp3', 'เปิดแต่ละโพสต์ มีภาพและแคปชัน']]],
-    cert: ['ใบประกาศ และสรุปผลงาน', [['gc1', 'ใบประกาศชื่อคุณ'], ['gw1', 'จำนวนโพสต์ที่คุณวาง'], ['gw2', 'ภาพแรกเทียบกับตอนนี้'], ['gw3', 'แบรนด์คุณเป็นสายไหน'], ['gw4', 'แชร์ลงสตอรีได้']]]
+    cert: ['ใบประกาศ', [['gc1', 'ใบประกาศชื่อคุณ']]]
   };
   const gal = (k, n = 0) => {
     const d = $('#gal'), files = k === 'files', [t, L] = files ? ['ไฟล์เครื่องมือที่ได้', []] : GAL[k];
@@ -119,7 +119,26 @@
       : `<div class="gt" tabindex="0" role="group" aria-label="${t} ปัดดูได้">${L.map(([i, c, s]) => `<figure><img src="${i}.jpg" alt="${c}"><figcaption>${c}${s ? ` <button data-gal="${s}">ดูทั้งชุด 6 ภาพ</button>` : ''}</figcaption></figure>`).join('')}</div>
         <div class="gn"><button data-gstep="-1" aria-label="ภาพก่อนหน้า">ก่อนหน้า</button><span aria-live="polite"></span><button data-gstep="1" aria-label="ภาพถัดไป">ถัดไป</button></div>`);
     if (!d.open) { d.showModal(); document.documentElement.style.overflow = 'hidden'; }
-    const w = $('.gt', d); if (w) { w.scrollLeft = n * w.clientWidth; w.onscroll = gpos; gpos(); }
+    start(n);
+  };
+  const start = n => { const w = $('#gal .gt'); if (w) { w.scrollLeft = n * w.clientWidth; w.onscroll = gpos; gpos(); }
+  };
+  /* Codera Wrap: เปิดได้หลังเรียนครบ 7 ช่วง ใช้ข้อมูลที่ผู้เรียนกรอกเอง */
+  const finished = r => LESSONS.every(l => ((r.progress || {})[l.id] || {}).follow);
+  const wrapCard = r => finished(r) ? `<button type="button" class="wcard" data-act="wrap"><span><b>${esc(r.student.name)} เรียนจบแล้ว</b>เปิดดู Codera Wrap ของคุณ</span></button>` : '';
+  const wrap = () => {
+    const r = data.room; if (!r || !finished(r)) return;
+    const st = r.student, P = r.progress, hard = LESSONS.filter(l => P[l.id].follow !== 'self'), say = (P['1'].answer || '').trim(), cutTo = (t, n) => t.length > n ? t.slice(0, n) + '…' : t;
+    const S5 = [
+      ['#9bd137', '#14200a', `<p>${esc(st.name)}</p><b class="big">7</b><h3>ช่วง คุณเรียนครบแล้ว</h3>`],
+      ['#a3d3fc', '#141414', `<p>คุณเริ่มจากสินค้าชิ้นนี้</p><h3 class="xl">${esc(cutTo(st.sells || st.shop || 'สินค้าของคุณ', 60))}</h3>`],
+      ['#d12a72', '#fff', `<p>ตอนบทที่ 1 คุณเขียนไว้ว่า</p><h3>${esc(cutTo(say, 150))}</h3>`],
+      ['#e0a6b5', '#141414', hard.length ? `<b class="big">${hard.length}</b><h3>บทที่คุณติด แต่คุณก็ไปต่อจนจบ</h3><p>${hard.map(no).join(', ')}</p>` : '<h3 class="xl">คุณทำได้เองทุกบท</h3>'],
+      ['#141414', '#fff', '<p>โพสต์ต่อไป</p><h3 class="xl">คุณทำเองได้แล้ว</h3><button class="btn green" data-act="copyshare">คัดลอกข้อความไปอวด</button>']];
+    const d = $('#gal'); d.className = 'wr'; d.innerHTML = `<div class="gh"><h2>Codera Wrap</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="gt" tabindex="0" role="group" aria-label="Codera Wrap ปัดดูได้">${S5.map(([b, c, h]) => `<figure style="background:${b};color:${c}">${h}</figure>`).join('')}</div>
+      <div class="gn"><button data-gstep="-1" aria-label="หน้าก่อนหน้า">ก่อนหน้า</button><span aria-live="polite"></span><button data-gstep="1" aria-label="หน้าถัดไป">ถัดไป</button></div>`;
+    if (!d.open) { d.showModal(); document.documentElement.style.overflow = 'hidden'; } start(0);
+    S.openWrap().catch(() => 0);
   };
   const gpos = () => { const w = $('#gal .gt'); if (!w) return; const n = Math.round(w.scrollLeft / w.clientWidth), m = w.children.length, b = document.querySelectorAll('#gal [data-gstep]');
     $('#gal .gn span').textContent = `${n + 1} จาก ${m}`; b[0].disabled = !n; b[1].disabled = n === m - 1; };
@@ -199,7 +218,7 @@
     return `<section class="page"><div class="wrap room">
       <nav class="side" aria-label="บทเรียน"><p class="hi">${esc(r.student.name)} <span>ทำแล้ว ${done} จาก 7</span></p><div class="bar"><i style="width:${done / 7 * 100}%"></i></div>
         <div class="lst">${LESSONS.map(x => `<button data-les="${x.id}" class="${x.id === l.id ? 'now' : ''} ${P[x.id] && P[x.id].follow ? 'ok' : ''}" ${x.id === l.id ? 'aria-current="true"' : ''}><i></i><span><small>${no(x)}</small>${x.t}</span></button>`).join('')}</div>
-        <a class="btn ${done === 7 ? 'green' : 'ghost'} wide" href="#feedback">${r.feedback ? 'ดูความเห็นที่ส่งแล้ว' : 'ให้ความเห็นหลังเรียน'}</a></nav>
+        ${wrapCard(r)}<a class="btn ${done === 7 ? 'green' : 'ghost'} wide" href="#feedback">${r.feedback ? 'ดูความเห็นที่ส่งแล้ว' : 'ให้ความเห็นหลังเรียน'}</a></nav>
       <div class="les"><p class="kick">${no(l)}</p><h1>${l.t}</h1><p class="sub">จบบทนี้ได้ ${l.get}</p>
         ${vid || `<div class="vid soon"><img src="l${l.id}.jpg" alt=""><div><b>คลิปบทนี้กำลังถ่าย</b><ul>${l.clip.map(c => `<li>${c}</li>`).join('')}</ul></div></div>`}
         <h2>ลองทำกับร้านคุณ</h2><ol class="todo">${l.todo.map(t => `<li>${t}</li>`).join('')}</ol>
@@ -234,7 +253,7 @@
           ${field('link', 'ลิงก์โพสต์หรือภาพที่ทำ', { opt: 1, type: 'url', max: 500 })}
           ${checkbox('photo_ok', 'ให้ Codera ใช้ภาพผลงานจากลิงก์นี้ลงเพจด้วย <small>ไม่บังคับ</small>', false)}</div>
         <button class="btn green lg wide">ส่งความเห็น</button><p class="msg" id="msg" role="status"></p></form></div></div></section>`;
-    return `<section class="page"><div class="wrap after"><div class="thx"><img class="bun2" src="trio-fly.webp" alt=""><h1>ขอบคุณ ${esc(st.name)}</h1><p class="sub">เราจะอ่านทุกคำ แล้วเอาไปแก้คอร์สรอบถัดไป</p></div>
+    return `<section class="page"><div class="wrap after"><div class="thx"><img class="bun2" src="trio-fly.webp" alt=""><h1>ขอบคุณ ${esc(st.name)}</h1><p class="sub">เราจะอ่านทุกคำ แล้วเอาไปแก้คอร์สรอบถัดไป</p>${wrapCard(r)}</div>
       <div class="grid2"><div class="card"><h2>นัดปรึกษากับทีม Codera</h2>${r.consult ? `<p>ได้รับคำขอแล้ว ทีมจะติดต่อทาง ${esc(st.contact)}</p><p class="hint">เรื่องที่อยากคุย: ${esc(r.consult.topic)}</p>` : `<p class="hint">คุยเรื่องร้านของคุณโดยตรง ไม่มีค่าใช้จ่าย</p><form data-form="con">${field('topic', 'อยากคุยเรื่องอะไร', { area: 3 })}${field('when', 'วันและเวลาที่สะดวก', { hint: 'เช่น วันธรรมดา หลังหกโมงเย็น' })}<button class="btn ink wide">ขอนัดปรึกษา</button></form>`}</div>
         <div class="card"><h2>อวดงานที่ทำเอง</h2><p class="hint">ลงในเพจหรือหน้าของคุณได้เลย ถ้าอยากให้เราเห็น แปะลิงก์ส่งมาทาง LINE</p><pre class="cap">${SHARE}</pre><button class="btn ghost wide" data-act="copyshare">คัดลอกข้อความ</button><p class="hint">ภาพที่ทำหรือแก้ด้วย AI ต้องเปิด "เพิ่มป้าย AI" ก่อนโพสต์บน Facebook และ Instagram</p></div></div>
       <div class="card"><h2>รีวิวของคุณ</h2>${cardHtml(f.review, showName(f, st), st.plan === 'free')}${!st.review_ok ? '<p>เห็นเฉพาะทีม Codera ไม่นำไปลงเพจ</p>' : '<button class="link" data-act="withdraw">ถอนสิทธิ์ใช้รีวิวนี้</button>'}</div></div></section>`;
@@ -252,13 +271,13 @@
     const ST = { pending: 'รอยืนยัน', free: 'เรียนฟรี', paid: 'ชำระแล้ว', cancelled: 'ยกเลิก' }, wait = T.students.filter(s => s.status === 'pending'), c = data.offer || {};
     return `<section class="page"><div class="wrap"><h1>${wait.length ? `มีคนสมัครรอยืนยัน ${wait.length} คน` : hardN ? `<span>แก้${no(hard.l)} ก่อน</span> <span>มีคนติด ${hardN} จาก ${hard.n} คน</span>` : 'ยังไม่มีคนติด'}</h1>${S.mode === 'demo' ? '<p class="sub">ข้อมูลจำลองทั้งหมด ยกเว้นสิ่งที่คุณเพิ่งกรอกในเครื่องนี้</p>' : ''}
       <div class="card"><h2>รอยืนยัน</h2><p class="hint">คุยกับผู้สมัครก่อน แล้วกดปุ่มที่ตรงกับเขา หลังกดเขาจะเข้าเรียนด้วย Google ได้ทันที</p><div class="studs">${wait.map(s => `<div class="st w"><div><b>${esc(s.name)}</b><small>${esc(s.sells || s.shop)}</small></div><div><small>ติดต่อ</small>${esc(s.contact)}</div><div class="em"><small>อีเมล Google</small>${esc(s.email)} <button class="link" data-mail="${esc(s.id)}">แก้</button></div><div class="acts"><button class="btn green sm" data-ok="${esc(s.id)}" data-plan="free">ให้เรียนฟรี</button><button class="btn ghost sm" data-ok="${esc(s.id)}" data-plan="paid">ชำระแล้ว</button></div></div>`).join('') || '<p>ไม่มีคนรอ</p>'}</div></div>
-      <dl class="nums"><div><dt>เรียนฟรี</dt><dd>${conf.filter(s => s.plan === 'free').length}<small> / ${c.total || 10}</small></dd></div><div><dt>ชำระแล้ว</dt><dd>${conf.filter(s => s.plan === 'paid').length}<small> คน</small></dd></div><div><dt>เรียนครบ</dt><dd>${conf.filter(s => +s.done === 7).length}<small> คน</small></dd></div><div><dt>ชอบ</dt><dd>${avg('like')}<small> / 5</small></dd></div></dl>
+      <dl class="nums"><div><dt>เรียนฟรี</dt><dd>${conf.filter(s => s.plan === 'free').length}<small> / ${c.total || 10}</small></dd></div><div><dt>ชำระแล้ว</dt><dd>${conf.filter(s => s.plan === 'paid').length}<small> คน</small></dd></div><div><dt>เรียนครบ</dt><dd>${conf.filter(s => +s.done === 7).length}<small> คน</small></dd><p class="wl">เปิด Wrap แล้ว ${conf.filter(s => +s.done === 7 && s.wrap_at).length} คน</p></div><div><dt>ชอบ</dt><dd>${avg('like')}<small> / 5</small></dd></div></dl>
       <div class="card"><h2>แต่ละบททำตามได้ไหม</h2><p class="key"><span class="self">ทำได้เอง</span><span class="stuck">มีจุดติด</span><span class="cannot">ทำไม่ได้</span></p>
         <div class="bars">${per.map(p => `<div class="br"><b>${no(p.l)}<small>${p.l.t}</small></b><div class="sb" role="img" aria-label="ทำได้เอง ${p.c.self} มีจุดติด ${p.c.stuck} ทำไม่ได้ ${p.c.cannot}">${['self', 'stuck', 'cannot'].filter(k => p.c[k]).map(k => `<i class="${k}" style="flex:${p.c[k]}">${p.c[k]}</i>`).join('') || '<em>ยังไม่มีคนตอบ</em>'}</div>${p.notes.length ? `<ul>${p.notes.map(n => `<li>${esc(n.stuck)} <small>${esc(n.name)}</small></li>`).join('')}</ul>` : ''}</div>`).join('')}</div></div>
       <div class="grid2"><div class="card"><h2>อยากให้แก้</h2><ul class="says">${T.feedback.map(f => `<li>${esc(f.change)}<small>${esc(f.name)} อยากให้แก้${no(LESSONS[+f.fix] || LESSONS[0])}</small></li>`).join('') || '<li>ยังไม่มีความเห็น</li>'}</ul></div>
         <div class="card"><h2>ขอนัดปรึกษา</h2><ul class="says">${T.consults.map(c => `<li>${esc(c.topic)}<small>${esc(c.name)} สะดวก ${esc(c.when)} ติดต่อ ${esc(c.contact)}</small></li>`).join('') || '<li>ยังไม่มีคนขอ</li>'}</ul></div></div>
       <div class="card"><h2>รีวิวที่ลงเพจได้</h2><div class="revs">${T.feedback.filter(f => f.review_ok).map((f, i) => `<div>${cardHtml(f.review, showName(f, f), f.plan === 'free')}<p class="hint">${f.photo_ok ? 'ใช้ภาพผลงานได้' : 'ห้ามใช้ภาพผลงาน'}</p><button class="btn ghost sm" data-copyrev="${i}">คัดลอกไปทำโพสต์</button></div>`).join('') || '<p>ยังไม่มีรีวิว</p>'}</div></div>
-      <div class="card"><h2>รายชื่อผู้เรียน</h2><div class="studs">${T.students.map(s => `<div class="st"><div><b>${esc(s.name)}</b><small>${esc(s.sells || s.shop)}</small></div><div><small>ติดต่อ</small>${esc(s.contact)}</div><div><small>เรียนแล้ว</small>${+s.done || 0} จาก 7</div><div><label for="st-${esc(s.id)}"><small>สถานะ</small></label><select id="st-${esc(s.id)}" data-st="${esc(s.id)}">${Object.entries(ST).map(([k, t]) => `<option value="${k}" ${k === (s.status === 'confirmed' ? s.plan : s.status) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`).join('')}</div></div>
+      <div class="card"><h2>รายชื่อผู้เรียน</h2><div class="studs">${T.students.map(s => `<div class="st"><div><b>${esc(s.name)}</b><small>${esc(s.sells || s.shop)}</small></div><div><small>ติดต่อ</small>${esc(s.contact)}</div><div><small>เรียนแล้ว</small>${+s.done || 0} จาก 7${s.status !== 'confirmed' || +s.done < 7 ? '' : s.wrap_at ? `<small class="wy">เปิด Wrap แล้ว ${thDate(new Date(+new Date(s.wrap_at) + 7 * 36e5).toISOString().slice(0, 10))}</small>` : '<small class="wn">ยังไม่เปิด Wrap</small>'}</div><div><label for="st-${esc(s.id)}"><small>สถานะ</small></label><select id="st-${esc(s.id)}" data-st="${esc(s.id)}">${Object.entries(ST).map(([k, t]) => `<option value="${k}" ${k === (s.status === 'confirmed' ? s.plan : s.status) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`).join('')}</div></div>
       <div class="card"><h2>ราคาและวันปิดรับบนหน้าเว็บ</h2><form data-form="cfg" class="cfg">${field('full_price', 'ราคาเต็ม (บาท)', { type: 'number', val: c.full_price })}${field('total', 'จำนวนที่เรียนฟรี', { type: 'number', val: c.total })}${field('free_until', 'เรียนฟรีถึงวันที่', { type: 'date', val: c.free_until, opt: 1 })}<button class="btn ink">บันทึก</button></form></div></div></section>`;
   }
 
@@ -310,6 +329,7 @@
     if (b.dataset.brand) { brand = +b.dataset.brand; $('#cmp').innerHTML = compare(); $('#s-a').src = `a-${BRANDS[brand].k}.jpg`; $('#s-b').src = `b-${BRANDS[brand].k}.jpg`; document.querySelectorAll('[data-brand]').forEach((x, i) => x.setAttribute('aria-pressed', i === brand)); }
     else if (b.dataset.hop) { const w = $('.path'), k = w.children; w.scrollTo({ left: k[+b.dataset.hop].offsetLeft - k[0].offsetLeft, behavior: 'smooth' }); }
     else if (b.dataset.gal) gal(b.dataset.gal, +b.dataset.n || 0);
+    else if (a === 'wrap') wrap();
     else if (a === 'gclose') $('#gal').close();
     else if (b.dataset.gstep) { const w = $('#gal .gt'); w.scrollBy({ left: b.dataset.gstep * w.clientWidth, behavior: 'smooth' }); }
     else if (a === 'deal') { held = Date.now() + 6000; deal(1); }

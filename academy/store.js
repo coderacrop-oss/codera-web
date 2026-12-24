@@ -13,7 +13,7 @@
     const sampleStudents = [
       ['ตัวอย่าง ก', 'ร้านขนมปัง', 7], ['ตัวอย่าง ข', 'ร้านกาแฟ', 7], ['ตัวอย่าง ค', 'เสื้อผ้ามือสอง', 6],
       ['ตัวอย่าง ง', 'สบู่ทำเอง', 4], ['ตัวอย่าง จ', 'ร้านก๋วยเตี๋ยว', 2]
-    ].map(([name, shop, done], i) => ({ id: 's' + i, email: `sample${i + 1}@example.com`, name, shop, sells: shop, contact: 'LINE ตัวอย่าง', status: 'confirmed', plan: 'free', done, review_ok: true }));
+    ].map(([name, shop, done], i) => ({ id: 's' + i, email: `sample${i + 1}@example.com`, name, shop, sells: shop, contact: 'LINE ตัวอย่าง', status: 'confirmed', plan: 'free', done, review_ok: true, wrap_at: i === 0 ? '2026-12-23T05:00:00Z' : null }));
     const waiting = { id: 'w1', email: 'sample6@example.com', name: 'ตัวอย่าง ฉ', shop: '', sells: 'น้ำพริก', contact: 'LINE ตัวอย่าง', status: 'pending', plan: 'free', done: 0, review_ok: false };
     const OFFER = { total: 10, free_until: '2027-01-31', full_price: 2990 };
     const today = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
@@ -47,6 +47,7 @@
       async saveLesson(id, d) { const s = read(), p = s.progress || {}; patch({ progress: { ...p, [id]: { ...p[id], ...d } } }); },
       async sendFeedback(d) { const s = read(); patch({ feedback: d, student: { ...s.student, review_ok: !!d.review_ok } }); },
       async askConsult(d) { patch({ consult: d }); },
+      async openWrap() { const s = read(); if (!s.student.wrap_at) patch({ student: { ...s.student, wrap_at: new Date().toISOString() } }); },
       async withdrawReview() { const s = read(); patch({ student: { ...s.student, review_ok: false } }); },
       async file(name) {
         const r = await fetch('f/' + name); if (!r.ok) throw new Error('no file');
@@ -95,6 +96,7 @@
       saveLesson: (id, d) => rpc('academy_save_lesson', { p_lesson: id, p: d }),
       sendFeedback: d => rpc('academy_send_feedback', { p: d }),
       askConsult: d => rpc('academy_ask_consult', { p: d }),
+      openWrap: () => rpc('academy_open_wrap'),
       withdrawReview: () => rpc('academy_withdraw_review'),
       async file(name) {
         const { data, error } = await sb.storage.from('academy').createSignedUrl(name, 60, { download: true }); if (error) throw error;

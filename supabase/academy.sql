@@ -24,6 +24,7 @@ create table if not exists public.academy_students(
   confirmed_at timestamptz,
   review_ok boolean not null default false, -- เป็นจริงเมื่อผู้เรียนติ๊กอนุญาตเองในแบบความเห็น
   review_withdrawn_at timestamptz,
+  wrap_at timestamptz, -- เวลาที่เปิด Codera Wrap ครั้งแรก
   created_at timestamptz not null default now()
 );
 create table if not exists public.academy_progress(
@@ -115,7 +116,7 @@ create or replace function public.academy_room() returns jsonb
 language sql stable security definer set search_path to '' as $$
   with me as (select * from public.academy_students s where s.id = public.academy_student_id(false))
   select jsonb_build_object(
-    'student', (select jsonb_build_object('name',name,'shop',shop,'contact',contact,'status',status,'plan',plan,'review_ok',review_ok) from me),
+    'student', (select jsonb_build_object('name',name,'shop',shop,'sells',sells,'contact',contact,'status',status,'plan',plan,'review_ok',review_ok) from me),
     'progress', coalesce((select jsonb_object_agg(g.lesson, jsonb_build_object('answer',g.answer,'follow',g.follow,'stuck',g.stuck))
       from public.academy_progress g join me on me.id=g.student_id), '{}'),
     'feedback', (select to_jsonb(f) - 'student_id' from public.academy_feedback f join me on me.id=f.student_id),
@@ -157,6 +158,14 @@ begin
   insert into public.academy_consults(student_id,topic,"when") values (v_id, btrim(p->>'topic'), btrim(p->>'when'));
 end $$;
 
+-- Codera Wrap เปิดได้เมื่อเรียนครบ 7 ช่วง เก็บเวลาที่เปิดครั้งแรกให้ทีมเห็น
+create or replace function public.academy_open_wrap() returns void
+language sql volatile security definer set search_path to '' as $$
+  update public.academy_students s set wrap_at = now()
+  where s.id = public.academy_student_id() and s.wrap_at is null
+    and (select count(*) from public.academy_progress g where g.student_id = s.id and g.follow is not null) = 7;
+$$;
+
 create or replace function public.academy_withdraw_review() returns void
 language sql volatile security definer set search_path to '' as $$
   update public.academy_students set review_ok=false, review_withdrawn_at=now()
@@ -169,7 +178,7 @@ begin
   if public.is_media_plan_admin() is not true then return null; end if;
   return jsonb_build_object(
     'students', coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'email',s.email,'name',s.name,'shop',s.shop,'sells',s.sells,'contact',s.contact,
-        'hope',s.hope,'status',s.status,'plan',s.plan,'done',(select count(*) from public.academy_progress g where g.student_id=s.id and g.follow is not null)) order by s.created_at)
+        'hope',s.hope,'status',s.status,'plan',s.plan,'wrap_at',s.wrap_at,'done',(select count(*) from public.academy_progress g where g.student_id=s.id and g.follow is not null)) order by s.created_at)
       from public.academy_students s),'[]'),
     'lessons', coalesce((select jsonb_agg(jsonb_build_object('lesson',g.lesson,'name',s.name,'follow',g.follow,'stuck',coalesce(g.stuck,'')))
       from public.academy_progress g join public.academy_students s on s.id=g.student_id where g.follow is not null),'[]'),
@@ -220,11 +229,11 @@ $$;
 
 -- Supabase ให้สิทธิ์ anon เรียกฟังก์ชันใหม่อัตโนมัติ จึงถอนก่อนแล้วให้เฉพาะที่ต้องใช้
 revoke all on function public.academy_student_id(boolean), public.academy_offer(), public.academy_join(jsonb), public.academy_room(),
-  public.academy_save_lesson(text,jsonb), public.academy_send_feedback(jsonb), public.academy_ask_consult(jsonb), public.academy_withdraw_review(),
+  public.academy_save_lesson(text,jsonb), public.academy_send_feedback(jsonb), public.academy_ask_consult(jsonb), public.academy_open_wrap(), public.academy_withdraw_review(),
   public.academy_team(), public.academy_set_status(uuid,text), public.academy_set_email(uuid,text), public.academy_save_offer(jsonb), public.academy_can_read_file(text) from public, anon, authenticated;
 grant execute on function public.academy_offer(), public.academy_join(jsonb) to anon, authenticated;
 grant execute on function public.academy_room(), public.academy_save_lesson(text,jsonb), public.academy_send_feedback(jsonb),
-  public.academy_ask_consult(jsonb), public.academy_withdraw_review(), public.academy_team(), public.academy_set_status(uuid,text),
+  public.academy_ask_consult(jsonb), public.academy_open_wrap(), public.academy_withdraw_review(), public.academy_team(), public.academy_set_status(uuid,text),
   public.academy_set_email(uuid,text), public.academy_save_offer(jsonb), public.academy_can_read_file(text) to authenticated;
 
 -- ไฟล์เรียนอยู่ใน bucket ส่วนตัว โหลดได้เฉพาะคนที่มีสิทธิ์
