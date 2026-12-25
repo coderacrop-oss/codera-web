@@ -64,7 +64,7 @@
   };
   /* ชื่อสั้น สิ่งที่ใส่ สิ่งที่ได้ และภาพผลงานตัวอย่าง */
   const TOOL = {
-    'setup-session.md': ['เตรียมเครื่อง', 'บัญชี Google และ Claude', 'เครื่องที่ต่อ Drive และ Chrome แล้ว', 'l0'],
+    'setup-session.md': ['เตรียมเครื่อง', 'Claude Pro และ Google AI Pro', 'เครื่องที่ต่อ Drive และ Chrome แล้ว', 'l0'],
     'new-brand.md': ['เริ่มแบรนด์', 'สินค้า 1 ชิ้น', 'จุดขายและสไตล์ภาพของร้าน', 'l1'],
     'label.md': ['ทำฉลาก', 'ข้อมูลสินค้า', 'ฉลากหน้าและหลัง', 'gb5'],
     'brand-book.md': ['แบรนด์บุ๊ค', 'สี ตัวอักษร และภาพที่เลือก', 'สไลด์แบรนด์บุ๊ค', 'gb1'],
@@ -80,7 +80,7 @@
   HELPN.forEach((n, i) => { TOOL[`unlock-${i}.md`] = [n, 'คำตอบของคุณในบทนี้', 'Claude ช่วยทำต่อ', 'l' + i]; });
   const SYS = [['ทำแบรนด์', ['setup-session.md', 'new-brand.md', 'label.md', 'brand-book.md']], ['ทำภาพและแผน', ['look-and-fix.md', 'improve-steps.jpg', 'improve-step-by-step.md', 'product-plan.md']], ['เปิดเพจและเก็บงาน', ['work-console.html', 'page-check.md', 'finish-course.md', 'thank-you.html']], ['ผู้ช่วยประจำบท', HELPN.map((_, i) => `unlock-${i}.md`)]];
   const NTOOL = SYS.reduce((n, g) => n + g[1].length, 0);
-  const sysGrid = () => `<div class="gh"><h2>ระบบทำงานของร้านคุณ</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="sys" tabindex="0"><p class="sl">${NTOOL} เครื่องมือ แถมให้ ไม่มีค่าใช้จ่ายเพิ่ม</p>${SYS.map(([n, a]) => `<section><h3>${n}</h3><div>${a.map(f => `<button type="button" data-tool="${f}">${icon(f)}<span>${TOOL[f][0]}</span></button>`).join('')}</div></section>`).join('')}</div>`;
+  const sysGrid = () => `<div class="gh"><h2>ระบบทำงานของร้านคุณ</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="sys" tabindex="0"><p class="sl">${NTOOL} เครื่องมือ แถมให้ในคอร์ส</p>${SYS.map(([n, a]) => `<section><h3>${n}</h3><div>${a.map(f => `<button type="button" data-tool="${f}">${icon(f)}<span>${TOOL[f][0]}</span></button>`).join('')}</div></section>`).join('')}</div>`;
   const sysOne = f => {
     const [n, a, b, i] = TOOL[f], l = LESSONS.find(x => [...x.files, ...x.unlock].includes(f));
     return `<div class="gh"><button class="bk" data-gal="files">‹ ทั้งหมด</button><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="one" tabindex="0"><div class="oh">${icon(f)}<div><h2>${n}</h2><p>${l.id === '0' ? 'ใช้ก่อนเริ่มเรียน' : 'ใช้ใน' + no(l)}</p></div></div>
@@ -214,13 +214,13 @@
     <section id="get" class="soft"><div class="wrap"><h2><span>เรียนจบ ได้ชุดนี้</span> <span><em>ของแบรนด์คุณ</em></span></h2><p class="ex">ภาพตัวอย่างจากกล้วยนอนแดด แบรนด์สมมติ</p><div class="have">${HAVE.map(([i, a, c, g]) => `<button type="button" class="it ${c}" data-gal="${g}"><img src="${i}.jpg" alt="" width="1120" height="840" loading="lazy"><span>${a}</span></button>`).join('')}
       <button type="button" class="kit" data-gal="files"><span class="mi" aria-hidden="true">${['new-brand.md', 'brand-book.md', 'improve-step-by-step.md', 'product-plan.md', 'work-console.html', 'page-check.md', 'unlock-1.md', 'thank-you.html'].map(icon).join('')}</span><span>ระบบทำงาน ${NTOOL} เครื่องมือ</span></button>
       <div class="sw"><div class="swt" tabindex="0" role="group" aria-label="โพสต์ชุด 6 ภาพ ปัดดูได้">${SETCAP.map((t, i) => `<button type="button" data-gal="set" data-n="${i}" aria-label="เปิดภาพที่ ${i + 1} ${t}"><img src="set${i + 1}.jpg" alt="" width="800" height="1000" loading="lazy"></button>`).join('')}</div><p><b>โพสต์ชุด</b> ปัดดูต่อกัน 6 ภาพ</p></div></div></div></section>
-    <section class="prep"><div class="wrap"><h2>ก่อนเรียน มีแค่ 3 อย่าง</h2><ul class="need"><li><b>สินค้า 1 ชิ้น</b>ยังไม่มีโลโก้ก็เริ่มได้</li><li><b>คอมที่มี Chrome</b>มือถือดูคลิปได้</li><li><b>บัญชี Google และ Claude</b>แบบฟรีเรียนได้ครบ</li></ul></div></section>
+    <section class="prep"><div class="wrap"><h2>ก่อนเรียน มีแค่ 3 อย่าง</h2><ul class="need"><li><b>สินค้า 1 ชิ้น</b>ยังไม่มีโลโก้ก็เริ่มได้</li><li><b>คอมที่มี Chrome</b>มือถือดูคลิปได้</li><li><b>Claude Pro และ Google AI Pro</b>แพ็กนี้ขึ้นไป จ่ายเอง ไม่รวมในคอร์ส</li></ul></div></section>
     <section class="buy" id="price"><div class="wrap two"><div class="tag">${free ? `<h2>เรียนฟรี</h2><p class="big">${until(o)}</p><p class="full">${nextPrice(o)}</p>` : `<h2>${price}</h2><p class="big">${once}</p>`}
         <ul class="inc"><li>คลิปสอน 7 ช่วง</li><li>ระบบทำงาน ${NTOOL} เครื่องมือ</li><li>ติดตรงไหน ถามทาง LINE</li></ul></div>
       <div class="card" id="join">${form(o, free, st)}</div></div></section>
     <section><div class="wrap two"><h2>ถามบ่อย</h2><div class="faq">
       <details><summary>สมัครแล้วเริ่มเรียนยังไง</summary><p>ทีมติดต่อกลับเพื่อยืนยัน${free ? '' : 'และแจ้งวิธีชำระ'} แล้วคุณเข้าเรียนด้วย Google</p></details>
-      <details><summary>มีค่าอะไรเพิ่มไหม</summary><p>เรียนด้วย Claude และ Gemini แบบฟรีได้ ถ้าอยากให้ Claude ช่วยกดใน Chrome ต้องใช้แพ็กเสียเงินของ Claude</p></details>
+      <details><summary>มีค่าอะไรเพิ่มไหม</summary><p>มีค่าแพ็กที่จ่ายกับเจ้าของโปรแกรมเอง ${PLAN.map(x => x.join(' ')).join(' และ ')} แบบฟรีไม่พอสำหรับทำงานในคอร์สนี้</p></details>
       <details><summary>ภาพจะเหมือน Codera ไหม</summary><p>ไม่เหมือน คุณใช้สี สินค้า และคำพูดของร้านตัวเอง</p></details>
       <details><summary>มีสอนทำวิดีโอไหม</summary><p>ไม่มี คอร์สนี้สอนเฉพาะภาพ</p></details>
       <details><summary>เรียนแล้วขายดีขึ้นแน่ไหม</summary><p>เรารับประกันยอดขายไม่ได้ แต่คุณจะทำภาพและแผนโพสต์เองได้</p></details></div></div></section>
@@ -228,6 +228,9 @@
   }
 
   /* ---------- ฟอร์มสมัคร ไม่ต้องล็อกอิน ทีมยืนยันก่อนจึงเข้าเรียนได้ ---------- */
+  /* แพ็กที่ผู้เรียนต้องมีเอง ราคาจาก claude.com/pricing และ gemini.google/th/subscriptions เช็ก 25 ธ.ค. 2569 */
+  const PLAN = [['Claude Pro', '20 ดอลลาร์ต่อเดือน'], ['Google AI Pro', '750 บาทต่อเดือน']];
+  const planNote = () => `<div class="pnote"><b>ต้องมี 2 แพ็กนี้เอง ไม่รวมในคอร์ส</b><ul>${PLAN.map(([n, p]) => `<li>${n}<span>${p}</span></li>`).join('')}</ul><small>หรือแพ็กที่สูงกว่า จ่ายกับเจ้าของโปรแกรมโดยตรง ราคา ณ 25 ธ.ค. 2569</small></div>`;
   function form(o, free, st) {
     if (st) return statusBox(st);
     const s = sent.get();
@@ -240,6 +243,7 @@
         ${field('sells', 'ขายอะไรอยู่ หรืออยากขายอะไร', { max: 200 })}
         ${field('hope', 'อยากทำอะไรได้หลังเรียนจบ', { opt: 1, area: 2, max: 500 })}
         <div class="hp" aria-hidden="true"><label for="website">เว้นว่างไว้</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        ${planNote()}
         <button class="btn green lg wide">${free ? 'ส่งใบสมัคร' : 'ส่งใบสมัคร แล้วรอทีมแจ้งวิธีชำระ'}</button><p class="msg" id="msg" role="status"></p>
         <details class="pv"><summary>เราใช้ข้อมูลนี้ทำอะไร</summary><p>ใช้ติดต่อ ยืนยันสิทธิ์ และดูแลการเรียน เห็นเฉพาะทีม Codera ขอดู แก้ หรือลบได้ทาง LINE @codera.th ผู้ดูแลข้อมูลคือ บริษัท โคเดรา โซลูชันส์ จำกัด</p></details></form>`;
   }

@@ -147,3 +147,5 @@ section{padding-block:52px}#demo .wrap{flex-wrap:nowrap;gap:14px;padding-block:0
 #get h2 span{display:inline-block}#get .ex{margin:-14px 0 24px;color:var(--muted);font-size:17px}
 
 .ask{display:grid;gap:18px;border-top:1px solid var(--line);padding-top:26px}.ask h2+.hint{margin:-10px 0 0}.ask input[type=number]{max-width:220px}.pr{grid-template-columns:1fr 1fr;margin:18px 0}.pr small{white-space:nowrap}.pr .wl{margin-top:6px}@media(max-width:560px){.pr{grid-template-columns:1fr}}
+
+.pnote{background:var(--soft);border-radius:16px;padding:16px 18px}.pnote b{color:var(--ink);font-weight:600}.pnote ul{list-style:none;margin:8px 0;padding:0}.pnote li{display:flex;justify-content:space-between;gap:12px;color:var(--ink)}.pnote small{color:var(--muted);font-size:14px}
