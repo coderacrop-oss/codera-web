@@ -50,6 +50,12 @@ create table if not exists public.academy_feedback(
   show text not null check (show in ('shop','name','anon')),
   link text check (link is null or link ~* '^https?://' and char_length(link) <= 500),
   photo_ok boolean not null default false,
+  -- ถามเฉพาะคนที่เรียนฟรี เก็บราคาเต็ม ณ วันที่ถามไว้ด้วย
+  pay_full text check (pay_full in ('yes','maybe','no')),
+  fair_price int check (fair_price between 0 and 100000),
+  price_why text check (char_length(price_why) <= 500),
+  asked_price int,
+  check ((pay_full is null) = (fair_price is null) and (pay_full is null) = (asked_price is null)),
   created_at timestamptz not null default now()
 );
 create table if not exists public.academy_consults(
@@ -144,12 +150,16 @@ end $$;
 
 create or replace function public.academy_send_feedback(p jsonb) returns void
 language plpgsql volatile security definer set search_path to '' as $$
-declare v_id uuid := public.academy_student_id();
+declare v_id uuid := public.academy_student_id(); v_free boolean;
 begin
   if v_id is null then raise exception 'no access'; end if;
-  insert into public.academy_feedback(student_id,"like",follow,best,fix,change,made,review,show,link,photo_ok)
+  select plan = 'free' into v_free from public.academy_students where id = v_id;
+  if v_free and (p->>'pay_full' is null or coalesce(p->>'fair_price','') = '') then raise exception 'price required'; end if;
+  insert into public.academy_feedback(student_id,"like",follow,best,fix,change,made,review,show,link,photo_ok,pay_full,fair_price,price_why,asked_price)
   values (v_id,(p->>'like')::int,(p->>'follow')::int,p->>'best',p->>'fix',btrim(p->>'change'),nullif(btrim(p->>'made'),''),
-    btrim(p->>'review'),p->>'show',nullif(btrim(p->>'link'),''),coalesce((p->>'photo_ok')::boolean,false));
+    btrim(p->>'review'),p->>'show',nullif(btrim(p->>'link'),''),coalesce((p->>'photo_ok')::boolean,false),
+    case when v_free then p->>'pay_full' end, case when v_free then (p->>'fair_price')::int end, case when v_free then nullif(btrim(p->>'price_why'),'') end,
+    case when v_free then (select full_price from public.academy_settings) end);
   update public.academy_students set review_ok = coalesce((p->>'review_ok')::boolean,false) where id = v_id;
 end $$;
 

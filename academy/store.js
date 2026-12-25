@@ -24,8 +24,8 @@
       stuck: { '3b0': 'ภาพที่ได้ สินค้าไม่เหมือนของจริง', '3c1': 'ไม่รู้ว่าต้องแนบรูปตรงไหน', '6b1': 'หาปุ่มป้าย AI ไม่เจอ', '2b2': 'เลือกสีไม่ถูก' }[l + c + i] || ''
     })));
     const sampleFeedback = [
-      { name: 'ตัวอย่าง ก', shop: 'ร้านขนมปัง', like: 5, follow: 4, best: '2', fix: '3', change: 'อยากให้คลิปบท 3 ช้าลงอีกนิด', review: 'ข้อความรีวิวจำลอง 1', show: 'shop', photo_ok: true, link: '' },
-      { name: 'ตัวอย่าง ข', shop: 'ร้านกาแฟ', like: 4, follow: 3, best: '5', fix: '3', change: 'อยากเห็นตัวอย่างร้านเครื่องดื่ม', review: 'ข้อความรีวิวจำลอง 2', show: 'anon', photo_ok: false, link: '' }
+      { name: 'ตัวอย่าง ก', shop: 'ร้านขนมปัง', like: 5, follow: 4, best: '2', fix: '3', change: 'อยากให้คลิปบท 3 ช้าลงอีกนิด', review: 'ข้อความรีวิวจำลอง 1', show: 'shop', photo_ok: true, link: '', pay_full: 'maybe', fair_price: 1900, price_why: 'เหตุผลจำลอง 1', asked_price: 2990 },
+      { name: 'ตัวอย่าง ข', shop: 'ร้านกาแฟ', like: 4, follow: 3, best: '5', fix: '3', change: 'อยากเห็นตัวอย่างร้านเครื่องดื่ม', review: 'ข้อความรีวิวจำลอง 2', show: 'anon', photo_ok: false, link: '', pay_full: 'no', fair_price: 1200, price_why: '', asked_price: 2990 }
     ];
 
     return {
@@ -45,7 +45,7 @@
         return { student: s.student && s.student.email === s.in ? s.student : null, progress: s.progress || {}, feedback: s.feedback || null, consult: s.consult || null, videos: {} };
       },
       async saveLesson(id, d) { const s = read(), p = s.progress || {}; patch({ progress: { ...p, [id]: { ...p[id], ...d } } }); },
-      async sendFeedback(d) { const s = read(); patch({ feedback: d, student: { ...s.student, review_ok: !!d.review_ok } }); },
+      async sendFeedback(d) { const s = read(), o = await this.offer(); patch({ feedback: s.student.plan === 'free' ? { ...d, asked_price: o.full_price } : d, student: { ...s.student, review_ok: !!d.review_ok } }); },
       async askConsult(d) { patch({ consult: d }); },
       async openWrap() { const s = read(); if (!s.student.wrap_at) patch({ student: { ...s.student, wrap_at: new Date().toISOString() } }); },
       async withdrawReview() { const s = read(); patch({ student: { ...s.student, review_ok: false } }); },

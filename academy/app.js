@@ -125,7 +125,7 @@
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
   const field = (id, label, o = {}) => `<div class="fld"><label for="${id}">${label}${o.opt ? ' <small>ไม่บังคับ</small>' : ''}</label>${o.hint ? `<p class="hint" id="${id}-h">${o.hint}</p>` : ''}${o.area
     ? `<textarea id="${id}" name="${id}" rows="${o.area}" maxlength="${o.max || 1000}" ${o.opt ? '' : 'required'} ${o.hint ? `aria-describedby="${id}-h"` : ''}>${esc(o.val)}</textarea>`
-    : `<input id="${id}" name="${id}" type="${o.type || 'text'}" maxlength="${o.max || 200}" ${o.opt ? '' : 'required'} value="${esc(o.val)}" ${o.ac ? `autocomplete="${o.ac}"` : ''} ${o.hint ? `aria-describedby="${id}-h"` : ''}>`}</div>`;
+    : `<input id="${id}" name="${id}" type="${o.type || 'text'}" maxlength="${o.max || 200}" ${o.opt ? '' : 'required'} value="${esc(o.val)}" ${o.attr || ''} ${o.ac ? `autocomplete="${o.ac}"` : ''} ${o.hint ? `aria-describedby="${id}-h"` : ''}>`}</div>`;
   const radios = (name, label, opts, val, cls = '') => `<fieldset class="fld"><legend>${label}</legend><div class="opts ${cls}">${opts.map(([v, t], i) =>
     `<label class="opt" for="${name}-${i}"><input type="radio" id="${name}-${i}" name="${name}" value="${esc(v)}" ${String(val) === String(v) ? 'checked' : ''} required><span>${t}</span></label>`).join('')}</div></fieldset>`;
   const checkbox = (id, t, req, on) => `<label class="ck" for="${id}"><input type="checkbox" id="${id}" name="${id}" ${req ? 'required' : ''} ${on ? 'checked' : ''}><span>${t}</span></label>`;
@@ -282,6 +282,12 @@
   const showName = (d, st) => d.show === 'shop' ? (st.shop || st.name) : d.show === 'name' ? st.name : 'ผู้เรียน';
   const cardHtml = (t, n, free) => `<blockquote class="quote"><p>${esc(t) || 'รีวิวของคุณจะขึ้นตรงนี้'}</p><footer>${esc(n)}${free === false ? '' : '<small>ได้เรียนฟรี</small>'}</footer></blockquote>`;
   const SHARE = 'ภาพนี้เราทำเองกับคอร์สของ Codera Academy\nเริ่มจากสินค้าจริงของร้าน แล้วปรับทีละขั้น';
+  const PAY = { yes: 'จ่าย', maybe: 'ยังไม่แน่ใจ', no: 'ไม่จ่าย' };
+  // ถามเฉพาะคนที่เรียนฟรี เพื่อดูว่าราคาเต็มเหมาะไหม คำตอบเห็นเฉพาะทีม
+  const priceAsk = o => `<div class="ask"><h2>สุดท้าย ขอถามเรื่องราคา</h2><p class="hint">คุณได้เรียนฟรี คำตอบนี้ไม่มีผลกับสิทธิ์ของคุณ และเห็นเฉพาะทีม Codera</p>
+          ${radios('pay_full', `ถ้าคอร์สนี้ราคา${o ? ' ' + baht(o.full_price) : 'เต็ม'} คุณจะจ่ายไหม`, Object.entries(PAY), '')}
+          ${field('fair_price', 'คุณอยากจ่ายกี่บาท ที่คิดว่าเหมาะกับสิ่งที่ได้จากคอร์ส', { type: 'number', attr: 'min="0" max="100000" step="1" inputmode="numeric"' })}
+          ${field('price_why', 'เพราะอะไรถึงคิดว่าราคานี้เหมาะ', { opt: 1, area: 2, max: 500 })}</div>`;
   function feedback() {
     const g = guard(); if (g) return g;
     const r = data.room, st = r.student, f = r.feedback;
@@ -300,6 +306,7 @@
           ${checkbox('review_ok', 'ให้ Codera นำข้อความนี้ไปลงเพจได้ <small>ไม่บังคับ</small>', false)}<p class="lbl">ถ้าลงเพจ คนจะเห็นแบบนี้</p><div id="pre">${cardHtml('', 'ผู้เรียน', st.plan === 'free')}</div>
           ${field('link', 'ลิงก์โพสต์หรือภาพที่ทำ', { opt: 1, type: 'url', max: 500 })}
           ${checkbox('photo_ok', 'ให้ Codera ใช้ภาพผลงานจากลิงก์นี้ลงเพจด้วย <small>ไม่บังคับ</small>', false)}</div>
+        ${st.plan === 'free' ? priceAsk(data.offer) : ''}
         <button class="btn green lg wide">ส่งความเห็น</button><p class="msg" id="msg" role="status"></p></form></div></div></section>`;
     return `<section class="page"><div class="wrap after"><div class="thx"><img class="bun2" src="trio-fly.webp" alt=""><h1>ขอบคุณ ${esc(st.name)}</h1><p class="sub">เราจะอ่านทุกคำ แล้วเอาไปแก้คอร์สรอบถัดไป</p>${wrapCard(r)}</div>
       <div class="grid2"><div class="card"><h2>นัดปรึกษากับทีม Codera</h2>${r.consult ? `<p>ได้รับคำขอแล้ว ทีมจะติดต่อทาง ${esc(st.contact)}</p><p class="hint">เรื่องที่อยากคุย: ${esc(r.consult.topic)}</p>` : `<p class="hint">คุยเรื่องร้านของคุณโดยตรง ไม่มีค่าใช้จ่าย</p><form data-form="con">${field('topic', 'อยากคุยเรื่องอะไร', { area: 3 })}${field('when', 'วันและเวลาที่สะดวก', { hint: 'เช่น วันธรรมดา หลังหกโมงเย็น' })}<button class="btn ink wide">ขอนัดปรึกษา</button></form>`}</div>
@@ -308,6 +315,15 @@
   }
 
   /* ---------- ทีม ---------- */
+  const median = a => { const x = [...a].sort((p, q) => p - q), m = x.length >> 1; return x.length % 2 ? x[m] : Math.round((x[m - 1] + x[m]) / 2); };
+  const priceCard = a => {
+    if (!a.length) return '<div class="card"><h2>คนเรียนฟรีคิดว่าราคาเท่าไหร่เหมาะ</h2><p>ยังไม่มีคนตอบ</p></div>';
+    const fair = a.map(f => +f.fair_price), n = k => a.filter(f => f.pay_full === k).length, asked = [...new Set(a.map(f => +f.asked_price))];
+    return `<div class="card"><h2>คนเรียนฟรีคิดว่าราคาเท่าไหร่เหมาะ</h2>
+        <dl class="nums pr"><div><dt>ราคากลางที่คิดว่าเหมาะ</dt><dd>${baht(median(fair))}</dd><p class="wl">ต่ำสุด ${baht(Math.min(...fair))} สูงสุด ${baht(Math.max(...fair))}</p></div>
+          <div><dt>${asked.length === 1 ? `จ่ายที่ ${baht(asked[0])}` : 'จ่ายที่ราคาเต็ม'}</dt><dd>${n('yes')}<small> จาก ${a.length} คน</small></dd><p class="wl">ยังไม่แน่ใจ ${n('maybe')} ไม่จ่าย ${n('no')}</p></div></dl>
+        <ul class="says">${a.map(f => `<li>${baht(f.fair_price)}${f.price_why ? ` ${esc(f.price_why)}` : ''}<small>${esc(f.name)} ถ้า ${baht(f.asked_price)} ${PAY[f.pay_full]}</small></li>`).join('')}</ul></div>`;
+  };
   function team() {
     const T = data.team;
     if (S.mode !== 'demo' && !data.me) return `<section class="page"><div class="wrap">${loginBox('หน้านี้สำหรับทีม Codera')}</div></section>`;
@@ -324,6 +340,7 @@
         <div class="bars">${per.map(p => `<div class="br"><b>${no(p.l)}<small>${p.l.t}</small></b><div class="sb" role="img" aria-label="ทำได้เอง ${p.c.self} มีจุดติด ${p.c.stuck} ทำไม่ได้ ${p.c.cannot}">${['self', 'stuck', 'cannot'].filter(k => p.c[k]).map(k => `<i class="${k}" style="flex:${p.c[k]}">${p.c[k]}</i>`).join('') || '<em>ยังไม่มีคนตอบ</em>'}</div>${p.notes.length ? `<ul>${p.notes.map(n => `<li>${esc(n.stuck)} <small>${esc(n.name)}</small></li>`).join('')}</ul>` : ''}</div>`).join('')}</div></div>
       <div class="grid2"><div class="card"><h2>อยากให้แก้</h2><ul class="says">${T.feedback.map(f => `<li>${esc(f.change)}<small>${esc(f.name)} อยากให้แก้${no(LESSONS[+f.fix] || LESSONS[0])}</small></li>`).join('') || '<li>ยังไม่มีความเห็น</li>'}</ul></div>
         <div class="card"><h2>ขอนัดปรึกษา</h2><ul class="says">${T.consults.map(c => `<li>${esc(c.topic)}<small>${esc(c.name)} สะดวก ${esc(c.when)} ติดต่อ ${esc(c.contact)}</small></li>`).join('') || '<li>ยังไม่มีคนขอ</li>'}</ul></div></div>
+      ${priceCard(T.feedback.filter(f => f.pay_full))}
       <div class="card"><h2>รีวิวที่ลงเพจได้</h2><div class="revs">${T.feedback.filter(f => f.review_ok).map((f, i) => `<div>${cardHtml(f.review, showName(f, f), f.plan === 'free')}<p class="hint">${f.photo_ok ? 'ใช้ภาพผลงานได้' : 'ห้ามใช้ภาพผลงาน'}</p><button class="btn ghost sm" data-copyrev="${i}">คัดลอกไปทำโพสต์</button></div>`).join('') || '<p>ยังไม่มีรีวิว</p>'}</div></div>
       <div class="card"><h2>รายชื่อผู้เรียน</h2><div class="studs">${T.students.map(s => `<div class="st"><div><b>${esc(s.name)}</b><small>${esc(s.sells || s.shop)}</small></div><div><small>ติดต่อ</small>${esc(s.contact)}</div><div><small>เรียนแล้ว</small>${+s.done || 0} จาก 7${s.status !== 'confirmed' || +s.done < 7 ? '' : s.wrap_at ? `<small class="wy">เปิด Wrap แล้ว ${thDate(new Date(+new Date(s.wrap_at) + 7 * 36e5).toISOString().slice(0, 10))}</small>` : '<small class="wn">ยังไม่เปิด Wrap</small>'}</div><div><label for="st-${esc(s.id)}"><small>สถานะ</small></label><select id="st-${esc(s.id)}" data-st="${esc(s.id)}">${Object.entries(ST).map(([k, t]) => `<option value="${k}" ${k === (s.status === 'confirmed' ? s.plan : s.status) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`).join('')}</div></div>
       <div class="card"><h2>ราคาและวันปิดรับบนหน้าเว็บ</h2><form data-form="cfg" class="cfg">${field('full_price', 'ราคาเต็ม (บาท)', { type: 'number', val: c.full_price })}${field('promo_price', 'ราคาช่วงเปิดตัว (บาท)', { type: 'number', val: c.promo_price, opt: 1 })}${field('promo_until', 'ราคาเปิดตัวถึงวันที่', { type: 'date', val: c.promo_until, opt: 1 })}${field('total', 'จำนวนที่เรียนฟรี', { type: 'number', val: c.total })}${field('free_until', 'เรียนฟรีถึงวันที่', { type: 'date', val: c.free_until, opt: 1 })}<button class="btn ink">บันทึก</button></form></div></div></section>`;
