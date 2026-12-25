@@ -38,6 +38,52 @@
     'setup-session.md': 'เตรียมเครื่องก่อนเรียน', 'new-brand.md': 'เริ่มแบรนด์ใหม่จากสินค้า', 'label.md': 'ทำฉลากหน้าและหลัง', 'improve-steps.jpg': 'ภาพตัวอย่างการแก้ 8 รอบ', 'work-console.html': 'คอนโซลทำงานของร้าน', 'thank-you.html': 'สไลด์ขอบคุณและใบประกาศ', 'look-and-fix.md': 'ภาพนี้ไม่ชอบเพราะอะไร', 'improve-step-by-step.md': 'ปรับภาพทีละขั้น',
     'brand-book.md': 'ทำสไลด์แบรนด์บุ๊ค', 'product-plan.md': 'แผนโพสต์ทั้งเดือน', 'page-check.md': 'ตรวจหน้าร้านออนไลน์', 'finish-course.md': 'รวมงานและใบประกาศ'
   };
+  /* ไอคอนของเครื่องมือ วาดจากสิ่งที่แต่ละตัวทำให้ร้าน: สีพื้น กับรูป */
+  const G = '#9bd137', K = '#141414', B = '#a3d3fc', R = '#e0a6b5', P = '#d12a72', W = '#fff';
+  const ICON = {
+    'setup-session.md': [B, `<rect x="20" y="24" width="56" height="38" rx="6" fill="${K}"/><rect x="26" y="30" width="44" height="26" rx="2" fill="${W}"/><path d="M12 66h72l-5 9H17z" fill="${K}"/><path d="M39 43l7 7 13-14" fill="none" stroke="${P}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`],
+    'new-brand.md': [G, `<circle cx="42" cy="42" r="24" fill="${W}" stroke="${K}" stroke-width="7"/><path d="M60 60l18 18" stroke="${K}" stroke-width="11" stroke-linecap="round"/><path d="M42 28l4.200 9.800L56 42l-9.800 4.200L42 56l-4.200-9.800L28 42l9.800-4.200z" fill="${P}"/>`],
+    'label.md': [R, `<path d="M26 17h44l-3 9v53q0 4-4 4H33q-4 0-4-4V26z" fill="${W}"/><path d="M26 17h44l-3 9H29z" fill="${K}"/><rect x="29" y="38" width="38" height="28" fill="${P}"/><path d="M37 48h22M37 57h14" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`],
+    'brand-book.md': [K, `<path d="M48 29q-13-9-32-6v46q19-3 32 6z" fill="${W}"/><path d="M48 29q13-9 32-6v46q-19-3-32 6z" fill="#e9e9e3"/><circle cx="32" cy="40" r="7" fill="${P}"/><circle cx="32" cy="57" r="7" fill="${B}"/><circle cx="64" cy="40" r="7" fill="${G}"/><circle cx="64" cy="57" r="7" fill="${R}"/>`],
+    'look-and-fix.md': [P, `<rect x="17" y="19" width="50" height="58" rx="6" fill="${W}"/><circle cx="32" cy="35" r="6" fill="${G}"/><path d="M23 69l15-20 10 12 6-7 9 15z" fill="${K}"/><path d="M56 49h26q5 0 5 5v14q0 5-5 5H72l-9 9v-9h-7q-5 0-5-5V54q0-5 5-5z" fill="${K}"/><path d="M61 61h16" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`],
+    'improve-step-by-step.md': [B, `<rect x="15" y="58" width="19" height="22" rx="4" fill="${W}"/><rect x="38.500" y="44" width="19" height="36" rx="4" fill="${W}"/><rect x="62" y="28" width="19" height="52" rx="4" fill="${P}"/><path d="M18 43L46 21M46 21H32M46 21v13" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`],
+    'product-plan.md': [R, `<rect x="17" y="22" width="62" height="57" rx="8" fill="${W}"/><path d="M17 38v-8q0-8 8-8h46q8 0 8 8v8z" fill="${K}"/><path d="M33 15v13M63 15v13" stroke="${K}" stroke-width="7" stroke-linecap="round"/>${[[25, 45, P], [42, 45, B], [59, 45, G], [25, 61, G], [42, 61, P], [59, 61, '#e9e9e3']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="12" height="12" rx="3" fill="${c}"/>`).join('')}`],
+    'work-console.html': [K, `<rect x="14" y="21" width="68" height="54" rx="8" fill="${W}"/><circle cx="34" cy="48" r="13" fill="none" stroke="#e9e9e3" stroke-width="7"/><path d="M34 35a13 13 0 1 1-12.400 17" fill="none" stroke="${G}" stroke-width="7" stroke-linecap="round"/><path d="M56 38h17M56 49h17M56 60h10" stroke="${B}" stroke-width="6" stroke-linecap="round"/><path d="M56 38h9" stroke="${P}" stroke-width="6" stroke-linecap="round"/>`],
+    'page-check.md': [G, `<path d="M20 42h56v32q0 4-4 4H24q-4 0-4-4z" fill="${W}"/><path d="M22 19h52l8 21q0 8-8.500 8T65 40q0 8-8.500 8T48 40q0 8-8.500 8T31 40q0 8-8.500 8T14 40z" fill="${K}"/><path d="M36 63l9 9 17-18" fill="none" stroke="${P}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`],
+    'finish-course.md': [B, `<path d="M14 30q0-6 6-6h18l7 8h31q6 0 6 6v34q0 6-6 6H20q-6 0-6-6z" fill="${K}"/><path d="M14 42h68v30q0 6-6 6H20q-6 0-6-6z" fill="${W}"/><circle cx="48" cy="60" r="11" fill="${G}"/><path d="M43 60l4 4 7-8" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`],
+    'thank-you.html': [P, `<rect x="13" y="22" width="70" height="48" rx="6" fill="${W}"/><path d="M24 36h30M24 47h20" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M56 60l-3 22 11-6 11 6-3-22z" fill="${K}"/><circle cx="64" cy="54" r="13" fill="${G}"/><circle cx="64" cy="54" r="5" fill="${W}"/>`]
+  };
+  /* ผู้ช่วยประจำบท: หน้าเดียวกัน ถือของคนละชิ้น */
+  const HELP = [[B, `<path d="M61 70h22v11H61z" fill="${W}"/><path d="M57 81h30" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`], [G, `<circle cx="70" cy="70" r="9" fill="${W}" stroke="${P}" stroke-width="5"/><path d="M77 77l7 7" stroke="${P}" stroke-width="6" stroke-linecap="round"/>`], [R, `<circle cx="66" cy="78" r="8" fill="${P}"/><circle cx="80" cy="78" r="8" fill="${B}"/><circle cx="73" cy="66" r="8" fill="${G}"/>`],
+    [B, `<path d="M62 84l3-11 15-15 8 8-15 15z" fill="${P}"/>`], [G, `<rect x="60" y="58" width="24" height="28" rx="4" fill="${P}"/><path d="M66 67h12M66 75h8" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`], [R, `<rect x="58" y="60" width="27" height="25" rx="4" fill="${W}"/><path d="M58 68h27v-4q0-4-4-4H62q-4 0-4 4z" fill="${P}"/>`], [B, `<path d="M58 72l28-13-6 28-8-9z" fill="${P}"/>`]];
+  const HELPN = ['เตรียมร้าน', 'หาจุดต่าง', 'ทำแบรนด์', 'แก้ภาพ', 'ทำโพสต์', 'วางแผน', 'เปิดเพจ'];
+  const icon = f => {
+    const h = /^unlock-(\d)/.exec(f), [c, d] = h ? HELP[h[1]] : ICON[f] || ICON['look-and-fix.md'];
+    return `<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="23" fill="${c}"/>${h ? `<path d="M28 19h40q12 0 12 12v24q0 12-12 12H46L31 80V67h-3q-12 0-12-12V31q0-12 12-12z" fill="${K}"/><circle cx="37" cy="41" r="5" fill="${W}"/><circle cx="59" cy="41" r="5" fill="${W}"/><path d="M41 52q7 6 14 0" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round"/>` : ''}${d}</svg>`;
+  };
+  /* ชื่อสั้น สิ่งที่ใส่ สิ่งที่ได้ และภาพผลงานตัวอย่าง */
+  const TOOL = {
+    'setup-session.md': ['เตรียมเครื่อง', 'บัญชี Google และ Claude', 'เครื่องที่ต่อ Drive และ Chrome แล้ว', 'l0'],
+    'new-brand.md': ['เริ่มแบรนด์', 'สินค้า 1 ชิ้น', 'จุดขายและสไตล์ภาพของร้าน', 'l1'],
+    'label.md': ['ทำฉลาก', 'ข้อมูลสินค้า', 'ฉลากหน้าและหลัง', 'gb5'],
+    'brand-book.md': ['แบรนด์บุ๊ค', 'สี ตัวอักษร และภาพที่เลือก', 'สไลด์แบรนด์บุ๊ค', 'gb1'],
+    'look-and-fix.md': ['ตรวจภาพ', 'ภาพที่ยังไม่ถูกใจ', 'เหตุผล และคำสั่งแก้', ''],
+    'improve-step-by-step.md': ['ปรับภาพ', 'ภาพแรกของร้าน', 'ภาพที่ดีขึ้นทีละเรื่อง', 'l3'],
+    'product-plan.md': ['แผนทั้งเดือน', 'สินค้าและแบรนด์บุ๊ค', 'แผนรายโพสต์พร้อมแคปชัน', 'gp2'],
+    'work-console.html': ['คอนโซลร้าน', 'แผนทั้งเดือน', 'หน้าเดียวที่เห็นงานทุกชิ้น', 'gp1'],
+    'page-check.md': ['ตรวจหน้าร้าน', 'เพจ IG และ LINE ของร้าน', 'รายการที่ต้องแก้ก่อนเปิดเพจ', ''],
+    'finish-course.md': ['รวมงาน', 'งานทั้งหมดที่ทำ', 'งานครบใน Google Drive', 'l6'],
+    'thank-you.html': ['ใบประกาศ', 'ชื่อคุณและชื่อร้าน', 'ใบประกาศและสไลด์ขอบคุณ', 'gc1']
+  };
+  HELPN.forEach((n, i) => { TOOL[`unlock-${i}.md`] = [n, 'คำตอบของคุณในบทนี้', 'Claude พาทำทีละขั้น', 'l' + i]; });
+  const SYS = [['ทำแบรนด์', ['setup-session.md', 'new-brand.md', 'label.md', 'brand-book.md']], ['ทำภาพและแผน', ['look-and-fix.md', 'improve-step-by-step.md', 'product-plan.md', 'work-console.html']], ['เปิดเพจและส่งงาน', ['page-check.md', 'finish-course.md', 'thank-you.html']], ['ผู้ช่วยประจำบท', HELPN.map((_, i) => `unlock-${i}.md`)]];
+  const NTOOL = SYS.reduce((n, g) => n + g[1].length, 0);
+  const sysGrid = () => `<div class="gh"><h2>ระบบทำงานของร้านคุณ</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="sys" tabindex="0"><p class="sl">${NTOOL} เครื่องมือ ทำงานต่อกันใน Claude</p>${SYS.map(([n, a]) => `<section><h3>${n}</h3><div>${a.map(f => `<button type="button" data-tool="${f}">${icon(f)}<span>${TOOL[f][0]}</span></button>`).join('')}</div></section>`).join('')}</div>`;
+  const sysOne = f => {
+    const [n, a, b, i] = TOOL[f], l = LESSONS.find(x => [...x.files, ...x.unlock].includes(f));
+    return `<div class="gh"><button class="bk" data-gal="files">‹ ทั้งหมด</button><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="one" tabindex="0"><div class="oh">${icon(f)}<div><h2>${n}</h2><p>${l.id === '0' ? 'ใช้ก่อนเริ่มเรียน' : 'ใช้ใน' + no(l)}</p></div></div>
+      <div class="io"><p><small>คุณใส่</small>${a}</p><i aria-hidden="true"></i><p class="o"><small>คุณได้</small>${b}</p></div>${i ? `<figure><img src="${i}.jpg" alt="ตัวอย่างผลงานจาก${n}"><figcaption>ตัวอย่างจากกล้วยนอนแดด แบรนด์สมมติ</figcaption></figure>` : ''}<p class="how">${/html$/.test(f) ? 'เป็นหน้าเว็บ เปิดใช้ได้เลย และให้ Claude เติมข้อมูลร้านให้' : 'ใส่เข้า Claude ครั้งเดียว แล้วตอบทีละข้อ'}</p></div>`;
+  };
   const fileName = f => FILE[f] || 'ผู้ช่วยของ' + (f === 'unlock-0.md' ? 'ช่วงเตรียมร้าน' : 'บทที่ ' + f[7]);
   const no = l => l.id === '0' ? 'ก่อนเริ่ม' : 'บทที่ ' + l.id;
   const FOLLOW = { self: 'ทำได้เอง', stuck: 'ทำได้ แต่มีจุดที่ติด', cannot: 'ยังทำไม่ได้' };
@@ -113,10 +159,8 @@
     cert: ['ใบประกาศ', [['gc1', 'ใบประกาศชื่อคุณ']]]
   };
   const gal = (k, n = 0) => {
-    const d = $('#gal'), files = k === 'files', [t, L] = files ? ['ไฟล์เครื่องมือที่ได้', []] : GAL[k];
-    d.className = files ? 'list' : ''; d.innerHTML = `<div class="gh"><h2>${t}</h2><button data-act="gclose" aria-label="ปิด">✕</button></div>` + (files
-      ? `<div class="gf" tabindex="0">${LESSONS.map(l => `<h3>${no(l)}</h3><ul>${[...l.files, ...l.unlock].map(f => `<li>${fileName(f)}</li>`).join('')}</ul>`).join('')}<p>โหลดได้ในห้องเรียน ตอนเรียนถึงบทนั้น</p></div>`
-      : `<div class="gt" tabindex="0" role="group" aria-label="${t} ปัดดูได้">${L.map(([i, c, s]) => `<figure><img src="${i}.jpg" alt="${c}"><figcaption>${c}${s ? ` <button data-gal="${s}">ดูทั้งชุด 6 ภาพ</button>` : ''}</figcaption></figure>`).join('')}</div>
+    const d = $('#gal'), files = k === 'files', [t, L] = files ? ['', []] : GAL[k];
+    d.className = files ? 'list' : ''; d.innerHTML = files ? sysGrid() : `<div class="gh"><h2>${t}</h2><button data-act="gclose" aria-label="ปิด">✕</button></div>` + (`<div class="gt" tabindex="0" role="group" aria-label="${t} ปัดดูได้">${L.map(([i, c, s]) => `<figure><img src="${i}.jpg" alt="${c}"><figcaption>${c}${s ? ` <button data-gal="${s}">ดูทั้งชุด 6 ภาพ</button>` : ''}</figcaption></figure>`).join('')}</div>
         <div class="gn"><button data-gstep="-1" aria-label="ภาพก่อนหน้า">ก่อนหน้า</button><span aria-live="polite"></span><button data-gstep="1" aria-label="ภาพถัดไป">ถัดไป</button></div>`);
     if (!d.open) { d.showModal(); document.documentElement.style.overflow = 'hidden'; }
     start(n);
@@ -164,11 +208,11 @@
       <div class="hop" role="group" aria-label="เลือกบท">${LESSONS.map((l, i) => `<button type="button" data-hop="${i}" aria-label="${no(l)}" ${i ? '' : 'aria-current="true"'}>${i || 'เริ่ม'}</button>`).join('')}</div>
       <ol class="path" tabindex="-1">${LESSONS.map((l, i) => `<li class="${i ? '' : 'on'}"><img src="l${l.id}.jpg" alt="" width="1120" height="840" loading="lazy"><p class="n">${no(l)}</p><h3>${l.t}</h3><p class="g">ได้ ${SHORT[i]}</p><p class="u">${l.use}</p></li>`).join('')}</ol></div></div></section>
     <section id="get" class="soft"><div class="wrap"><h2>เรียนครบ <em>ได้ของชุดนี้</em></h2><div class="have">${HAVE.map(([i, a, c, g]) => `<button type="button" class="it ${c}" data-gal="${g}"><img src="${i}.jpg" alt="" width="1120" height="840" loading="lazy"><span>${a}</span></button>`).join('')}
-      <button type="button" class="kit" data-gal="files"><b>${LESSONS.reduce((n, l) => n + l.files.length + l.unlock.length, 0)}</b><span>ไฟล์เครื่องมือ</span></button>
+      <button type="button" class="kit" data-gal="files"><span class="mi" aria-hidden="true">${['new-brand.md', 'brand-book.md', 'improve-step-by-step.md', 'product-plan.md', 'work-console.html', 'page-check.md', 'unlock-1.md', 'thank-you.html'].map(icon).join('')}</span><span>ระบบทำงาน ${NTOOL} เครื่องมือ</span></button>
       <div class="sw"><div class="swt" tabindex="0" role="group" aria-label="โพสต์ชุด 6 ภาพ ปัดดูได้">${SETCAP.map((t, i) => `<button type="button" data-gal="set" data-n="${i}" aria-label="เปิดภาพที่ ${i + 1} ${t}"><img src="set${i + 1}.jpg" alt="" width="800" height="1000" loading="lazy"></button>`).join('')}</div><p><b>โพสต์ชุด</b> ปัดดูต่อกัน 6 ภาพ</p></div></div></div></section>
     <section class="prep"><div class="wrap"><h2>ก่อนเรียน มีแค่ 3 อย่าง</h2><ul class="need"><li><b>สินค้า 1 ชิ้น</b>ยังไม่มีโลโก้ก็เริ่มได้</li><li><b>คอมที่มี Chrome</b>มือถือดูคลิปได้</li><li><b>บัญชี Google และ Claude</b>แบบฟรีเรียนได้ครบ</li></ul></div></section>
     <section class="buy" id="price"><div class="wrap two"><div class="tag">${free ? `<h2>เรียนฟรี</h2><p class="big">${until(o)}</p><p class="full">ราคาเต็ม ${price}</p>` : `<h2>${price}</h2><p class="big">จ่ายครั้งเดียว</p>`}
-        <ul class="inc"><li>คลิปสอน 7 ช่วง</li><li>ไฟล์เครื่องมือทุกบท</li><li>ติดตรงไหน ถามทาง LINE</li></ul></div>
+        <ul class="inc"><li>คลิปสอน 7 ช่วง</li><li>ระบบทำงาน ${NTOOL} เครื่องมือ</li><li>ติดตรงไหน ถามทาง LINE</li></ul></div>
       <div class="card" id="join">${form(o, free, st)}</div></div></section>
     <section><div class="wrap two"><h2>ถามบ่อย</h2><div class="faq">
       <details><summary>สมัครแล้วเริ่มเรียนยังไง</summary><p>ทีมติดต่อกลับเพื่อยืนยัน${free ? '' : 'และแจ้งวิธีชำระ'} แล้วคุณเข้าเรียนด้วย Google</p></details>
@@ -214,7 +258,7 @@
     const r = data.room, P = r.progress || {}, done = LESSONS.filter(l => P[l.id] && P[l.id].follow).length;
     if (open === null) open = (LESSONS.find(l => !(P[l.id] && P[l.id].follow)) || LESSONS[6]).id;
     const l = LESSONS.find(x => x.id === open), p = P[l.id] || {}, vid = video(r.videos && r.videos[l.id]);
-    const files = (a, lock) => a.map(f => `<li><div><b>${fileName(f)}</b><small>${f}</small></div>${lock ? '<span class="lock">รอคำตอบ</span>' : `<button class="btn ghost sm" data-file="${f}">ดาวน์โหลด</button>`}</li>`).join('');
+    const files = (a, lock) => a.map(f => `<li>${f in TOOL ? icon(f) : ''}<div><b>${fileName(f)}</b><small>${f}</small></div>${lock ? '<span class="lock">รอคำตอบ</span>' : `<button class="btn ghost sm" data-file="${f}">ดาวน์โหลด</button>`}</li>`).join('');
     return `<section class="page"><div class="wrap room">
       <nav class="side" aria-label="บทเรียน"><p class="hi">${esc(r.student.name)} <span>ทำแล้ว ${done} จาก 7</span></p><div class="bar"><i style="width:${done / 7 * 100}%"></i></div>
         <div class="lst">${LESSONS.map(x => `<button data-les="${x.id}" class="${x.id === l.id ? 'now' : ''} ${P[x.id] && P[x.id].follow ? 'ok' : ''}" ${x.id === l.id ? 'aria-current="true"' : ''}><i></i><span><small>${no(x)}</small>${x.t}</span></button>`).join('')}</div>
@@ -328,6 +372,7 @@
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
     if (b.dataset.brand) { brand = +b.dataset.brand; $('#cmp').innerHTML = compare(); $('#s-a').src = `a-${BRANDS[brand].k}.jpg`; $('#s-b').src = `b-${BRANDS[brand].k}.jpg`; document.querySelectorAll('[data-brand]').forEach((x, i) => x.setAttribute('aria-pressed', i === brand)); }
     else if (b.dataset.hop) { const w = $('.path'), k = w.children; w.scrollTo({ left: k[+b.dataset.hop].offsetLeft - k[0].offsetLeft, behavior: 'smooth' }); }
+    else if (b.dataset.tool) { const d = $('#gal'); d.innerHTML = sysOne(b.dataset.tool); d.querySelector('.bk').focus({ preventScroll: true }); }
     else if (b.dataset.gal) gal(b.dataset.gal, +b.dataset.n || 0);
     else if (a === 'wrap') wrap();
     else if (a === 'gclose') $('#gal').close();
