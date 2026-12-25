@@ -144,3 +144,4 @@ section{padding-block:52px}#demo .wrap{flex-wrap:nowrap;gap:14px;padding-block:0
 .have .kit{gap:0}.have .kit .mi{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:0 0 12px}.have .kit .mi:after{display:none}.have .kit span:not(.mi){margin-top:0}
 @media(hover:hover){.sys button:hover{transform:translateY(-3px)}}
 @media(max-width:600px){.sys section>div{gap:14px 10px}.sys button{font-size:14px}.have .kit .mi{gap:6px}.oh .ic{width:88px}.oh h2{font-size:25px}.io p{padding:12px;font-size:17px}}
+#get h2 span{display:inline-block}#get .ex{margin:-14px 0 24px;color:var(--muted);font-size:17px}
