@@ -47,6 +47,7 @@
     'brand-book.md': [K, `<path d="M48 29q-13-9-32-6v46q19-3 32 6z" fill="${W}"/><path d="M48 29q13-9 32-6v46q-19-3-32 6z" fill="#e9e9e3"/><circle cx="32" cy="40" r="7" fill="${P}"/><circle cx="32" cy="57" r="7" fill="${B}"/><circle cx="64" cy="40" r="7" fill="${G}"/><circle cx="64" cy="57" r="7" fill="${R}"/>`],
     'look-and-fix.md': [P, `<rect x="17" y="19" width="50" height="58" rx="6" fill="${W}"/><circle cx="32" cy="35" r="6" fill="${G}"/><path d="M23 69l15-20 10 12 6-7 9 15z" fill="${K}"/><path d="M56 49h26q5 0 5 5v14q0 5-5 5H72l-9 9v-9h-7q-5 0-5-5V54q0-5 5-5z" fill="${K}"/><path d="M61 61h16" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`],
     'improve-step-by-step.md': [B, `<rect x="15" y="58" width="19" height="22" rx="4" fill="${W}"/><rect x="38.500" y="44" width="19" height="36" rx="4" fill="${W}"/><rect x="62" y="28" width="19" height="52" rx="4" fill="${P}"/><path d="M18 43L46 21M46 21H32M46 21v13" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`],
+    'improve-steps.jpg': [K, `<rect x="14" y="26" width="30" height="44" rx="5" fill="${B}"/><rect x="52" y="26" width="30" height="44" rx="5" fill="${G}"/><path d="M22 41l14 14M36 41L22 55" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M59 48l6 7 11-14" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`],
     'product-plan.md': [R, `<rect x="17" y="22" width="62" height="57" rx="8" fill="${W}"/><path d="M17 38v-8q0-8 8-8h46q8 0 8 8v8z" fill="${K}"/><path d="M33 15v13M63 15v13" stroke="${K}" stroke-width="7" stroke-linecap="round"/>${[[25, 45, P], [42, 45, B], [59, 45, G], [25, 61, G], [42, 61, P], [59, 61, '#e9e9e3']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="12" height="12" rx="3" fill="${c}"/>`).join('')}`],
     'work-console.html': [K, `<rect x="14" y="21" width="68" height="54" rx="8" fill="${W}"/><circle cx="34" cy="48" r="13" fill="none" stroke="#e9e9e3" stroke-width="7"/><path d="M34 35a13 13 0 1 1-12.400 17" fill="none" stroke="${G}" stroke-width="7" stroke-linecap="round"/><path d="M56 38h17M56 49h17M56 60h10" stroke="${B}" stroke-width="6" stroke-linecap="round"/><path d="M56 38h9" stroke="${P}" stroke-width="6" stroke-linecap="round"/>`],
     'page-check.md': [G, `<path d="M20 42h56v32q0 4-4 4H24q-4 0-4-4z" fill="${W}"/><path d="M22 19h52l8 21q0 8-8.500 8T65 40q0 8-8.500 8T48 40q0 8-8.500 8T31 40q0 8-8.500 8T14 40z" fill="${K}"/><path d="M36 63l9 9 17-18" fill="none" stroke="${P}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`],
@@ -69,6 +70,7 @@
     'brand-book.md': ['แบรนด์บุ๊ค', 'สี ตัวอักษร และภาพที่เลือก', 'สไลด์แบรนด์บุ๊ค', 'gb1'],
     'look-and-fix.md': ['ตรวจภาพ', 'ภาพที่ยังไม่ถูกใจ', 'เหตุผล และคำสั่งแก้', ''],
     'improve-step-by-step.md': ['ปรับภาพ', 'ภาพแรกของร้าน', 'ภาพที่ดีขึ้นทีละเรื่อง', 'l3'],
+    'improve-steps.jpg': ['ฝึกแก้ภาพ', 'เวลาดูภาพ 8 รอบ', 'รู้ว่าภาพพลาดตรงไหน', 'l3'],
     'product-plan.md': ['แผนทั้งเดือน', 'สินค้าและแบรนด์บุ๊ค', 'แผนรายโพสต์พร้อมแคปชัน', 'gp2'],
     'work-console.html': ['คอนโซลร้าน', 'แผนทั้งเดือน', 'หน้าเดียวที่เห็นงานทุกชิ้น', 'gp1'],
     'page-check.md': ['ตรวจหน้าร้าน', 'เพจ IG และ LINE ของร้าน', 'รายการที่ต้องแก้ก่อนเปิดเพจ', ''],
@@ -76,13 +78,13 @@
     'thank-you.html': ['ใบประกาศ', 'ชื่อคุณและชื่อร้าน', 'ใบประกาศและสไลด์ขอบคุณ', 'gc1']
   };
   HELPN.forEach((n, i) => { TOOL[`unlock-${i}.md`] = [n, 'คำตอบของคุณในบทนี้', 'Claude ช่วยทำต่อ', 'l' + i]; });
-  const SYS = [['ทำแบรนด์', ['setup-session.md', 'new-brand.md', 'label.md', 'brand-book.md']], ['ทำภาพและแผน', ['look-and-fix.md', 'improve-step-by-step.md', 'product-plan.md', 'work-console.html']], ['เปิดเพจและส่งงาน', ['page-check.md', 'finish-course.md', 'thank-you.html']], ['ผู้ช่วยประจำบท', HELPN.map((_, i) => `unlock-${i}.md`)]];
+  const SYS = [['ทำแบรนด์', ['setup-session.md', 'new-brand.md', 'label.md', 'brand-book.md']], ['ทำภาพและแผน', ['look-and-fix.md', 'improve-steps.jpg', 'improve-step-by-step.md', 'product-plan.md']], ['เปิดเพจและเก็บงาน', ['work-console.html', 'page-check.md', 'finish-course.md', 'thank-you.html']], ['ผู้ช่วยประจำบท', HELPN.map((_, i) => `unlock-${i}.md`)]];
   const NTOOL = SYS.reduce((n, g) => n + g[1].length, 0);
-  const sysGrid = () => `<div class="gh"><h2>ระบบทำงานของร้านคุณ</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="sys" tabindex="0"><p class="sl">${NTOOL} เครื่องมือ ทำงานต่อกันใน Claude</p>${SYS.map(([n, a]) => `<section><h3>${n}</h3><div>${a.map(f => `<button type="button" data-tool="${f}">${icon(f)}<span>${TOOL[f][0]}</span></button>`).join('')}</div></section>`).join('')}</div>`;
+  const sysGrid = () => `<div class="gh"><h2>ระบบทำงานของร้านคุณ</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="sys" tabindex="0"><p class="sl">${NTOOL} เครื่องมือ แถมให้ ไม่มีค่าใช้จ่ายเพิ่ม</p>${SYS.map(([n, a]) => `<section><h3>${n}</h3><div>${a.map(f => `<button type="button" data-tool="${f}">${icon(f)}<span>${TOOL[f][0]}</span></button>`).join('')}</div></section>`).join('')}</div>`;
   const sysOne = f => {
     const [n, a, b, i] = TOOL[f], l = LESSONS.find(x => [...x.files, ...x.unlock].includes(f));
     return `<div class="gh"><button class="bk" data-gal="files">‹ ทั้งหมด</button><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="one" tabindex="0"><div class="oh">${icon(f)}<div><h2>${n}</h2><p>${l.id === '0' ? 'ใช้ก่อนเริ่มเรียน' : 'ใช้ใน' + no(l)}</p></div></div>
-      <div class="io"><p><small>คุณใส่</small>${a}</p><i aria-hidden="true"></i><p class="o"><small>คุณได้</small>${b}</p></div>${i ? `<figure><img src="${i}.jpg" alt="ตัวอย่างผลงานจาก${n}"><figcaption>ตัวอย่างจากกล้วยนอนแดด แบรนด์สมมติ</figcaption></figure>` : ''}<p class="how">${/html$/.test(f) ? 'เป็นหน้าเว็บ เปิดใช้ได้เลย และให้ Claude เติมข้อมูลร้านให้' : 'ใส่เข้า Claude ครั้งเดียว แล้วตอบทีละข้อ'}</p></div>`;
+      <div class="io"><p><small>คุณใส่</small>${a}</p><i aria-hidden="true"></i><p class="o"><small>คุณได้</small>${b}</p></div>${i ? `<figure><img src="${i}.jpg" alt="ตัวอย่างผลงานจาก${n}"><figcaption>ตัวอย่างจากกล้วยนอนแดด แบรนด์สมมติ</figcaption></figure>` : ''}<p class="how">${/html$/.test(f) ? 'เป็นหน้าเว็บ เปิดใช้ได้เลย และให้ Claude เติมข้อมูลร้านให้' : /jpg$/.test(f) ? 'เป็นภาพ เปิดดูแล้วลองทายก่อนอ่านเฉลย' : 'ใส่เข้า Claude ครั้งเดียว แล้วตอบทีละข้อ'}</p></div>`;
   };
   const fileName = f => FILE[f] || 'ผู้ช่วยของ' + (f === 'unlock-0.md' ? 'ช่วงเตรียมร้าน' : 'บทที่ ' + f[7]);
   const no = l => l.id === '0' ? 'ก่อนเริ่ม' : 'บทที่ ' + l.id;
@@ -140,6 +142,8 @@
   const baht = n => Number(n).toLocaleString('en-US') + ' บาท';
   const SENT = 'academy-sent';
   const sent = { get() { try { return JSON.parse(localStorage.getItem(SENT)); } catch (e) { return null; } }, set(v) { try { v ? localStorage.setItem(SENT, JSON.stringify(v)) : localStorage.removeItem(SENT); } catch (e) { /* ไม่เป็นไร */ } } };
+  /* ราคาที่จ่ายตอนนี้: ช่วงเปิดตัวก่อน แล้วค่อยราคาเต็ม */
+  const nextPrice = o => o.promo_price ? `หลังจากนั้น ${baht(o.promo_price)}${o.promo_until ? ' ถึง ' + thDate(o.promo_until) : ''} แล้วปรับเป็น ${baht(o.full_price)}` : `ราคาเต็ม ${baht(o.full_price)}`;
   const until = o => o.free_until ? `ถึง ${thDate(o.free_until)} หรือจนกว่าจะเต็ม` : 'จนกว่าจะเต็ม';
 
   const PAIN = [
@@ -189,12 +193,12 @@
   const SHORT = ['ข้อมูลร้านครบ 1 ไฟล์', 'จุดขาย 1 ประโยค', 'ไฟล์สี ฟอนต์ และฉลาก', 'ภาพ 4 ภาพ พร้อมใส่ข้อความ', 'แนะนำตัว สินค้า ของจริง และราคา', 'แผนโพสต์พร้อมแคปชัน', 'โพสต์แรกที่ตั้งเวลาแล้ว'];
 
   function home() {
-    const o = data.offer || {}, free = o.plan !== 'paid', st = data.room && data.room.student, cta = st ? ['learn', 'เข้าห้องเรียน'] : ['join', free ? 'สมัครเรียนฟรี' : 'สมัครเรียน'];
-    const price = o.full_price ? baht(o.full_price) : '';
+    const o = data.offer || {}, free = o.plan !== 'paid' && o.plan !== 'promo', st = data.room && data.room.student, cta = st ? ['learn', 'เข้าห้องเรียน'] : ['join', free ? 'สมัครเรียนฟรี' : 'สมัครเรียน'];
+    const promo = o.plan === 'promo', price = o.full_price ? baht(promo ? o.promo_price : o.full_price) : '', once = promo ? `จ่ายครั้งเดียว ${o.promo_until ? 'ถึง ' + thDate(o.promo_until) + ' ' : ''}จากนั้น ${baht(o.full_price)}` : 'จ่ายครั้งเดียว';
     return `<section class="hero"><div class="wrap">
       <div class="copy"><h1><span>เรียนทำภาพ AI</span> <span>ให้เป็น<em>แบรนด์คุณ</em></span></h1>
-        ${free ? `<p class="deal"><b>เรียนฟรี</b><span>${until(o)}</span></p>` : `<p class="deal"><b>${price}</b><span>จ่ายครั้งเดียว</span></p>`}
-        <a class="btn green lg" href="#${cta[0]}">${cta[1]}</a>${free ? `<p class="seat"><span>รับ ${o.total || 10} คน</span><span>ราคาเต็ม ${price}</span></p>` : ''}</div></div>
+        ${free ? `<p class="deal"><b>เรียนฟรี</b><span>${until(o)}</span></p>` : `<p class="deal"><b>${price}</b><span>${once}</span></p>`}
+        <a class="btn green lg" href="#${cta[0]}">${cta[1]}</a>${free ? `<p class="seat"><span>รับ ${o.total || 10} คน</span><span>${nextPrice(o)}</span></p>` : ''}</div></div>
       <button class="deck" type="button" data-act="deal" style="--d:${DECK[top][1]}" aria-label="ดูภาพถัดไป">${DECK.map(([i, , n], k) => `<img src="${i}.jpg" alt="ภาพโพสต์ของ${n}" data-p="${(k - top + DECK.length) % DECK.length}" width="520" height="650">`).join('')}</button>
       <div class="wall" role="img" aria-label="ภาพโพสต์ของกร้วม หาย กล้วยนอนแดด และ Twin Orange Juice">${WALL.map(c => `<div>${[...c, ...c].map(i => `<img src="${i}.jpg" alt="" width="520" height="650">`).join('')}</div>`).join('')}</div></section>
     <section class="cmp" id="compare"><div class="wrap"><h2>สินค้าเดิม <em>ภาพใหม่</em></h2><div id="cmp">${compare()}</div>
@@ -211,7 +215,7 @@
       <button type="button" class="kit" data-gal="files"><span class="mi" aria-hidden="true">${['new-brand.md', 'brand-book.md', 'improve-step-by-step.md', 'product-plan.md', 'work-console.html', 'page-check.md', 'unlock-1.md', 'thank-you.html'].map(icon).join('')}</span><span>ระบบทำงาน ${NTOOL} เครื่องมือ</span></button>
       <div class="sw"><div class="swt" tabindex="0" role="group" aria-label="โพสต์ชุด 6 ภาพ ปัดดูได้">${SETCAP.map((t, i) => `<button type="button" data-gal="set" data-n="${i}" aria-label="เปิดภาพที่ ${i + 1} ${t}"><img src="set${i + 1}.jpg" alt="" width="800" height="1000" loading="lazy"></button>`).join('')}</div><p><b>โพสต์ชุด</b> ปัดดูต่อกัน 6 ภาพ</p></div></div></div></section>
     <section class="prep"><div class="wrap"><h2>ก่อนเรียน มีแค่ 3 อย่าง</h2><ul class="need"><li><b>สินค้า 1 ชิ้น</b>ยังไม่มีโลโก้ก็เริ่มได้</li><li><b>คอมที่มี Chrome</b>มือถือดูคลิปได้</li><li><b>บัญชี Google และ Claude</b>แบบฟรีเรียนได้ครบ</li></ul></div></section>
-    <section class="buy" id="price"><div class="wrap two"><div class="tag">${free ? `<h2>เรียนฟรี</h2><p class="big">${until(o)}</p><p class="full">ราคาเต็ม ${price}</p>` : `<h2>${price}</h2><p class="big">จ่ายครั้งเดียว</p>`}
+    <section class="buy" id="price"><div class="wrap two"><div class="tag">${free ? `<h2>เรียนฟรี</h2><p class="big">${until(o)}</p><p class="full">${nextPrice(o)}</p>` : `<h2>${price}</h2><p class="big">${once}</p>`}
         <ul class="inc"><li>คลิปสอน 7 ช่วง</li><li>ระบบทำงาน ${NTOOL} เครื่องมือ</li><li>ติดตรงไหน ถามทาง LINE</li></ul></div>
       <div class="card" id="join">${form(o, free, st)}</div></div></section>
     <section><div class="wrap two"><h2>ถามบ่อย</h2><div class="faq">
@@ -322,7 +326,7 @@
         <div class="card"><h2>ขอนัดปรึกษา</h2><ul class="says">${T.consults.map(c => `<li>${esc(c.topic)}<small>${esc(c.name)} สะดวก ${esc(c.when)} ติดต่อ ${esc(c.contact)}</small></li>`).join('') || '<li>ยังไม่มีคนขอ</li>'}</ul></div></div>
       <div class="card"><h2>รีวิวที่ลงเพจได้</h2><div class="revs">${T.feedback.filter(f => f.review_ok).map((f, i) => `<div>${cardHtml(f.review, showName(f, f), f.plan === 'free')}<p class="hint">${f.photo_ok ? 'ใช้ภาพผลงานได้' : 'ห้ามใช้ภาพผลงาน'}</p><button class="btn ghost sm" data-copyrev="${i}">คัดลอกไปทำโพสต์</button></div>`).join('') || '<p>ยังไม่มีรีวิว</p>'}</div></div>
       <div class="card"><h2>รายชื่อผู้เรียน</h2><div class="studs">${T.students.map(s => `<div class="st"><div><b>${esc(s.name)}</b><small>${esc(s.sells || s.shop)}</small></div><div><small>ติดต่อ</small>${esc(s.contact)}</div><div><small>เรียนแล้ว</small>${+s.done || 0} จาก 7${s.status !== 'confirmed' || +s.done < 7 ? '' : s.wrap_at ? `<small class="wy">เปิด Wrap แล้ว ${thDate(new Date(+new Date(s.wrap_at) + 7 * 36e5).toISOString().slice(0, 10))}</small>` : '<small class="wn">ยังไม่เปิด Wrap</small>'}</div><div><label for="st-${esc(s.id)}"><small>สถานะ</small></label><select id="st-${esc(s.id)}" data-st="${esc(s.id)}">${Object.entries(ST).map(([k, t]) => `<option value="${k}" ${k === (s.status === 'confirmed' ? s.plan : s.status) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`).join('')}</div></div>
-      <div class="card"><h2>ราคาและวันปิดรับบนหน้าเว็บ</h2><form data-form="cfg" class="cfg">${field('full_price', 'ราคาเต็ม (บาท)', { type: 'number', val: c.full_price })}${field('total', 'จำนวนที่เรียนฟรี', { type: 'number', val: c.total })}${field('free_until', 'เรียนฟรีถึงวันที่', { type: 'date', val: c.free_until, opt: 1 })}<button class="btn ink">บันทึก</button></form></div></div></section>`;
+      <div class="card"><h2>ราคาและวันปิดรับบนหน้าเว็บ</h2><form data-form="cfg" class="cfg">${field('full_price', 'ราคาเต็ม (บาท)', { type: 'number', val: c.full_price })}${field('promo_price', 'ราคาช่วงเปิดตัว (บาท)', { type: 'number', val: c.promo_price, opt: 1 })}${field('promo_until', 'ราคาเปิดตัวถึงวันที่', { type: 'date', val: c.promo_until, opt: 1 })}${field('total', 'จำนวนที่เรียนฟรี', { type: 'number', val: c.total })}${field('free_until', 'เรียนฟรีถึงวันที่', { type: 'date', val: c.free_until, opt: 1 })}<button class="btn ink">บันทึก</button></form></div></div></section>`;
   }
 
   /* ---------- วาดหน้า ---------- */
@@ -359,7 +363,7 @@
     if (blank) { blank.focus(); toast('ช่องนี้ยังว่างอยู่'); return; }
     busy(b, async () => {
       if (k === 'join') { await S.join(d); sent.set({ name: d.name, contact: d.contact, email: d.email }); draft.del(k); await render(true); $('#join').scrollIntoView(); return; }
-      if (k === 'cfg') { await S.saveOffer({ full_price: +d.full_price, total: +d.total, free_until: d.free_until || null }); draft.del(k); await render(true); toast('หน้าเว็บเปลี่ยนตามแล้ว'); return; }
+      if (k === 'cfg') { await S.saveOffer({ full_price: +d.full_price, total: +d.total, free_until: d.free_until || null, promo_price: +d.promo_price || null, promo_until: d.promo_until || null }); draft.del(k); await render(true); toast('หน้าเว็บเปลี่ยนตามแล้ว'); return; }
       if (k === 'fb') await S.sendFeedback(d);
       else if (k === 'con') await S.askConsult(d);
       else if (f.dataset.kind === 'ans') { await S.saveLesson(open, { answer: d.answer }); draft.del(k); await render(true); toast('เปิดไฟล์ผู้ช่วยให้แล้ว'); return; }

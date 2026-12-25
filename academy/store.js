@@ -15,7 +15,7 @@
       ['ตัวอย่าง ง', 'สบู่ทำเอง', 4], ['ตัวอย่าง จ', 'ร้านก๋วยเตี๋ยว', 2]
     ].map(([name, shop, done], i) => ({ id: 's' + i, email: `sample${i + 1}@example.com`, name, shop, sells: shop, contact: 'LINE ตัวอย่าง', status: 'confirmed', plan: 'free', done, review_ok: true, wrap_at: i === 0 ? '2026-12-23T05:00:00Z' : null }));
     const waiting = { id: 'w1', email: 'sample6@example.com', name: 'ตัวอย่าง ฉ', shop: '', sells: 'น้ำพริก', contact: 'LINE ตัวอย่าง', status: 'pending', plan: 'free', done: 0, review_ok: false };
-    const OFFER = { total: 10, free_until: '2027-01-31', full_price: 2990 };
+    const OFFER = { total: 10, free_until: '2027-01-15', promo_price: 899, promo_until: '2027-02-28', full_price: 2990 };
     const today = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
     const L = ['0', '1', '2', '3', '4', '5', '6'];
     const how = { 0: 'aabaa', 1: 'aaaba', 2: 'aabb', 3: 'bcab', 4: 'aab', 5: 'bab', 6: 'ab' };
@@ -36,10 +36,10 @@
       async offer() {
         const s = read(), o = { ...OFFER, ...s.offer }, used = s.full ? o.total : (s.student && s.student.status === 'confirmed' && s.student.plan === 'free' ? 1 : 0);
         const left = Math.max(0, o.total - used);
-        return { ...o, left, open: true, plan: left > 0 && (!o.free_until || today() <= o.free_until) ? 'free' : 'paid' };
+        return { ...o, left, open: true, plan: left > 0 && (!o.free_until || today() <= o.free_until) ? 'free' : o.promo_price && (!o.promo_until || today() <= o.promo_until) ? 'promo' : 'paid' };
       },
       async saveOffer(o) { patch({ offer: o }); },
-      async join(f) { const { plan } = await this.offer(); patch({ student: { ...f, email: f.email.toLowerCase(), plan, status: 'pending', review_ok: false }, in: null }); },
+      async join(f) { const plan = (await this.offer()).plan === 'free' ? 'free' : 'paid'; patch({ student: { ...f, email: f.email.toLowerCase(), plan, status: 'pending', review_ok: false }, in: null }); },
       async room() {
         const s = read();
         return { student: s.student && s.student.email === s.in ? s.student : null, progress: s.progress || {}, feedback: s.feedback || null, consult: s.consult || null, videos: {} };

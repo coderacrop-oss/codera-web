@@ -6,7 +6,9 @@ create table if not exists public.academy_settings(
   id boolean primary key default true check (id),
   seats int not null default 10 check (seats >= 0),
   is_open boolean not null default true,
-  free_until date default '2027-01-31', -- ว่างไว้ = ฟรีจนกว่าจะเต็ม
+  free_until date default '2027-01-15', -- ว่างไว้ = ฟรีจนกว่าจะเต็ม
+  promo_price int default 899 check (promo_price > 0), -- ราคาช่วงเปิดตัว ว่างไว้ = ข้ามไปราคาเต็ม
+  promo_until date default '2027-02-28',
   full_price int not null default 2990 check (full_price > 0)
 );
 insert into public.academy_settings(id) values (true) on conflict do nothing;
@@ -91,11 +93,12 @@ language sql stable security definer set search_path to '' as $$
   where s.email = lower(auth.jwt()->>'email') and (not p_confirmed or s.status = 'confirmed');
 $$;
 
--- ข้อเสนอบนหน้าเว็บ: ฟรีถึงวันที่กำหนดหรือจนกว่าจะเต็ม จากนั้นราคาเต็ม (นับวันตามเวลาไทย)
+-- ข้อเสนอบนหน้าเว็บ: ฟรีถึงวันที่กำหนดหรือจนกว่าจะเต็ม จากนั้นราคาเปิดตัว แล้วค่อยราคาเต็ม (นับวันตามเวลาไทย)
 create or replace function public.academy_offer() returns jsonb
 language sql stable security definer set search_path to '' as $$
-  select jsonb_build_object('total', c.seats, 'open', c.is_open, 'free_until', c.free_until, 'full_price', c.full_price, 'left', l.n,
-    'plan', case when l.n > 0 and (c.free_until is null or (now() at time zone 'Asia/Bangkok')::date <= c.free_until) then 'free' else 'paid' end)
+  select jsonb_build_object('total', c.seats, 'open', c.is_open, 'free_until', c.free_until, 'full_price', c.full_price, 'promo_price', c.promo_price, 'promo_until', c.promo_until, 'left', l.n,
+    'plan', case when l.n > 0 and (c.free_until is null or (now() at time zone 'Asia/Bangkok')::date <= c.free_until) then 'free'
+      when c.promo_price is not null and (c.promo_until is null or (now() at time zone 'Asia/Bangkok')::date <= c.promo_until) then 'promo' else 'paid' end)
   from public.academy_settings c cross join lateral (
     select greatest(0, c.seats - count(*)) as n from public.academy_students s where s.status='confirmed' and s.plan='free') l;
 $$;
@@ -108,7 +111,7 @@ begin
   if not (select is_open from public.academy_settings) then raise exception 'closed'; end if;
   if (select count(*) from public.academy_students s where s.created_at > now() - interval '1 hour') >= 100 then raise exception 'busy'; end if;
   insert into public.academy_students(email,name,sells,contact,hope,plan)
-  values (lower(btrim(p->>'email')), btrim(p->>'name'), btrim(p->>'sells'), btrim(p->>'contact'), nullif(btrim(p->>'hope'),''), public.academy_offer()->>'plan')
+  values (lower(btrim(p->>'email')), btrim(p->>'name'), btrim(p->>'sells'), btrim(p->>'contact'), nullif(btrim(p->>'hope'),''), case when public.academy_offer()->>'plan' = 'free' then 'free' else 'paid' end)
   on conflict (email) do nothing;
 end $$;
 
@@ -216,7 +219,8 @@ create or replace function public.academy_save_offer(p jsonb) returns void
 language plpgsql volatile security definer set search_path to '' as $$
 begin
   if public.is_media_plan_admin() is not true then raise exception 'team only'; end if;
-  update public.academy_settings set seats=(p->>'total')::int, free_until=(p->>'free_until')::date, full_price=(p->>'full_price')::int where id;
+  update public.academy_settings set seats=(p->>'total')::int, free_until=(p->>'free_until')::date, full_price=(p->>'full_price')::int,
+    promo_price=(p->>'promo_price')::int, promo_until=(p->>'promo_until')::date where id;
 end $$;
 
 create or replace function public.academy_can_read_file(p_name text) returns boolean
