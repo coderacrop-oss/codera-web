@@ -80,7 +80,7 @@
   HELPN.forEach((n, i) => { TOOL[`unlock-${i}.md`] = [n, 'คำตอบของคุณในบทนี้', 'Claude ช่วยทำต่อ', 'l' + i]; });
   const SYS = [['ทำแบรนด์', ['setup-session.md', 'new-brand.md', 'label.md', 'brand-book.md']], ['ทำภาพและแผน', ['look-and-fix.md', 'improve-steps.jpg', 'improve-step-by-step.md', 'product-plan.md']], ['เปิดเพจและเก็บงาน', ['work-console.html', 'page-check.md', 'finish-course.md', 'thank-you.html']], ['ผู้ช่วยประจำบท', HELPN.map((_, i) => `unlock-${i}.md`)]];
   const NTOOL = SYS.reduce((n, g) => n + g[1].length, 0);
-  const sysGrid = () => `<div class="gh"><h2>ระบบทำงานของร้านคุณ</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="sys" tabindex="0"><p class="sl">${NTOOL} เครื่องมือ แถมให้ในคอร์ส</p>${SYS.map(([n, a]) => `<section><h3>${n}</h3><div>${a.map(f => `<button type="button" data-tool="${f}">${icon(f)}<span>${TOOL[f][0]}</span></button>`).join('')}</div></section>`).join('')}</div>`;
+  const sysGrid = () => `<div class="gh"><h2>ระบบทำงานของร้านคุณ</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="sys" tabindex="0"><p class="sl">${NTOOL} เครื่องมือและสกิล แถมให้ Claude ของคุณเก่งขึ้น</p>${SYS.map(([n, a]) => `<section><h3>${n}</h3><div>${a.map(f => `<button type="button" data-tool="${f}">${icon(f)}<span>${TOOL[f][0]}</span></button>`).join('')}</div></section>`).join('')}</div>`;
   const sysOne = f => {
     const [n, a, b, i] = TOOL[f], l = LESSONS.find(x => [...x.files, ...x.unlock].includes(f));
     return `<div class="gh"><button class="bk" data-gal="files">‹ ทั้งหมด</button><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="one" tabindex="0"><div class="oh">${icon(f)}<div><h2>${n}</h2><p>${l.id === '0' ? 'ใช้ก่อนเริ่มเรียน' : 'ใช้ใน' + no(l)}</p></div></div>
@@ -216,7 +216,7 @@
       <div class="sw"><div class="swt" tabindex="0" role="group" aria-label="โพสต์ชุด 6 ภาพ ปัดดูได้">${SETCAP.map((t, i) => `<button type="button" data-gal="set" data-n="${i}" aria-label="เปิดภาพที่ ${i + 1} ${t}"><img src="set${i + 1}.jpg" alt="" width="800" height="1000" loading="lazy"></button>`).join('')}</div><p><b>โพสต์ชุด</b> ปัดดูต่อกัน 6 ภาพ</p></div></div></div></section>
     <section class="prep"><div class="wrap"><h2>ก่อนเรียน มีแค่ 3 อย่าง</h2><ul class="need"><li><b>สินค้า 1 ชิ้น</b>ยังไม่มีโลโก้ก็เริ่มได้</li><li><b>คอมที่มี Chrome</b>มือถือดูคลิปได้</li><li><b>Claude Pro และ Google AI Pro</b>แพ็กนี้ขึ้นไป จ่ายเอง ไม่รวมในคอร์ส</li></ul></div></section>
     <section class="buy" id="price"><div class="wrap two"><div class="tag">${free ? `<h2>เรียนฟรี</h2><p class="big">${until(o)}</p><p class="full">${nextPrice(o)}</p>` : `<h2>${price}</h2><p class="big">${once}</p>`}
-        <ul class="inc"><li>คลิปสอน 7 ช่วง</li><li>ระบบทำงาน ${NTOOL} เครื่องมือ</li><li>ติดตรงไหน ถามทาง LINE</li></ul></div>
+        <ul class="inc"><li>คลิปสอน 7 ช่วง</li><li>${NTOOL} เครื่องมือและสกิล ให้ Claude ของคุณเก่งขึ้น</li><li>ติดตรงไหน ถามทาง LINE</li></ul></div>
       <div class="card" id="join">${form(o, free, st)}</div></div></section>
     <section><div class="wrap two"><h2>ถามบ่อย</h2><div class="faq">
       <details><summary>สมัครแล้วเริ่มเรียนยังไง</summary><p>ทีมติดต่อกลับเพื่อยืนยัน${free ? '' : 'และแจ้งวิธีชำระ'} แล้วคุณเข้าเรียนด้วย Google</p></details>
