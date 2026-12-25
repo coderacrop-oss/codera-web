@@ -75,7 +75,7 @@
     'finish-course.md': ['รวมงาน', 'งานทั้งหมดที่ทำ', 'งานครบใน Google Drive', 'l6'],
     'thank-you.html': ['ใบประกาศ', 'ชื่อคุณและชื่อร้าน', 'ใบประกาศและสไลด์ขอบคุณ', 'gc1']
   };
-  HELPN.forEach((n, i) => { TOOL[`unlock-${i}.md`] = [n, 'คำตอบของคุณในบทนี้', 'Claude พาทำทีละขั้น', 'l' + i]; });
+  HELPN.forEach((n, i) => { TOOL[`unlock-${i}.md`] = [n, 'คำตอบของคุณในบทนี้', 'Claude ช่วยทำต่อ', 'l' + i]; });
   const SYS = [['ทำแบรนด์', ['setup-session.md', 'new-brand.md', 'label.md', 'brand-book.md']], ['ทำภาพและแผน', ['look-and-fix.md', 'improve-step-by-step.md', 'product-plan.md', 'work-console.html']], ['เปิดเพจและส่งงาน', ['page-check.md', 'finish-course.md', 'thank-you.html']], ['ผู้ช่วยประจำบท', HELPN.map((_, i) => `unlock-${i}.md`)]];
   const NTOOL = SYS.reduce((n, g) => n + g[1].length, 0);
   const sysGrid = () => `<div class="gh"><h2>ระบบทำงานของร้านคุณ</h2><button data-act="gclose" aria-label="ปิด">✕</button></div><div class="sys" tabindex="0"><p class="sl">${NTOOL} เครื่องมือ ทำงานต่อกันใน Claude</p>${SYS.map(([n, a]) => `<section><h3>${n}</h3><div>${a.map(f => `<button type="button" data-tool="${f}">${icon(f)}<span>${TOOL[f][0]}</span></button>`).join('')}</div></section>`).join('')}</div>`;
