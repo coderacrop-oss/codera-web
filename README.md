@@ -3,6 +3,7 @@
 เว็บบริษัท Codera Solutions (static · GitHub Pages)
 
 - `/` หน้าหลัก (`index.html`)
+- `/fastsetup/` หน้าขายบริการตั้งค่า LINE OA (fastsetup!) · ราคา 590 เปลี่ยนเป็น 990 เองหลัง 30 ม.ค. 2570 (ค่า `PROMO_END` ในหน้า) · ปุ่มแชทเปลี่ยนที่ `CHAT`
 - `/queue/` หน้าคิววิเคราะห์ อ่านข้อมูลจาก `queue/data.json` (ไม่ติด Google: noindex + robots)
 - อัปเดตคิว: แก้เฉพาะ `queue/data.json` แล้ว commit เว็บเปลี่ยนใน 1–2 นาที
 - ห้ามใส่ LINE userId ลิงก์โฟลเดอร์เอกสาร หรือหมายเหตุทีมใน data.json (ไฟล์นี้ใครก็เปิดได้)
