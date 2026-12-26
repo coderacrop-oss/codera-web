@@ -250,7 +250,7 @@
   const loginBox = why => `<div class="card narrow mid"><h1>เข้าเรียน</h1><p class="sub">${why}</p><button class="btn ink wide" data-act="google">เข้าด้วย Google</button><p class="hint">ยังไม่ได้สมัคร <a href="#join">กรอกฟอร์มสมัคร</a></p><p class="msg" id="msg" role="status"></p></div>`;
   const statusBox = st => st.status === 'confirmed' ? `<div class="mid"><img class="bun2" src="bunny-fly.webp" alt=""><h2>เข้าเรียนได้แล้ว ${esc(st.name)}</h2><a class="btn green lg" href="#learn">เข้าห้องเรียน</a></div>`
     : st.status === 'cancelled' ? `<div class="mid"><h2>ใบสมัครนี้ถูกยกเลิกแล้ว</h2><p class="sub">ถ้าเข้าใจผิด ทัก LINE @codera.th ได้เลย</p><a class="btn ink" href="${LINE}" target="_blank" rel="noopener">ทัก LINE</a></div>`
-    : `<div class="mid"><img class="bun2" src="bunny-fly.webp" alt=""><h2>รอทีมยืนยัน</h2><p class="sub">ทีมจะติดต่อทาง ${esc(st.contact)} ยืนยันแล้วเปิดหน้านี้ใหม่ ห้องเรียนจะเปิดให้เอง</p><a class="btn green" href="${LINE}" target="_blank" rel="noopener">ทัก LINE</a></div>`;
+    : `<div class="mid"><img class="bun2" src="bunny-fly.webp" alt=""><h2>รอทีมยืนยัน</h2><p class="sub">ทีมจะทักไปหาคุณ พอยืนยันแล้ว เปิดหน้านี้ใหม่เข้าเรียนได้เลย</p><p class="hint">ช่องทางที่ให้ไว้ ${esc(st.contact)}</p>${S.demo ? '<button class="btn green lg" data-act="peek">ดูหน้าเรียนตัวอย่าง</button>' : `<a class="btn green lg" href="${LINE}" target="_blank" rel="noopener">ทัก LINE</a>`}</div>`;
   const status = st => `<section class="page"><div class="wrap"><div class="card narrow">${statusBox(st)}</div></div></section>`;
 
   /* ---------- ห้องเรียน ---------- */
@@ -414,6 +414,7 @@
     else if (a === 'copyshare') copy(SHARE);
     else if (a === 'withdraw') { if (b.dataset.sure) busy(b, async () => { await S.withdrawReview(); await render(true); }); else { b.dataset.sure = 1; b.textContent = 'กดอีกครั้งเพื่อยืนยันการถอนสิทธิ์'; } }
     else if (b.dataset.copyrev) { const f = data.team.feedback.filter(x => x.review_ok)[+b.dataset.copyrev]; copy(`ทำภาพโพสต์รีวิวจากข้อความนี้ ห้ามแก้คำรีวิว\n"${f.review}"\nชื่อที่แสดง: ${showName(f, f)}\n${f.plan === 'free' ? 'กำกับว่า: ได้เรียนฟรี' : 'ผู้เรียนที่จ่ายเงินเอง'}\nภาพผลงาน: ${f.photo_ok ? 'ใช้ได้ ' + (f.link || '') : 'ห้ามใช้'}`); }
+    else if (a === 'peek') busy(b, async () => { S.demo.peek(); if (location.hash === '#learn') await render(); else go('learn'); });
     else if (a === 'full') { S.demo.toggleFull(); render(true); }
     else if (a === 'reset') { S.demo.reset(); sent.set(null); open = null; try { Object.keys(sessionStorage).filter(k => k.startsWith(DK)).forEach(k => sessionStorage.removeItem(k)); } catch (x) { /* ไม่เป็นไร */ } go('home'); toast('ล้างข้อมูลตัวอย่างแล้ว'); }
   });

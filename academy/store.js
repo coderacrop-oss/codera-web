@@ -72,7 +72,7 @@
         if (id === 'me') patch({ student: { ...read().student, ...d } }); else { const x = [waiting, ...sampleStudents].find(q => q.id === id); if (x) Object.assign(x, d); }
       },
       async setEmail(id, email) { if (id === 'me') patch({ student: { ...read().student, email: email.toLowerCase() } }); else waiting.email = email; },
-      demo: { isFull: () => !!read().full, toggleFull() { patch({ full: !read().full }); }, reset() { write({}); } }
+      demo: { peek() { const s = read(), t = s.student || { name: 'ตัวอย่าง', email: 'me@example.com', contact: 'LINE ตัวอย่าง', sells: 'กล้วยตาก', shop: '', plan: 'free', review_ok: false }; patch({ student: { ...t, status: 'confirmed' }, in: t.email }); }, isFull: () => !!read().full, toggleFull() { patch({ full: !read().full }); }, reset() { write({}); } }
     };
   }
 
