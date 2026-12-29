@@ -53,10 +53,10 @@ section{padding-top:clamp(72px,9vw,120px)}.lead{font-size:clamp(18px,1.7vw,21px)
 .hero{display:grid;gap:var(--g);grid-template-columns:1.05fr 1.05fr 1.3fr;grid-template-areas:"a a c" "b d c"}
 .h-a{grid-area:a;background:var(--b);color:#fff;padding:clamp(28px,4vw,56px);padding-right:clamp(28px,16vw,220px)}
 .h-a .lead{max-width:22em}.h-a .btn{margin-top:28px}.h-a img{position:absolute;right:20px;bottom:0;width:clamp(120px,15vw,196px)}
-.h-b{grid-area:b;background:var(--p);padding:28px 32px}.h-b b{display:block;font-weight:900;font-size:clamp(84px,9.4vw,132px);line-height:1.1;letter-spacing:-.05em}
+.h-b{grid-area:b;background:var(--y);padding:28px 32px}.h-b b{display:block;font-weight:900;font-size:clamp(84px,11.6vw,162px);line-height:1.05;letter-spacing:-.055em;margin-left:-.03em}
 .h-d{grid-area:d;background:var(--o);padding:28px 32px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.h-b p,.h-d p{font-weight:500;line-height:1.5}.h-d h3{font-size:26px;line-height:1.35}
-.h-c{grid-area:c;background:var(--y);display:grid;place-items:center;padding:32px 20px}
+.h-b p,.h-d p{font-weight:500;line-height:1.5}.h-b p{font-size:20px;font-weight:700}.h-d h3{font-size:clamp(26px,2.6vw,34px);font-weight:900;line-height:1.25}.h-d p{font-size:18px;font-weight:600;padding-right:36%}.h-d .big{font-weight:900;font-size:1.9em;line-height:1.2;white-space:nowrap}.h-d img{position:absolute;right:-26px;bottom:-22px;width:52%;transform:rotate(-6deg);border-radius:12px;box-shadow:0 10px 26px rgba(22,22,22,.25)}
+.h-c{grid-area:c;background:var(--p);display:grid;place-items:center;padding:32px 20px}
 
 /* โทรศัพท์ที่กดได้ */
 .ph{width:min(100%,350px);background:var(--ink);border-radius:46px;padding:10px}
@@ -90,9 +90,9 @@ section{padding-top:clamp(72px,9vw,120px)}.lead{font-size:clamp(18px,1.7vw,21px)
 .works{display:grid;grid-template-columns:repeat(2,1fr);gap:28px var(--g);margin-top:36px}.works img{border-radius:20px;width:100%}.works figcaption{padding:12px 4px 0;line-height:1.5}.works figcaption b{font-weight:700}
 
 .price{display:grid;grid-template-columns:1.15fr 1fr;gap:var(--g)}
-.pr{background:var(--b);color:#fff;padding:clamp(28px,5vw,60px)}.pr .n{font-weight:900;font-size:clamp(120px,15vw,212px);line-height:1.1;letter-spacing:-.05em;margin:10px 0}
-.pr .n small{font-size:.2em;font-weight:700;letter-spacing:0;margin-left:.5em}.pr ul{margin:22px 0 30px;font-weight:500}.pr li{padding:3px 0}
-.gb{background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:22px;padding:clamp(28px,4vw,44px)}.gb h3{font-size:30px}.gb p{margin-top:6px}.gb img{border-radius:20px;width:100%;margin-top:auto}
+.pr{background:var(--y);padding:clamp(28px,5vw,60px)}.pr .n{font-weight:900;font-size:clamp(150px,20.5vw,280px);line-height:1.1;letter-spacing:-.05em;margin:10px 0}
+.pr .n{margin-left:-.03em}.pr .n small{display:block;font-size:max(28px,.16em);line-height:1.4;font-weight:700;letter-spacing:0;margin-left:.1em}.pr ul{margin:22px 0 30px;font-weight:500}.pr li{padding:3px 0}
+.gb{background:var(--o);display:flex;flex-direction:column;gap:22px;padding:clamp(28px,4vw,44px)}.gb h3{font-size:clamp(34px,4vw,52px);font-weight:900;line-height:1.25}.gb .v{font-weight:700;font-size:22px}.gb .v b{font-weight:900;font-size:clamp(64px,7vw,96px);line-height:1.1;letter-spacing:-.03em;margin:0 .1em}.gb p{margin-top:6px}.gb img{border-radius:20px;width:100%;margin-top:auto}
 
 .faq{display:grid;gap:var(--g);margin-top:32px}.faq details{background:var(--soft);border-radius:28px}.faq summary{list-style:none;cursor:pointer;padding:22px 30px;font-weight:700;font-size:20px;line-height:1.45;display:flex;justify-content:space-between;gap:20px}
 .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-weight:500;font-size:28px;line-height:1}.faq [open] summary::after{content:"–"}.faq details[open]{background:var(--y)}.faq p{padding:0 30px 26px;max-width:44em}
@@ -102,7 +102,7 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
 .mb{display:none}
 @media(max-width:960px){.hero{grid-template-columns:1fr 1fr;grid-template-areas:"a a" "b d" "c c"}.demo{grid-template-columns:1fr}.demo .dv{padding-top:0}.sw{padding-top:26px}.k5,.k7,.k4{grid-column:span 6}.price{grid-template-columns:1fr}.nav nav{display:none}.nav .btn{margin-left:auto}}
 @media(max-width:640px){:root{--r:28px;--g:10px}body{padding-bottom:84px}.nav .btn{display:none}.nav .wrap{min-height:60px}
-.h-a{padding:26px 24px 168px}.h-a img{width:104px;right:18px}.h-a .btn{margin-top:20px}.h-b,.h-d{padding:20px}.h-b b{font-size:72px}.h-b p,.h-d p{font-size:15px}.h-d h3{font-size:20px}.h-c{padding:26px 14px}
+.h-a{padding:26px 24px 168px}.h-a img{width:104px;right:18px}.h-a .btn{margin-top:20px}.h-b,.h-d{padding:20px}.hero{grid-template-areas:"a a" "b b" "d d" "c c"}.h-b b{font-size:46vw}.h-b p{font-size:19px}.h-d h3{font-size:32px}.h-d p{font-size:17px}.h-d{min-height:210px}.h-c{padding:26px 14px}
 .k5,.k7,.k4{grid-column:1/-1}.steps,.works{grid-template-columns:1fr}.steps li{display:grid;grid-template-columns:92px 1fr;gap:0 14px;padding:24px}.steps b{font-size:38px;grid-row:span 2;line-height:1.2}.steps h3{margin:0}
 .end{grid-template-columns:1fr}.end>div{padding-bottom:0}.end img{width:170px;justify-self:end}.faq summary{padding:18px 22px;font-size:18px}.faq p{padding:0 22px 22px}.tabs button{padding:8px 18px}
 .mb{display:block;position:fixed;inset:auto 0 0;z-index:30;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:#fff}.mb .btn{width:100%}}
@@ -119,16 +119,16 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
 <main id="top" class="wrap">
   <div class="hero">
     <div class="t h-a"><h1>ทำไลน์ร้าน<br><span class="nb">เสร็จใน 1 วัน</span></h1><p class="lead">ส่งโลโก้ รูปสินค้า และราคามา เราตั้งริชเมนู ภาพปก และคำตอบอัตโนมัติในไลน์ของร้านให้พร้อมใช้</p><a class="btn y" data-chat href="https://m.me/fastsetup.th">ทักแชท พิมพ์ “ไลน์ร้าน”</a><img src="/assets/fastsetup/dog-greet.webp" alt="" width="394" height="629"></div>
-    <div class="t h-b"><b data-now>590</b><p>บาท จ่ายครั้งเดียว<span data-promo><br>ราคาเต็ม 990</span></p></div>
-    <div class="t h-d"><h3>แถม brandbook<br>ของร้าน</h3><p>มูลค่า 1,500 บาท<br><span data-promo>ราคานี้ถึง <span class="nb">30 ม.ค. 2570</span></span></p></div>
+    <div class="t h-b"><b data-now>590</b><p>บาท จ่ายครั้งเดียว<span data-promo><br>ราคาเต็ม 990 <span class="nb">ราคานี้ถึง 30 ม.ค.</span></span></p></div>
+    <div class="t h-d"><h3>แถม brandbook<br>ของร้าน</h3><p>มูลค่า<br><span class="big">1,500</span> บาท</p><img src="/assets/fastsetup/book-mellow.webp" alt="" width="640" height="500"></div>
     <div class="t h-c"><div class="ph" data-phone="mellow"></div></div>
   </div>
 
   <section id="try">
     <div class="t demo" id="demo">
-      <div class="tx"><h2>โครงเดียว<br>สีของร้านคุณ</h2><p class="lead">เลือกร้าน แล้วกดปุ่มในโทรศัพท์ดู ลูกค้าของคุณจะเจอแบบนี้ตั้งแต่แอดไลน์เข้ามา</p>
-        <div class="tabs" id="tabs"><button type="button" data-k="mellow" aria-pressed="true">ร้านทำเล็บ Mellow Nails</button><button type="button" data-k="hai" aria-pressed="false">สเปรย์ หาย</button><button type="button" data-k="banana" aria-pressed="false">กล้วยนอนแดด</button><button type="button" data-k="krom" aria-pressed="false">น้ำพริก กร้วม</button></div>
-        <div class="sw" id="sw" aria-hidden="true"></div><p class="small">Mellow Nails เป็นตัวอย่างการออกแบบ อีกสามร้านเป็นแบรนด์สมมติ ราคาและคำตอบในแชทเป็นตัวอย่าง</p></div>
+      <div class="tx"><h2>โครงสำเร็จ<br>สีของร้านคุณ</h2><p class="lead">เลือกร้าน แล้วกดปุ่มในโทรศัพท์ดู ลูกค้าของคุณจะเจอแบบนี้ตั้งแต่แอดไลน์เข้ามา</p>
+        <div class="tabs" id="tabs"><button type="button" data-k="mellow" aria-pressed="true">ร้านทำเล็บ Mellow Nails</button><button type="button" data-k="pet" aria-pressed="false">ร้านสัตว์เลี้ยง เพื่อนหมา</button><button type="button" data-k="hai" aria-pressed="false">สเปรย์ หาย</button><button type="button" data-k="banana" aria-pressed="false">กล้วยนอนแดด</button><button type="button" data-k="krom" aria-pressed="false">น้ำพริก กร้วม</button></div>
+        <div class="sw" id="sw" aria-hidden="true"></div><p class="small">Mellow Nails และเพื่อนหมาเป็นตัวอย่างการออกแบบ อีกสามร้านเป็นแบรนด์สมมติ ราคาและคำตอบในแชทเป็นตัวอย่าง</p></div>
       <div class="dv"><div class="ph" id="demo-ph"></div></div>
     </div>
   </section>
@@ -156,8 +156,8 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
   </section>
 
   <section id="price"><div class="price">
-    <div class="t pr"><h2>จ่ายครั้งเดียว</h2><p class="n"><span data-now>590</span><small>บาท</small></p><p data-promo style="font-weight:700;font-size:22px">ราคาเต็ม 990 ราคานี้ถึง <span class="nb">30 ม.ค. 2570</span></p><ul><li>ทำครบตามรายการข้างบน</li><li>แก้ได้ 1 รอบ</li><li>รับสัปดาห์ละ 10 ร้าน</li></ul><a class="btn y" data-chat href="https://m.me/fastsetup.th">ทักแชท พิมพ์ “ไลน์ร้าน”</a></div>
-    <div class="t gb"><div><h3>แถม brandbook ของร้าน</h3><p>วิธีใช้โลโก้ สี ตัวหนังสือ และแนวภาพ เอาไปทำโพสต์ ป้าย หรือกล่องให้เป็นร้านเดียวกัน มูลค่า 1,500 บาท</p></div><img loading="lazy" src="/assets/fastsetup/brandbook.webp" alt="ตัวอย่าง brandbook ของแบรนด์สมมติ กร้วม หาย และกล้วยนอนแดด" width="1024" height="830"></div>
+    <div class="t pr"><h2>ราคา</h2><p class="n"><span data-now>590</span><small>บาท จ่ายครั้งเดียว</small></p><p data-promo style="font-weight:700;font-size:22px">ราคาเต็ม 990 ราคานี้ถึง <span class="nb">30 ม.ค. 2570</span></p><ul><li>ทำครบตามรายการข้างบน</li><li>แก้ได้ 1 รอบ</li><li>รับสัปดาห์ละ 10 ร้าน</li></ul><a class="btn" data-chat href="https://m.me/fastsetup.th">ทักแชท พิมพ์ “ไลน์ร้าน”</a></div>
+    <div class="t gb"><div><h3>แถม <span class="nb">brandbook</span></h3><p class="v">มูลค่า<b>1,500</b>บาท</p><p>วิธีใช้โลโก้ สี ตัวหนังสือ และแนวภาพของร้าน เอาไปทำโพสต์ ป้าย หรือกล่องให้เป็นร้านเดียวกัน</p></div><img loading="lazy" src="/assets/fastsetup/brandbook.webp" alt="ตัวอย่าง brandbook ของแบรนด์สมมติ กร้วม หาย และกล้วยนอนแดด" width="1024" height="830"></div>
   </div></section>
 
   <section id="faq"><h2>ถามก่อนทำ ตอบตรงๆ</h2><div class="faq">
@@ -194,6 +194,9 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
       b:[['จองคิว','บอกวัน เวลา และบริการมาได้เลยค่ะ\nเดี๋ยวร้านยืนยันคิวให้'],['เลื่อนคิว','บอกชื่อกับวันใหม่มาได้เลยค่ะ'],['ราคา','ทาเจลเริ่ม 350 บาทค่ะ\nเพ้นท์ลายเพิ่มนิ้วละ 50 บาท'],['ลายเล็บ','มีดอกไม้ สก็อต เชอร์รี่ค่ะ\nส่งรูปแบบที่ชอบมาก็ได้'],['โปร','เพื่อนใหม่ในไลน์ ทาเจลครั้งแรกลด 50 บาทค่ะ'],['ข้อมูลร้าน','เปิด 10:00 ถึง 20:00\nหยุดทุกวันพุธค่ะ']]},
     krom:{n:'กร้วม',bg:'#FFC21A',av:'av-krom.svg',pic:'card-1.webp',hi:'สวัสดีครับ อยากกินกร้วม\nกดเมนูด้านล่างได้เลย',tile:'#FF7A1A',sw:['#FFC21A','#D7261E','#FFF4DC','#3B1510'],
       b:[['สั่งกระปุก','กระปุกละ 129 บาทครับ\nบอกจำนวนกับที่อยู่มาได้เลย'],['กินคู่กับอะไรดี','ข้าวไข่ดาว บะหมี่แห้ง หรือโจ๊กครับ'],['ส่งวันไหน','ส่งทุกวันพุธครับ'],['วิธีสั่งซื้อ','1 บอกจำนวน\n2 ส่งที่อยู่\n3 โอนแล้วส่งสลิป'],['ถามบ่อย','เปิดแล้วปิดฝาให้สนิท เก็บในที่แห้งครับ'],['คุยกับร้าน','พิมพ์ไว้ได้เลยครับ เดี๋ยวร้านมาตอบ']]},
+    pet:{n:'เพื่อนหมา',bg:'#E8444A',av:'av-pet.webp',full:1,pic:'pet-welcome.webp',hi:'สวัสดีค่ะ วันนี้น้องอยากทำอะไร\nกดเมนูได้เลย',tile:'#FFD60A',sw:['#E8444A','#90CAF0','#FEF4D9','#111111'],
+      r:[[1.4,15.2,31.6,40.6],[34.2,15.2,31.6,40.6],[67,15.2,31.6,40.6],[1.4,57.4,31.6,40.4],[34.2,57.4,31.6,40.4],[67,57.4,31.6,40.4]],
+      b:[['อาบน้ำ ตัดขน','ทำได้ทุกไซซ์ค่ะ\nบอกน้ำหนักน้องมาได้เลย'],['สปา','มีนวดและบำรุงขน เริ่ม 350 บาทค่ะ'],['สระว่ายน้ำ','รอบละ 30 นาที 300 บาท ทุกไซซ์ค่ะ'],['จองคิว','บอกวัน เวลา และบริการมาได้เลยค่ะ\nเดี๋ยวร้านยืนยันคิวให้'],['ราคาบริการ','ไม่เกิน 5 กก.\nอาบน้ำ 250 อาบและตัดขน 450\n5 ถึง 10 กก.\nอาบน้ำ 350 อาบและตัดขน 600'],['คุยกับร้าน','พิมพ์ไว้ได้เลยค่ะ เดี๋ยวร้านมาตอบ']]},
     hai:{n:'หาย',bg:'#fff',av:'av-hai.webp',pic:'hai-post.webp',hi:'สวัสดีครับ กลิ่นอะไรติดเสื้ออยู่\nกดเมนูดูได้เลย',tile:'#FFD60A',sw:['#1766D8','#12315F','#EEF5FB','#FFFFFF'],
       b:[['สั่งซื้อสเปรย์','ขวดเล็ก 50 มล. ครับ\nบอกจำนวนกับที่อยู่มาได้เลย'],['วิธีฉีด','ฉีดห่างผ้าประมาณ 20 ซม. แล้วรอให้แห้งครับ'],['กลิ่นแบบไหน','ปิ้งย่าง ควัน และกลิ่นอับบนผ้าครับ'],['ค่าส่ง','บอกจังหวัดมา เดี๋ยวแจ้งค่าส่งให้ครับ'],['หาซื้อที่ไหน','ตอนนี้สั่งในแชทนี้ได้เลยครับ'],['คุยกับร้าน','พิมพ์ไว้ได้เลยครับ เดี๋ยวร้านมาตอบ']]},
     banana:{n:'กล้วยนอนแดด',bg:'#0A5CFF',av:'av-banana.webp',full:1,pic:'banana-post.webp',hi:'บ่ายแล้ว พักกันก่อน\nกดเมนูสั่งกล้วยได้เลย',tile:'#FF9FCB',sw:['#FFD000','#0A5CFF','#F4361A','#FFF4DF'],
