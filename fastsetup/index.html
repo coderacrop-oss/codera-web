@@ -80,7 +80,7 @@ section{padding-top:clamp(72px,9vw,120px)}.lead{font-size:clamp(18px,1.7vw,21px)
 .kit li{border-radius:var(--r);background:var(--soft);padding:24px 26px 26px;display:flex;flex-direction:column;gap:18px;justify-content:space-between}
 .kit p{font-size:16px;line-height:1.55;margin-top:2px}.k5{grid-column:span 5}.k7{grid-column:span 7}.k4{grid-column:span 4}
 .kit .bl{background:var(--b);color:#fff}.kit .pk{background:var(--p)}.kit .yl{background:var(--y)}
-.pair{display:flex;gap:14px;align-items:center}.pair .r{width:104px;height:104px;border-radius:50%;flex:none}.pair .c{flex:1;min-width:0;height:150px;object-fit:cover;object-position:50% 40%;border-radius:18px}
+.pair{display:flex;gap:14px;align-items:center}.pair .r{width:104px;height:104px;border-radius:50%;flex:none}.pair .c{flex:1;min-width:0;height:150px;object-fit:cover;object-position:50% 20%;border-radius:18px}
 /* เลื่อนข้างได้เหมือนคารูเซลจริงในแชท */
 .cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -26px;padding:0 26px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent}.cards img{flex:none;width:min(260px,68%);border-radius:16px;scroll-snap-align:center}
 .chat{display:grid;gap:8px;font-size:16px}.chat span{justify-self:start;background:#fff;color:var(--ink);border-radius:18px;padding:8px 16px}.chat span.me{justify-self:end;background:#A8E88A}
@@ -121,26 +121,26 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
   <div class="hero">
     <div class="t h-a"><h1>ทำไลน์ร้าน<br><span class="nb">เสร็จใน 1 วัน</span></h1><p class="lead">ส่งโลโก้ รูปสินค้า และราคามา เราตั้งริชเมนู ภาพปก และคำตอบ 5 เรื่องที่ลูกค้าถามบ่อย ให้ไลน์ตอบก่อนตอนคุณไม่ว่าง</p><a class="btn y" data-chat href="https://m.me/fastsetup.th">ทักแชท พิมพ์ “ไลน์ร้าน”</a><img src="/assets/fastsetup/jar-krom.webp" alt="" width="520" height="766"></div>
     <div class="t h-b"><b data-now>590</b><p>บาท จ่ายครั้งเดียว<span data-promo><br>ราคาเต็ม 990 <span class="nb">ราคานี้ถึง 30 ม.ค.</span></span></p></div>
-    <div class="t h-d"><h3>แถม brandbook<br>ของร้าน</h3><p>มูลค่า<br><span class="big">1,500</span> บาท</p><img src="/assets/fastsetup/book-mellow.webp" alt="" width="640" height="500"></div>
-    <div class="t h-c"><div class="ph" data-phone="mellow"></div></div>
+    <div class="t h-d"><h3>แถม brandbook<br>ของร้าน</h3><p>มูลค่า<br><span class="big">1,500</span> บาท</p><img src="/assets/fastsetup/book-fod.webp" alt="" width="640" height="500"></div>
+    <div class="t h-c"><div class="ph" data-phone="krom"></div></div>
   </div>
 
   <section id="try">
     <div class="t demo" id="demo">
       <div class="tx"><h2>โครงสำเร็จ<br>สีของร้านคุณ</h2><p class="lead">เลือกร้าน แล้วกดปุ่มในโทรศัพท์ดู ลูกค้าของคุณจะเจอแบบนี้ตั้งแต่แอดไลน์เข้ามา</p>
-        <div class="tabs" id="tabs"><button type="button" data-k="mellow" aria-pressed="true">ร้านทำเล็บ Mellow Nails</button><button type="button" data-k="pet" aria-pressed="false">ร้านสัตว์เลี้ยง เพื่อนหมา</button><button type="button" data-k="hai" aria-pressed="false">สเปรย์ หาย</button><button type="button" data-k="banana" aria-pressed="false">กล้วยนอนแดด</button><button type="button" data-k="krom" aria-pressed="false">น้ำพริก กร้วม</button></div>
-        <div class="sw" id="sw" aria-hidden="true"></div><p class="small">Mellow Nails และเพื่อนหมาเป็นตัวอย่างการออกแบบ อีกสามร้านเป็นแบรนด์สมมติ ราคาและคำตอบในแชทเป็นตัวอย่าง</p></div>
+        <div class="tabs" id="tabs"><button type="button" data-k="fod" aria-pressed="true">สบู่ทำมือ ฟอด</button><button type="button" data-k="krom" aria-pressed="false">น้ำพริก กร้วม</button><button type="button" data-k="banana" aria-pressed="false">กล้วยนอนแดด</button><button type="button" data-k="hai" aria-pressed="false">สเปรย์ หาย</button></div>
+        <div class="sw" id="sw" aria-hidden="true"></div><p class="small">ทั้งสี่ร้านเป็นแบรนด์สมมติ ราคาและคำตอบในแชทเป็นตัวอย่าง</p></div>
       <div class="dv"><div class="ph" id="demo-ph"></div></div>
     </div>
   </section>
 
   <section id="kit"><h2>ได้ของครบ ตั้งให้พร้อมใช้</h2>
     <ul class="kit">
-      <li class="k5"><div class="pair"><img class="r" loading="lazy" src="/assets/fastsetup/av-mellow.webp" alt="" width="240" height="240"><img class="c" loading="lazy" src="/assets/fastsetup/mellow-cover.webp" alt="" width="720" height="585"></div><div><h3>โปรไฟล์และภาพปก</h3><p>อย่างละ 1 ภาพ</p></div></li>
-      <li class="k7 bl"><div class="cards" tabindex="0" role="group" aria-label="ตัวอย่างคารูเซล 5 ภาพ"><img loading="lazy" src="/assets/fastsetup/mellow-1.webp" alt="การ์ดบริการทาเจล" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/mellow-2.webp" alt="การ์ดบริการต่อเล็บ" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/mellow-3.webp" alt="การ์ดบริการเพ้นท์ลาย" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/mellow-4.webp" alt="การ์ดบริการสปามือ" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/mellow-5.webp" alt="การ์ดบริการถอดเจล" width="720" height="476"></div><div><h3>คารูเซล 5 ภาพ</h3><p>วางรูปสินค้าหรือบริการที่ร้านส่งมา ให้ลูกค้าเลื่อนดูในแชท</p></div></li>
-      <li class="k4 pk"><img loading="lazy" src="/assets/fastsetup/menu-mellow.webp" alt="" width="1250" height="843" style="border-radius:16px"><div><h3>ริชเมนู สูงสุด 6 ปุ่ม</h3><p>ใส่สีและคำของร้านในโครงสำเร็จ แต่ละปุ่มพาไปคำตอบหรือลิงก์ของร้าน</p></div></li>
-      <li class="k4"><div class="chat" aria-hidden="true"><span class="me">วันนี้เปิดกี่โมงคะ</span><span>เปิด 10 โมงถึง 2 ทุ่มค่ะ หยุดวันพุธ</span></div><div><h3>ตอบอัตโนมัติ 5 เรื่อง</h3><p>ตอบให้ก่อนตอนคุณไม่ว่าง เฉพาะ 5 เรื่องที่ตั้งไว้ เรื่องอื่นร้านตอบเอง</p></div></li>
-      <li class="k4 yl"><div class="chat" aria-hidden="true"><span>สวัสดีค่ะ กดเมนูจองคิวได้เลย</span><img loading="lazy" src="/assets/fastsetup/mellow-rich.webp" alt="" width="720" height="720" style="width:62%;border-radius:16px"></div><div><h3>ข้อความต้อนรับ</h3><p>พร้อมริชเมสเสจ 1 ภาพ ให้ลูกค้าเห็นตอนแอดไลน์ร้าน</p></div></li>
+      <li class="k5"><div class="pair"><img class="r" loading="lazy" src="/assets/fastsetup/av-fod.webp" alt="" width="240" height="240"><img class="c" loading="lazy" src="/assets/fastsetup/fod-cover.webp" alt="" width="720" height="585"></div><div><h3>โปรไฟล์และภาพปก</h3><p>อย่างละ 1 ภาพ</p></div></li>
+      <li class="k7 bl"><div class="cards" tabindex="0" role="group" aria-label="ตัวอย่างคารูเซล 5 ภาพ"><img loading="lazy" src="/assets/fastsetup/fod-1.webp" alt="การ์ดกลิ่นมะลิ" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/fod-2.webp" alt="การ์ดกลิ่นใบเตย" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/fod-3.webp" alt="การ์ดกลิ่นส้ม" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/fod-4.webp" alt="การ์ดกลิ่นลาเวนเดอร์" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/fod-5.webp" alt="การ์ดกลิ่นน้ำผึ้ง" width="720" height="476"></div><div><h3>คารูเซล 5 ภาพ</h3><p>วางรูปสินค้าหรือบริการที่ร้านส่งมา ให้ลูกค้าเลื่อนดูในแชท</p></div></li>
+      <li class="k4 pk"><img loading="lazy" src="/assets/fastsetup/menu-fod.webp" alt="" width="1250" height="843" style="border-radius:16px"><div><h3>ริชเมนู สูงสุด 6 ปุ่ม</h3><p>ใส่สีและคำของร้านในโครงสำเร็จ แต่ละปุ่มพาไปคำตอบหรือลิงก์ของร้าน</p></div></li>
+      <li class="k4"><div class="chat" aria-hidden="true"><span class="me">ส่งวันไหน</span><span>ส่งทุกวันจันทร์กับพฤหัสค่ะ รับกี่ก้อนดีคะ</span></div><div><h3>ตอบอัตโนมัติ 5 เรื่อง</h3><p>ตอบให้ก่อนตอนคุณไม่ว่าง เฉพาะ 5 เรื่องที่ตั้งไว้ เรื่องอื่นร้านตอบเอง</p></div></li>
+      <li class="k4 yl"><div class="chat" aria-hidden="true"><span>สวัสดีค่ะ ชอบกลิ่นไหน กดเลือกได้เลย</span><img loading="lazy" src="/assets/fastsetup/fod-post.webp" alt="" width="720" height="720" style="width:62%;border-radius:16px"></div><div><h3>ข้อความต้อนรับ</h3><p>พร้อมริชเมสเสจ 1 ภาพ ให้ลูกค้าเห็นตอนแอดไลน์ร้าน</p></div></li>
     </ul>
   </section>
 
@@ -150,14 +150,15 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
   </section>
 
   <section id="works"><div class="wh"><h2>ริชเมนูที่เราเคยออกแบบ</h2><div class="wn"><button type="button" id="w-prev" aria-label="เลื่อนกลับ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="w-next" aria-label="เลื่อนไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-    <ul class="works" id="works-row" tabindex="0" aria-label="ผลงานริชเมนู 12 แบบ เลื่อนดูได้">
+    <ul class="works" id="works-row" tabindex="0" aria-label="ผลงานริชเมนู 13 แบบ เลื่อนดูได้">
       <li><figure><img loading="lazy" src="/assets/fastsetup/work-krom.webp" alt="ริชเมนูน้ำพริกกร้วม กระปุกใหญ่บนพื้นเหลือง มีปุ่มสั่ง ส่งวันไหน และวิธีสั่งซื้อ" width="1000" height="674"><figcaption><b>น้ำพริก กร้วม</b><br>แบรนด์สมมติ ร้านขายของกิน<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
+      <li><figure><img loading="lazy" src="/assets/fastsetup/work-fod.webp" alt="ริชเมนูสบู่ฟอด มีปุ่มเลือกกลิ่น ค่าส่ง วิธีสั่ง จัดเซ็ต และคุยกับร้าน" width="1000" height="674"><figcaption><b>สบู่ ฟอด</b><br>แบรนด์สมมติ ร้านสบู่ทำมือ<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
       <li><figure><img loading="lazy" src="/assets/fastsetup/work-twin.webp" alt="ริชเมนูร้านน้ำส้ม Twin Orange มีปุ่มสั่งน้ำส้ม เมนู ติดตามพัสดุ" width="1000" height="674"><figcaption><b>Twin Orange</b><br>ร้านน้ำส้มคั้นสด<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
-      <li><figure><img loading="lazy" src="/assets/fastsetup/work-mellow.webp" alt="ริชเมนูร้านทำเล็บ ปุ่มจองคิวใหญ่พร้อมรูปมือ ราคา ลายเล็บ และโปร" width="1000" height="674"><figcaption><b>Mellow Nails</b><br>ตัวอย่างการออกแบบ ร้านทำเล็บ<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
-      <li><figure><img loading="lazy" src="/assets/fastsetup/work-hai.webp" alt="ริชเมนูสเปรย์หาย มีขวด 4 ขนาดและตัวการ์ตูนสอนวิธีฉีด" width="1000" height="674"><figcaption><b>สเปรย์ หาย</b><br>แบรนด์สมมติ ของใช้ในบ้าน<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
-      <li><figure><img loading="lazy" src="/assets/fastsetup/work-pet.webp" alt="ริชเมนูร้านสัตว์เลี้ยง มีปุ่มอาบน้ำตัดขน สปา สระว่ายน้ำ และจองคิว" width="1000" height="674"><figcaption><b>เพื่อนหมา</b><br>ตัวอย่างการออกแบบ ร้านอาบน้ำตัดขน<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
       <li><figure><img loading="lazy" src="/assets/fastsetup/work-banana.webp" alt="ริชเมนูกล้วยนอนแดด บล็อกสีสดกับตัวการ์ตูนกล้วย" width="1000" height="674"><figcaption><b>กล้วยนอนแดด</b><br>แบรนด์สมมติ ขนม<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
+      <li><figure><img loading="lazy" src="/assets/fastsetup/work-hai.webp" alt="ริชเมนูสเปรย์หาย มีขวด 4 ขนาดและตัวการ์ตูนสอนวิธีฉีด" width="1000" height="674"><figcaption><b>สเปรย์ หาย</b><br>แบรนด์สมมติ ของใช้ในบ้าน<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
       <li><figure><img loading="lazy" src="/assets/fastsetup/work-twin-night.webp" alt="ริชเมนูร้านน้ำส้มตอนปิดรับออเดอร์ มีปุ่มจองรอบถัดไป" width="1000" height="674"><figcaption><b>Twin Orange ตอนปิดรับออเดอร์</b><br>ร้านน้ำส้มคั้นสด<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
+      <li><figure><img loading="lazy" src="/assets/fastsetup/work-mellow.webp" alt="ริชเมนูร้านทำเล็บ ปุ่มจองคิวใหญ่พร้อมรูปมือ ราคา ลายเล็บ และโปร" width="1000" height="674"><figcaption><b>Mellow Nails</b><br>ตัวอย่างการออกแบบ ร้านทำเล็บ<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
+      <li><figure><img loading="lazy" src="/assets/fastsetup/work-pet.webp" alt="ริชเมนูร้านสัตว์เลี้ยง มีปุ่มอาบน้ำตัดขน สปา สระว่ายน้ำ และจองคิว" width="1000" height="674"><figcaption><b>เพื่อนหมา</b><br>ตัวอย่างการออกแบบ ร้านอาบน้ำตัดขน<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
       <li><figure><img loading="lazy" src="/assets/fastsetup/work-atv.webp" alt="ริชเมนูสีเขียว มีปุ่มจองรอบ เส้นทาง และราคา" width="1000" height="674"><figcaption><b>ขับ ATV</b><br>ตัวอย่างการออกแบบ ร้านกิจกรรม<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
       <li><figure><img loading="lazy" src="/assets/fastsetup/work-queue.webp" alt="ริชเมนูสีน้ำตาลอิฐ มีปุ่มจองคิว บริการและราคา" width="1000" height="674"><figcaption><b>ร้านบริการ</b><br>ตัวอย่างการออกแบบ ร้านที่รับจองคิว<br><span class="tag">ตั้งใน LINE OA ได้เลย</span></figcaption></figure></li>
       <li><figure><img loading="lazy" src="/assets/fastsetup/work-petshop.webp" alt="ริชเมนูเพ็ตช็อป มีสินค้าขายดี สินค้ามาใหม่ และหมวดสินค้า" width="1000" height="674"><figcaption><b>เพื่อนหมา หน้าขายของ</b><br>ตัวอย่างการออกแบบ เพ็ตช็อป<br><span class="tag api">ต้องตั้งผ่าน Messaging API</span></figcaption></figure></li>
@@ -204,6 +205,9 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
     mellow:{n:'Mellow Nails',bg:'#F6E3E1',av:'av-mellow.webp',full:1,pic:'mellow-2.webp',wide:1,hi:'สวัสดีค่ะ อยากทำเล็บวันไหนดี\nกดเมนูจองคิวได้เลย',tile:'#FF9FCB',sw:['#C9716B','#E8A6A8','#F6E3E1','#3B2226'],
       r:[[0.0,0,66.68,50],[66.66,0,33.34,50],[0.0,50,33.34,50],[33.33,50,33.34,50],[66.66,50,33.34,50]],
       b:[['จองคิว','บอกวัน เวลา และบริการมาได้เลยค่ะ\nเดี๋ยวร้านยืนยันคิวให้'],['ราคา','ทาเจลเริ่ม 350 บาทค่ะ\nเพ้นท์ลายเพิ่มนิ้วละ 50 บาท'],['ลายเล็บ','มีดอกไม้ สก็อต เชอร์รี่ค่ะ\nส่งรูปแบบที่ชอบมาก็ได้'],['โปร','เพื่อนใหม่ในไลน์ ทาเจลครั้งแรกลด 50 บาทค่ะ'],['ข้อมูลร้าน','เปิด 10:00 ถึง 20:00\nหยุดทุกวันพุธค่ะ']]},
+    fod:{n:'สบู่ ฟอด',bg:'#CBB9FF',av:'av-fod.webp',full:1,pic:'fod-post.webp',hi:'สวัสดีค่ะ ชอบกลิ่นไหน\nกดเลือกได้เลย',tile:'#FF9FCB',sw:['#CBB9FF','#BFEBD2','#FFF2C4','#12453A'],
+      r:[[0,0,66.68,50],[66.66,0,33.34,50],[0,50,33.34,50],[33.33,50,33.34,50],[66.66,50,33.34,50]],
+      b:[['เลือกกลิ่น','มีมะลิ ใบเตย ส้ม ลาเวนเดอร์ และน้ำผึ้งค่ะ\nก้อนละ 89 บาท ชอบหวานหรือสดชื่นคะ'],['ค่าส่ง','ส่งทั่วไทย 40 บาทค่ะ\nรับกี่ก้อนดีคะ'],['วิธีสั่ง','1 บอกกลิ่นและจำนวน\n2 ส่งที่อยู่\n3 โอนแล้วส่งสลิป'],['จัดเซ็ต','เซ็ต 3 ก้อน 249 บาทค่ะ\nใช้เองหรือซื้อฝากคะ'],['คุยกับร้าน','พิมพ์ไว้ได้เลยค่ะ เดี๋ยวร้านมาตอบ']]},
     krom:{n:'กร้วม',bg:'#FFC21A',av:'av-krom.svg',pic:'card-1.webp',hi:'สวัสดีครับ อยากกินกร้วม\nกดเมนูด้านล่างได้เลย',tile:'#FFD60A',sw:['#FFC21A','#D7261E','#FFF4DC','#3B1510'],
       r:[[0.0,0,33.34,100],[33.33,0,33.34,50],[66.66,0,33.34,50],[33.33,50,33.34,50],[66.66,50,33.34,50]],
       b:[['สั่งกระปุก','กระปุกละ 129 บาทครับ\nบอกจำนวนกับที่อยู่มาได้เลย'],['กินกับอะไรดี','ข้าวไข่ดาว บะหมี่แห้ง หรือโจ๊กครับ'],['ส่งวันไหน','ส่งทุกวันพุธครับ'],['วิธีสั่งซื้อ','1 บอกจำนวน\n2 ส่งที่อยู่\n3 โอนแล้วส่งสลิป'],['คุยกับร้าน','พิมพ์ไว้ได้เลยครับ เดี๋ยวร้านมาตอบ']]},
@@ -229,10 +233,10 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
       q.onclick=function(){log.appendChild(el('div','m me in',b[0]));log.appendChild(el('div','m in',b[1]));log.scrollTop=log.scrollHeight};menu.appendChild(q)});
     scr.appendChild(bar);scr.appendChild(log);scr.appendChild(menu);box.appendChild(scr);
   }
-  phone(document.querySelector('[data-phone]'),'mellow');
+  phone(document.querySelector('[data-phone]'),'krom');
   var demo=document.getElementById('demo'),sw=document.getElementById('sw'),tabs=[].slice.call(document.querySelectorAll('#tabs button'));
   function pick(k){phone(document.getElementById('demo-ph'),k);demo.style.background=S[k].tile;sw.textContent='';S[k].sw.forEach(function(c){var x=el('span');x.style.background=c;sw.appendChild(x)});tabs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k)})}
-  tabs.forEach(function(b){b.onclick=function(){pick(b.dataset.k)}});pick('mellow');
+  tabs.forEach(function(b){b.onclick=function(){pick(b.dataset.k)}});pick('fod');
   var row=document.getElementById('works-row'),wp=document.getElementById('w-prev'),wn=document.getElementById('w-next');
   function ends(){wp.disabled=row.scrollLeft<8;wn.disabled=row.scrollLeft>row.scrollWidth-row.clientWidth-8}
   function go(d){row.scrollBy({left:d*(row.children[1].offsetLeft-row.children[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
