@@ -54,9 +54,9 @@ section{padding-top:clamp(72px,9vw,120px)}.lead{font-size:clamp(18px,1.7vw,21px)
 .h-a{grid-area:a;background:var(--b);color:#fff;padding:clamp(28px,4vw,56px);padding-right:clamp(28px,16vw,220px)}
 .h-a .lead{max-width:22em}.h-a .btn{margin-top:28px}.h-a img{position:absolute;right:20px;bottom:0;width:clamp(120px,15vw,196px)}
 .h-b{grid-area:b;background:var(--p);padding:28px 32px}.h-b b{display:block;font-weight:900;font-size:clamp(84px,9.4vw,132px);line-height:1.1;letter-spacing:-.05em}
-.h-d{grid-area:d;background:var(--y);padding:28px 32px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.h-d{grid-area:d;background:var(--o);padding:28px 32px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
 .h-b p,.h-d p{font-weight:500;line-height:1.5}.h-d h3{font-size:26px;line-height:1.35}
-.h-c{grid-area:c;background:var(--o);display:grid;place-items:center;padding:32px 20px}
+.h-c{grid-area:c;background:var(--y);display:grid;place-items:center;padding:32px 20px}
 
 /* โทรศัพท์ที่กดได้ */
 .ph{width:min(100%,350px);background:var(--ink);border-radius:46px;padding:10px}
@@ -79,15 +79,15 @@ section{padding-top:clamp(72px,9vw,120px)}.lead{font-size:clamp(18px,1.7vw,21px)
 .kit li{border-radius:var(--r);background:var(--soft);padding:24px 26px 26px;display:flex;flex-direction:column;gap:18px;justify-content:space-between}
 .kit p{font-size:16px;line-height:1.55;margin-top:2px}.k5{grid-column:span 5}.k7{grid-column:span 7}.k4{grid-column:span 4}
 .kit .bl{background:var(--b);color:#fff}.kit .pk{background:var(--p)}.kit .yl{background:var(--y)}
-.pair{display:flex;gap:14px;align-items:center}.pair .r{width:104px;height:104px;border-radius:50%;background:#FFC21A;display:grid;place-items:center;flex:none}.pair .r img{width:60px}
-.pair .c{flex:1;background:#FFC21A;border-radius:18px;height:124px;display:grid;place-items:center}.pair .c img{width:66%}
-.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.cards img{border-radius:12px}
+.pair{display:flex;gap:14px;align-items:center}.pair .r{width:104px;height:104px;border-radius:50%;flex:none}.pair .c{flex:1;min-width:0;height:150px;object-fit:cover;object-position:50% 40%;border-radius:18px}
+/* เลื่อนข้างได้เหมือนคารูเซลจริงในแชท */
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -26px;padding:0 26px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent}.cards img{flex:none;width:min(260px,68%);border-radius:16px;scroll-snap-align:center}
 .chat{display:grid;gap:8px;font-size:16px}.chat span{justify-self:start;background:#fff;color:var(--ink);border-radius:18px;padding:8px 16px}.chat span.me{justify-self:end;background:#A8E88A}
 
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g);margin-top:36px}.steps li{border-radius:var(--r);padding:30px 32px 34px}
 .steps b{display:block;font-weight:900;font-size:56px;line-height:1.3}.steps h3{margin-top:26px}.steps p{line-height:1.6}
 
-.works{display:grid;grid-template-columns:repeat(3,1fr);gap:28px var(--g);margin-top:36px}.works img{border-radius:20px;width:100%}.works figcaption{padding:12px 4px 0;line-height:1.5}.works figcaption b{font-weight:700}
+.works{display:grid;grid-template-columns:repeat(2,1fr);gap:28px var(--g);margin-top:36px}.works img{border-radius:20px;width:100%}.works figcaption{padding:12px 4px 0;line-height:1.5}.works figcaption b{font-weight:700}
 
 .price{display:grid;grid-template-columns:1.15fr 1fr;gap:var(--g)}
 .pr{background:var(--b);color:#fff;padding:clamp(28px,5vw,60px)}.pr .n{font-weight:900;font-size:clamp(120px,15vw,212px);line-height:1.1;letter-spacing:-.05em;margin:10px 0}
@@ -121,25 +121,25 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
     <div class="t h-a"><h1>ทำไลน์ร้าน<br><span class="nb">เสร็จใน 1 วัน</span></h1><p class="lead">ส่งโลโก้ รูปสินค้า และราคามา เราตั้งริชเมนู ภาพปก และคำตอบอัตโนมัติในไลน์ของร้านให้พร้อมใช้</p><a class="btn y" data-chat href="https://m.me/fastsetup.th">ทักแชท พิมพ์ “ไลน์ร้าน”</a><img src="/assets/fastsetup/dog-greet.webp" alt="" width="394" height="629"></div>
     <div class="t h-b"><b data-now>590</b><p>บาท จ่ายครั้งเดียว<span data-promo><br>ราคาเต็ม 990</span></p></div>
     <div class="t h-d"><h3>แถม brandbook<br>ของร้าน</h3><p>มูลค่า 1,500 บาท<br><span data-promo>ราคานี้ถึง <span class="nb">30 ม.ค. 2570</span></span></p></div>
-    <div class="t h-c"><div class="ph" data-phone="krom"></div></div>
+    <div class="t h-c"><div class="ph" data-phone="mellow"></div></div>
   </div>
 
   <section id="try">
     <div class="t demo" id="demo">
       <div class="tx"><h2>โครงเดียว<br>สีของร้านคุณ</h2><p class="lead">เลือกร้าน แล้วกดปุ่มในโทรศัพท์ดู ลูกค้าของคุณจะเจอแบบนี้ตั้งแต่แอดไลน์เข้ามา</p>
-        <div class="tabs" id="tabs"><button type="button" data-k="hai" aria-pressed="true">สเปรย์ หาย</button><button type="button" data-k="banana" aria-pressed="false">กล้วยนอนแดด</button><button type="button" data-k="krom" aria-pressed="false">น้ำพริก กร้วม</button></div>
-        <div class="sw" id="sw" aria-hidden="true"></div><p class="small">ทั้งสามร้านเป็นแบรนด์ตัวอย่างสมมติที่เราทำขึ้น ราคาและคำตอบในแชทเป็นตัวอย่าง</p></div>
+        <div class="tabs" id="tabs"><button type="button" data-k="mellow" aria-pressed="true">ร้านทำเล็บ Mellow Nails</button><button type="button" data-k="hai" aria-pressed="false">สเปรย์ หาย</button><button type="button" data-k="banana" aria-pressed="false">กล้วยนอนแดด</button><button type="button" data-k="krom" aria-pressed="false">น้ำพริก กร้วม</button></div>
+        <div class="sw" id="sw" aria-hidden="true"></div><p class="small">Mellow Nails เป็นตัวอย่างการออกแบบ อีกสามร้านเป็นแบรนด์สมมติ ราคาและคำตอบในแชทเป็นตัวอย่าง</p></div>
       <div class="dv"><div class="ph" id="demo-ph"></div></div>
     </div>
   </section>
 
   <section id="kit"><h2>ได้ของครบ ตั้งให้พร้อมใช้</h2>
     <ul class="kit">
-      <li class="k5"><div class="pair"><span class="r"><img src="/assets/fastsetup/av-krom.svg" alt="" width="60" height="60"></span><span class="c"><img src="/assets/fastsetup/logo-krom.svg" alt="" width="200" height="90"></span></div><div><h3>โปรไฟล์และภาพปก</h3><p>อย่างละ 1 ภาพ</p></div></li>
-      <li class="k7 bl"><div class="cards"><img loading="lazy" src="/assets/fastsetup/card-1.webp" alt="" width="480" height="600"><img loading="lazy" src="/assets/fastsetup/card-2.webp" alt="" width="480" height="600"><img loading="lazy" src="/assets/fastsetup/card-3.webp" alt="" width="480" height="600"><img loading="lazy" src="/assets/fastsetup/card-4.webp" alt="" width="480" height="600"><img loading="lazy" src="/assets/fastsetup/card-5.webp" alt="" width="480" height="600"></div><div><h3>คารูเซลสินค้า 5 ภาพ</h3><p>วางรูปที่ร้านส่งมา ให้ลูกค้าเลื่อนดูในแชท</p></div></li>
-      <li class="k4 pk"><img loading="lazy" src="/assets/fastsetup/menu-hai.webp" alt="" width="1250" height="843" style="border-radius:16px"><div><h3>ริชเมนู 6 ปุ่ม</h3><p>ใส่สีและคำของร้านในโครงสำเร็จ แต่ละปุ่มพาไปคำตอบหรือลิงก์ของร้าน</p></div></li>
-      <li class="k4"><div class="chat" aria-hidden="true"><span class="me">ส่งวันไหน</span><span>ทุกวันพุธครับ</span></div><div><h3>ตอบอัตโนมัติ 5 เรื่อง</h3><p>เรื่องที่ลูกค้าถามซ้ำทุกวัน</p></div></li>
-      <li class="k4 yl"><div class="chat" aria-hidden="true"><span>สวัสดีครับ กดเมนูได้เลย</span><img loading="lazy" src="/assets/fastsetup/hai-post.webp" alt="" width="600" height="750" style="width:46%;border-radius:16px"></div><div><h3>ข้อความต้อนรับ</h3><p>พร้อมริชเมสเสจ 1 ภาพ ให้ลูกค้าเห็นตอนแอดไลน์ร้าน</p></div></li>
+      <li class="k5"><div class="pair"><img class="r" loading="lazy" src="/assets/fastsetup/av-mellow.webp" alt="" width="240" height="240"><img class="c" loading="lazy" src="/assets/fastsetup/mellow-cover.webp" alt="" width="720" height="585"></div><div><h3>โปรไฟล์และภาพปก</h3><p>อย่างละ 1 ภาพ</p></div></li>
+      <li class="k7 bl"><div class="cards" tabindex="0" role="group" aria-label="ตัวอย่างคารูเซล 5 ภาพ"><img loading="lazy" src="/assets/fastsetup/mellow-1.webp" alt="การ์ดบริการทาเจล" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/mellow-2.webp" alt="การ์ดบริการต่อเล็บ" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/mellow-3.webp" alt="การ์ดบริการเพ้นท์ลาย" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/mellow-4.webp" alt="การ์ดบริการสปามือ" width="720" height="476"><img loading="lazy" src="/assets/fastsetup/mellow-5.webp" alt="การ์ดบริการถอดเจล" width="720" height="476"></div><div><h3>คารูเซล 5 ภาพ</h3><p>วางรูปสินค้าหรือบริการที่ร้านส่งมา ให้ลูกค้าเลื่อนดูในแชท</p></div></li>
+      <li class="k4 pk"><img loading="lazy" src="/assets/fastsetup/menu-mellow.webp" alt="" width="1250" height="843" style="border-radius:16px"><div><h3>ริชเมนู 6 ปุ่ม</h3><p>ใส่สีและคำของร้านในโครงสำเร็จ แต่ละปุ่มพาไปคำตอบหรือลิงก์ของร้าน</p></div></li>
+      <li class="k4"><div class="chat" aria-hidden="true"><span class="me">วันนี้เปิดกี่โมงคะ</span><span>เปิด 10 โมงถึง 2 ทุ่มค่ะ หยุดวันพุธ</span></div><div><h3>ตอบอัตโนมัติ 5 เรื่อง</h3><p>เรื่องที่ลูกค้าถามซ้ำทุกวัน</p></div></li>
+      <li class="k4 yl"><div class="chat" aria-hidden="true"><span>สวัสดีค่ะ กดเมนูจองคิวได้เลย</span><img loading="lazy" src="/assets/fastsetup/mellow-rich.webp" alt="" width="720" height="720" style="width:62%;border-radius:16px"></div><div><h3>ข้อความต้อนรับ</h3><p>พร้อมริชเมสเสจ 1 ภาพ ให้ลูกค้าเห็นตอนแอดไลน์ร้าน</p></div></li>
     </ul>
   </section>
 
@@ -151,9 +151,8 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
   <section id="works"><h2>ริชเมนูที่เราเคยออกแบบ</h2>
     <div class="works">
       <figure><img loading="lazy" src="/assets/fastsetup/work-twin.webp" alt="ริชเมนูร้านน้ำส้ม Twin Orange มีปุ่มสั่งน้ำส้ม เมนู ติดตามพัสดุ" width="1000" height="674"><figcaption><b>Twin Orange</b><br>ร้านน้ำส้มคั้นสด</figcaption></figure>
-      <figure><img loading="lazy" src="/assets/fastsetup/work-mellow.webp" alt="ริชเมนูร้านทำเล็บ มีปุ่มจองคิว ราคา โปร และข้อมูลร้าน" width="1000" height="674"><figcaption><b>Mellow Nails</b><br>ตัวอย่างการออกแบบ ร้านทำเล็บ</figcaption></figure>
       <figure><img loading="lazy" src="/assets/fastsetup/work-pet.webp" alt="ริชเมนูร้านสัตว์เลี้ยง มีปุ่มอาบน้ำตัดขน สปา สระว่ายน้ำ และจองคิว" width="1000" height="674"><figcaption><b>เพื่อนหมา</b><br>ตัวอย่างการออกแบบ ร้านสัตว์เลี้ยง</figcaption></figure>
-    </div><p class="small" style="margin-top:20px">สามชิ้นนี้ออกแบบเฉพาะร้าน แพ็กนี้ใช้โครงสำเร็จ 1 แบบ แล้วใส่สีกับรูปของร้านคุณ</p>
+    </div><p class="small" style="margin-top:20px">สองชิ้นนี้ออกแบบเฉพาะร้าน แพ็กนี้ใช้โครงสำเร็จ 1 แบบ แล้วใส่สีกับรูปของร้านคุณ</p>
   </section>
 
   <section id="price"><div class="price">
@@ -190,6 +189,9 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
   });
 
   var S={
+    mellow:{n:'Mellow Nails',bg:'#F6E3E1',av:'av-mellow.webp',full:1,pic:'mellow-2.webp',wide:1,hi:'สวัสดีค่ะ อยากทำเล็บวันไหนดี\nกดเมนูจองคิวได้เลย',tile:'#FF9FCB',sw:['#C9716B','#E8A6A8','#F6E3E1','#3B2226'],
+      r:[[2.4,3.6,70.2,45.2],[74.2,3.6,23.4,45.2],[2.4,51.2,22.6,45.2],[26.6,51.2,22.6,45.2],[50.8,51.2,22.6,45.2],[75,51.2,22.6,45.2]],
+      b:[['จองคิว','บอกวัน เวลา และบริการมาได้เลยค่ะ\nเดี๋ยวร้านยืนยันคิวให้'],['เลื่อนคิว','บอกชื่อกับวันใหม่มาได้เลยค่ะ'],['ราคา','ทาเจลเริ่ม 350 บาทค่ะ\nเพ้นท์ลายเพิ่มนิ้วละ 50 บาท'],['ลายเล็บ','มีดอกไม้ สก็อต เชอร์รี่ค่ะ\nส่งรูปแบบที่ชอบมาก็ได้'],['โปร','เพื่อนใหม่ในไลน์ ทาเจลครั้งแรกลด 50 บาทค่ะ'],['ข้อมูลร้าน','เปิด 10:00 ถึง 20:00\nหยุดทุกวันพุธค่ะ']]},
     krom:{n:'กร้วม',bg:'#FFC21A',av:'av-krom.svg',pic:'card-1.webp',hi:'สวัสดีครับ อยากกินกร้วม\nกดเมนูด้านล่างได้เลย',tile:'#FF7A1A',sw:['#FFC21A','#D7261E','#FFF4DC','#3B1510'],
       b:[['สั่งกระปุก','กระปุกละ 129 บาทครับ\nบอกจำนวนกับที่อยู่มาได้เลย'],['กินคู่กับอะไรดี','ข้าวไข่ดาว บะหมี่แห้ง หรือโจ๊กครับ'],['ส่งวันไหน','ส่งทุกวันพุธครับ'],['วิธีสั่งซื้อ','1 บอกจำนวน\n2 ส่งที่อยู่\n3 โอนแล้วส่งสลิป'],['ถามบ่อย','เปิดแล้วปิดฝาให้สนิท เก็บในที่แห้งครับ'],['คุยกับร้าน','พิมพ์ไว้ได้เลยครับ เดี๋ยวร้านมาตอบ']]},
     hai:{n:'หาย',bg:'#fff',av:'av-hai.webp',pic:'hai-post.webp',hi:'สวัสดีครับ กลิ่นอะไรติดเสื้ออยู่\nกดเมนูดูได้เลย',tile:'#FFD60A',sw:['#1766D8','#12315F','#EEF5FB','#FFFFFF'],
@@ -204,16 +206,16 @@ footer{padding:36px 0 48px;font-size:15px;color:var(--sub)}footer .wrap{display:
     var s=S[k];box.textContent='';
     var scr=el('div','scr'),bar=el('div','bar'),av=el('span','av'+(s.full?' full':'')),im=el('img');im.src=A+s.av;im.alt='';av.style.background=s.bg;av.appendChild(im);bar.appendChild(av);bar.appendChild(el('span','',s.n));
     var log=el('div','log');log.setAttribute('role','log');log.setAttribute('aria-label','แชทตัวอย่างร้าน '+s.n);log.tabIndex=0;log.appendChild(el('div','m',s.hi));
-    var pic=el('img');pic.src=A+s.pic;pic.alt='ภาพโปรโมตของแบรนด์ตัวอย่าง '+s.n;log.appendChild(pic);
+    var pic=el('img');pic.src=A+s.pic;pic.alt='ภาพโปรโมตของร้านตัวอย่าง '+s.n;if(s.wide)pic.style.width='78%';log.appendChild(pic);
     var menu=el('div','menu');menu.style.backgroundImage='url('+A+'menu-'+k+'.webp)';
-    s.b.forEach(function(b,i){var q=el('button');q.type='button';q.setAttribute('aria-label',b[0]);var r=R[i];q.style.cssText='left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%';
+    s.b.forEach(function(b,i){var q=el('button');q.type='button';q.setAttribute('aria-label',b[0]);var r=(s.r||R)[i];q.style.cssText='left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%';
       q.onclick=function(){log.appendChild(el('div','m me in',b[0]));log.appendChild(el('div','m in',b[1]));log.scrollTop=log.scrollHeight};menu.appendChild(q)});
     scr.appendChild(bar);scr.appendChild(log);scr.appendChild(menu);box.appendChild(scr);
   }
-  phone(document.querySelector('[data-phone]'),'krom');
+  phone(document.querySelector('[data-phone]'),'mellow');
   var demo=document.getElementById('demo'),sw=document.getElementById('sw'),tabs=[].slice.call(document.querySelectorAll('#tabs button'));
   function pick(k){phone(document.getElementById('demo-ph'),k);demo.style.background=S[k].tile;sw.textContent='';S[k].sw.forEach(function(c){var x=el('span');x.style.background=c;sw.appendChild(x)});tabs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k)})}
-  tabs.forEach(function(b){b.onclick=function(){pick(b.dataset.k)}});pick('hai');
+  tabs.forEach(function(b){b.onclick=function(){pick(b.dataset.k)}});pick('mellow');
 })();
 </script>
 </body>
